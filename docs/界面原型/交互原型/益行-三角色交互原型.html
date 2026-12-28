@@ -1,0 +1,2339 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>益行 · 志愿服务平台 | #17 第二版交互原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f3;
+      color: #183831;
+      font:
+        15px/1.65 'Microsoft YaHei',
+        sans-serif;
+      --green: #11634e;
+      --line: #dfe6df;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+    }
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-weight: 600;
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(0.91);
+      color: #13866a;
+    }
+    button:disabled {
+      opacity: 0.62;
+      cursor: default;
+    }
+    input,
+    select,
+    textarea {
+      padding: 10px 13px;
+      border: 1px solid #d7dfda;
+      border-radius: 9px;
+      background: white;
+      min-width: 0;
+      outline-color: var(--green);
+    }
+    textarea {
+      resize: vertical;
+      width: 100%;
+      min-height: 96px;
+    }
+    input[type='file'] {
+      width: 100%;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -0.6px;
+    }
+    h2 {
+      font-size: 23px;
+    }
+    h3 {
+      font-size: 18px;
+    }
+    p {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    small,
+    .sub {
+      color: #647871;
+      font-size: 14px;
+    }
+    .wrap {
+      width: min(1180px, 92%);
+      margin: auto;
+    }
+    .row,
+    header,
+    .brand,
+    nav,
+    .roles,
+    .btn,
+    .between,
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    .grow {
+      flex: 1;
+    }
+    .row {
+      flex-wrap: wrap;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    header .wrap {
+      height: 78px;
+      flex-wrap: nowrap;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 26px;
+      color: #075340;
+      gap: 9px;
+      letter-spacing: 1px;
+    }
+    nav {
+      gap: 26px;
+      margin-left: 38px;
+    }
+    nav button {
+      height: 78px;
+      position: relative;
+      color: #50655f;
+      font-weight: 500;
+    }
+    nav .active {
+      color: var(--green);
+      font-weight: bold;
+    }
+    nav .active:after {
+      position: absolute;
+      content: '';
+      height: 3px;
+      bottom: 0;
+      left: 12%;
+      right: 12%;
+      background: #158465;
+      border-radius: 4px;
+    }
+    .roles {
+      background: #eef2ed;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    .roles button {
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      color: #53695e;
+    }
+    .roles .active {
+      background: #155946;
+      color: white;
+    }
+    .avatar {
+      width: 37px;
+      height: 37px;
+      background: #ffe0ac;
+      color: #864222;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #e8e8db;
+    }
+    main {
+      min-height: 70vh;
+      padding: 28px 0 48px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 19px 0 32px;
+      font-size: 13px;
+      color: #647871;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #e1eedc;
+      isolation: isolate;
+      padding: 34px 44px;
+      min-height: 264px;
+    }
+    .hero canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .hero h1 {
+      font-size: 41px;
+      letter-spacing: 1px;
+      line-height: 1.3;
+      margin: 10px 0;
+      color: #104d40;
+    }
+    .hero p {
+      color: #395e50;
+      font-size: 16px;
+      margin-bottom: 23px;
+    }
+    .eyebrow {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #206f53;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow:before {
+      content: '';
+      display: block;
+      width: 26px;
+      height: 3px;
+      background: #ec8748;
+    }
+    .btn {
+      justify-content: center;
+      gap: 10px;
+      border-radius: 10px;
+      padding: 10px 21px;
+      background: var(--green);
+      color: white;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn:hover {
+      color: white;
+      background: #187657;
+    }
+    .light,
+    .light:hover {
+      background: white;
+      border-color: #d6e0d9;
+      color: var(--green);
+    }
+    .danger,
+    .danger:hover {
+      background: #fff5f1;
+      color: #a74623;
+      border-color: #f3d4c6;
+    }
+    .link {
+      color: var(--green);
+      font-weight: 600;
+    }
+    .section {
+      margin: 30px 0 18px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tabs button {
+      padding: 8px 17px;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #52675e;
+    }
+    .tabs .active {
+      background: #dcefe3;
+      color: #0c5d44;
+      font-weight: 700;
+    }
+    .filters {
+      margin-bottom: 20px;
+    }
+    .filters input,
+    .filters select {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .panel,
+    .card {
+      border: 1px solid #e0e6de;
+      background: white;
+      border-radius: 17px;
+      overflow: hidden;
+      box-shadow: 0 3px 6px #183f2f03;
+    }
+    .panel {
+      padding: 26px;
+    }
+    .card {
+      cursor: pointer;
+      transition:
+        transform 0.2s,
+        box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 26px #19483713;
+    }
+    .art {
+      position: relative;
+      background: #dfefeb;
+    }
+    .art canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.35;
+    }
+    .art > .tag {
+      position: absolute;
+      top: 14px;
+      left: 15px;
+      background: #fffffff2;
+    }
+    .tag {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 30px;
+      font-size: 13px;
+      background: #e3f3e8;
+      color: #126148;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag:before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .orange {
+      background: #fff0d9;
+      color: #99540e;
+    }
+    .gray {
+      background: #eef1ef;
+      color: #62726a;
+    }
+    .body {
+      padding: 18px 21px;
+    }
+    .body h3 {
+      font-size: 19px;
+      margin-bottom: 9px;
+    }
+    .meta {
+      font-size: 14px;
+      color: #587067;
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      margin: 5px 0;
+    }
+    .ico {
+      display: inline-block;
+      vertical-align: middle;
+      flex: none;
+    }
+    .border {
+      border-top: 1px solid #e7ece6;
+      margin-top: 15px;
+      padding-top: 14px;
+    }
+    .num {
+      font: 700 30px/1.5 Arial;
+      color: var(--green);
+    }
+    .back {
+      color: #5b7067;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+    .panel h3 {
+      margin-bottom: 12px;
+    }
+    .panel p {
+      line-height: 1.95;
+    }
+    .panel .btn {
+      padding: 10px 18px;
+    }
+    .full {
+      width: 100%;
+    }
+    .notice {
+      background: #fff4dd;
+      border-radius: 10px;
+      color: #835110;
+      padding: 13px 17px;
+      font-size: 14px;
+    }
+    .good {
+      background: #e5f3e8;
+      color: #155c45;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    label {
+      display: grid;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    label input,
+    label select,
+    label textarea {
+      font-weight: 400;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    .table {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 17px 15px;
+      border-bottom: 1px solid #e7ece6;
+    }
+    th {
+      background: #f3f6f2;
+      color: #52665e;
+      font-weight: 500;
+    }
+    td:last-child button + button {
+      margin-left: 16px;
+    }
+    tr:last-child td {
+      border: 0;
+    }
+    .changed {
+      background: #eff9f1;
+      font-weight: 600;
+      color: #0d644b;
+    }
+    .empty {
+      padding: 70px 20px;
+      text-align: center;
+    }
+    .empty p {
+      margin: 10px auto 22px;
+      color: #678075;
+    }
+    .empty button {
+      margin: auto;
+    }
+    .space {
+      margin-bottom: 20px;
+    }
+    .metric {
+      font-size: 35px;
+      line-height: 1.6;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .auth {
+      max-width: 550px;
+      margin: 30px auto;
+    }
+    .bars {
+      height: 190px;
+      display: flex;
+      align-items: end;
+      gap: 6%;
+      padding: 10px 6% 0;
+      border-bottom: 1px solid var(--line);
+      margin: 30px 0;
+    }
+    .bars div {
+      flex: 1;
+      background: #64b392;
+      border-radius: 8px 8px 0 0;
+      text-align: center;
+      position: relative;
+    }
+    .bars b,
+    .bars small {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -26px;
+    }
+    .bars small {
+      top: 100%;
+    }
+    dialog {
+      border: none;
+      border-radius: 19px;
+      padding: 28px;
+      width: min(480px, 95%);
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #0f342c60;
+    }
+    #toast {
+      position: fixed;
+      bottom: 35px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 14px;
+      background: #133f35;
+      color: white;
+      padding: 13px 24px;
+      z-index: 4;
+    }
+    .floating {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .profile {
+      background: #e1efe7;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .profile h3 {
+      margin: 0;
+    }
+    .title {
+      margin-bottom: 22px;
+    }
+    .title p {
+      margin-top: 5px;
+    }
+    .fine {
+      font-size: 13px;
+      color: #63766f;
+    }
+    .art.big canvas {
+      aspect-ratio: 2.9;
+    }
+    .art.big {
+      border-radius: 12px;
+      margin: 18px 0;
+    }
+    .long {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-width: 120px;
+      max-width: 260px;
+    }
+    .description img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+    }
+    @media (max-width: 1040px) {
+      header .wrap {
+        height: auto;
+        flex-wrap: wrap;
+        padding-top: 14px;
+        gap: 8px;
+      }
+      nav {
+        order: 5;
+        width: 100%;
+        margin: 0;
+        overflow: auto;
+        gap: 22px;
+      }
+      nav button {
+        height: 48px;
+        white-space: nowrap;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero {
+        padding: 26px;
+      }
+      .hero canvas {
+        width: 116%;
+      }
+      .filters {
+        flex-wrap: wrap;
+      }
+      .roles button {
+        padding: 6px 9px;
+      }
+    }
+    @media (max-width: 720px) {
+      .grid,
+      .split,
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 17px;
+      }
+      .hero {
+        padding: 24px 18px;
+        min-height: 286px;
+      }
+      .hero canvas {
+        width: 140%;
+        height: 66%;
+        top: auto;
+        left: -40%;
+        bottom: 0;
+      }
+      .hero h1 {
+        font-size: 29px;
+      }
+      .hero p {
+        font-size: 13px;
+      }
+      .brand {
+        font-size: 20px;
+        gap: 4px;
+      }
+      .brand canvas {
+        width: 30px;
+      }
+      .roles button {
+        font-size: 12px;
+        padding: 6px;
+      }
+      .avatar {
+        width: 30px;
+        height: 30px;
+      }
+      .between {
+        flex-wrap: wrap;
+      }
+      .tabs {
+        gap: 3px;
+      }
+      .tabs button {
+        padding: 7px 10px;
+      }
+      .filters input {
+        max-width: 170px;
+      }
+      .title h1 {
+        font-size: 24px;
+      }
+      .section {
+        margin: 18px 0;
+      }
+      .body {
+        padding: 16px;
+      }
+      .panel .btn {
+        white-space: normal;
+      }
+      .row {
+        gap: 10px;
+      }
+    }
+
+    .entry {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      max-width: 1060px;
+      margin: clamp(14px, 6vh, 80px) auto;
+      border-radius: 24px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #dae5dc;
+      box-shadow: 0 14px 45px #1a513909;
+    }
+    .welcome {
+      background: #dceedd;
+      position: relative;
+      overflow: hidden;
+      padding: 56px 44px;
+      color: #124d3e;
+      isolation: isolate;
+    }
+    .welcome canvas {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 215%;
+      height: 52%;
+      z-index: -1;
+    }
+    .welcome h1 {
+      margin: 20px 0 12px;
+      font-size: clamp(28px, 3vw, 40px);
+    }
+    .entry form {
+      padding: 46px 48px;
+      min-width: 0;
+    }
+    .entry input {
+      width: 100%;
+    }
+    .entry .btn {
+      padding: 12px;
+    }
+    .samples {
+      display: flex;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .samples .btn {
+      padding: 7px 12px;
+      font-size: 14px;
+      flex: 1;
+    }
+    .samples .chosen {
+      background: #e5f3e8;
+      border-color: #247458;
+    }
+    #authError {
+      color: #a63e24;
+      font-size: 14px;
+    }
+    #authError:empty {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      .entry {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .welcome {
+        padding: 25px;
+        min-height: 150px;
+      }
+      .welcome h1 {
+        font-size: 24px;
+        margin: 8px 0;
+      }
+      .welcome canvas {
+        height: 85%;
+        width: 145%;
+        right: -20%;
+      }
+      .welcome p {
+        display: none;
+      }
+      .entry form {
+        padding: 26px;
+      }
+      .samples .btn {
+        padding: 8px 5px;
+      }
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .examples {
+      margin: 0 0 18px;
+      padding: 14px 20px;
+      border: 1px dashed #9bbbad;
+      border-radius: 12px;
+      background: #eef5ef;
+    }
+    .examples summary {
+      cursor: pointer;
+      color: #16614e;
+      font-weight: bold;
+    }
+    .examples p {
+      margin: 12px 0;
+    }
+    .examples .btn {
+      font-size: 14px;
+      padding: 7px 14px;
+    }
+    .notice {
+      overflow-wrap: anywhere;
+    }
+    .field-note {
+      font-size: 13px;
+      color: #63766f;
+    }
+    input:disabled {
+      background: #eef1ed;
+      color: #6b766f;
+    }
+    nav {
+      gap: 22px;
+      margin-left: 20px;
+    }
+    .panel,
+    .fields label,
+    .stack {
+      min-width: 0;
+    }
+    .long {
+      min-width: 125px;
+    }
+    .metrics .panel {
+      padding: 20px;
+    }
+    @media (max-width: 820px) {
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .table {
+        max-width: 100%;
+      }
+      .metrics .panel {
+        padding: 12px;
+      }
+    }
+  </style>
+  <header><div class="wrap row" id="top"></div></header>
+  <main class="wrap" id="app"></main>
+  <footer>
+    <div class="wrap between">
+      <span>益行 · #17 交互原型　｜　虚构演示数据，刷新后重置</span>
+      <div class="row">
+        <button id="directory" onclick="go('guide')">原型目录</button
+        ><button onclick="location.reload()">重置演示</button>
+      </div>
+    </div>
+  </footer>
+  <dialog id="modal"></dialog>
+  <div hidden id="toast"></div>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const esc = (s) =>
+      String(s ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;')
+    function paint(el) {
+      const ctx = el.getContext('2d'),
+        kind = el.dataset.art,
+        hero = kind === 'hero',
+        width = hero ? 1180 : 600,
+        height = hero ? 264 : 260
+      el.width = width * 2
+      el.height = height * 2
+      ctx.scale(2, 2)
+      function path(color, d, stroke = 0) {
+        const p = new Path2D(d)
+        if (stroke) {
+          ctx.strokeStyle = color
+          ctx.lineWidth = stroke
+          ctx.lineCap = 'round'
+          ctx.lineJoin = 'round'
+          ctx.stroke(p)
+        } else {
+          ctx.fillStyle = color
+          ctx.fill(p)
+        }
+      }
+      function oval(c, x, y, a, b = a, r = 0) {
+        ctx.fillStyle = c
+        ctx.beginPath()
+        ctx.ellipse(x, y, a, b, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      function box(c, x, y, w, h) {
+        ctx.fillStyle = c
+        ctx.fillRect(x, y, w, h)
+      }
+      const ink = '#153f3b',
+        orange = '#eb653c',
+        paper = '#fff6d9',
+        gold = '#f9b842'
+      if (kind === 'logo') {
+        ctx.scale(14, 6.2)
+        path('#0b6a52', 'M21 40C10 34 -4 21 3 11Q8 4 17 10L22 15L15 22L10 17Q11 25 21 30Q36 22 39 11Q49 24 21 40')
+        path('#e89943', 'M21 22Q20 3 39 2Q37 17 21 22')
+        return
+      }
+      if (kind === 'hero' || kind === 'river' || kind === 'forest') {
+        if (hero) ctx.translate(580, 0)
+        box('#dceedd', -580, 0, 1180, 270)
+        oval('#ffd071', 335, 101, 71)
+        for (let i = 0; i < 3; i++) {
+          ctx.save()
+          ctx.translate(80 + 180 * i, 62 - (i % 2) * 30)
+          path('#f7f8df', 'M-43 8Q-30 -5 -19 0Q-4 -25 18 -4Q39 -4 50 8Z')
+          ctx.restore()
+        }
+        path('#acd4ba', 'M-200 162Q-70 143 17 103T193 115T421 94T620 82V270H-200Z')
+        path('#70b698', 'M-150 176Q-55 114 50 144T233 146Q297 118 358 127Q460 131 601 63V265H-150Z')
+        path('#3f9176', 'M-152 185Q5 128 149 160Q276 188 423 136Q530 92 610 105V268H-152Z')
+        path('#94d5c5', 'M-183 182Q-22 168 83 175Q301 192 592 140V266H-183Z')
+        for (let i = 0; i < 21; i++)
+          oval(
+            i % 3 ? '#d0ead2' : '#faefbc',
+            ((i * 89) % 550) - 120,
+            184 + ((i * 23) % 76),
+            9 + (i % 5) * 6,
+            1.45,
+          )
+        path('#f0d084', 'M78 267Q123 218 299 213Q430 213 601 137V270Z')
+        path('#88b95b', 'M115 270Q225 231 354 215T607 123V270Z')
+        function tree(x, y, s, c) {
+          ctx.save()
+          ctx.translate(x, y)
+          ctx.scale(s, s)
+          oval(c, 0, -78, 27, 58, -0.1)
+          path(ink, 'M0 0L-2 -101M-1 -49L12 -71M-1 -62L-15 -81', 3)
+          ctx.restore()
+        }
+        for (let i = 0; i < 8; i++)
+          tree(440 + 24 * i, 160 - i * 6, 0.49 + (i % 3) * 0.21, i % 2 ? '#255e4d' : '#4c9363')
+        if (!hero) {
+          tree(50, 185, 1.05, '#246951')
+          tree(105, 184, 0.73, '#559466')
+        }
+        for (let i = 0; i < 4; i++) {
+          ctx.save()
+          ctx.translate(153 + i * 39, 56 + (i % 2) * 21)
+          ctx.rotate(-0.24)
+          path(ink, 'M-11 -4Q-4 -4 0 3Q4 -4 12 -4', 2.5)
+          ctx.restore()
+        }
+        function person(x, y, s, vest, flip) {
+          ctx.save()
+          ctx.translate(x, y)
+          ctx.scale(flip ? -s : s, s)
+          oval('#327454', 0, 0, 37, 4)
+          path('#152f37', 'M-18 -74L14 -74L26 -4H14L-4 -54L-13 -4H-26Z')
+          path(ink, 'M14 -6H26L32 0H14ZM-26 -6H-14L-8 0H-28Z')
+          oval('#e6a274', -2, -111, 13, 16)
+          path(ink, 'M-14 -118Q-21 -90 -1 -93L-1 -114Z')
+          oval(ink, -17, -101, 8, 13, 0.4)
+          path(vest, 'M-17 -116Q-15 -135 2 -129Q13 -127 13 -118L26 -114L-18 -114Z')
+          path(paper, 'M-15 -96L9 -98L32 -73L21 -65L11 -77L-16 -74L-26 -66L-37 -78Z')
+          path(vest, 'M-14 -98L5 -98L18 -63L-21 -61Z')
+          path(paper, 'M-18 -70L14 -71', 4)
+          path('#e6a274', 'M-31 -73L-30 -51L-22 -44M27 -69L44 -81', 7)
+          path(ink, 'M44 -90L63 -2', 3)
+          path('#eef3db', 'M-33 -49L-19 -50Q-2 -16 -19 -12H-50Q-61 -20 -33 -49')
+          path('#509372', 'M-40 -30Q-26 -30 -25 -39Q-22 -25 -40 -30')
+          ctx.restore()
+        }
+        if (kind !== 'forest') {
+          person(251, 236, 0.95, orange, true)
+          person(387, 216, 1.15, gold, true)
+        } else
+          for (let i = 0; i < 6; i++) tree(100 + 85 * i, 260, 1.5 - (i % 3) * 0.23, i % 2 ? '#185c48' : '#387857')
+        for (let i = 0; i < 38; i++) {
+          const x = 456 + ((i * 53) % 160),
+            y = 215 + 39 * Math.sin(i * 7)
+          oval(i % 2 ? '#145748' : '#24755c', x, y, 14, 46, ((i % 7) - 3) * 0.36)
+          if (i % 3 === 0) oval(gold, x, y - 32, 4)
+        }
+        if (hero) {
+          const fade = ctx.createLinearGradient(-285, 0, 55, 0)
+          fade.addColorStop(0, '#dceedd')
+          fade.addColorStop(1, '#dceedd00')
+          box(fade, -580, 0, 650, 270)
+        }
+        return
+      }
+      if (kind === 'book') {
+        box('#ffcf95', 0, 0, 600, 260)
+        oval('#ffe3ac', 308, 146, 192, 165)
+        for (let i = 0; i < 14; i++) {
+          ctx.save()
+          ctx.translate(40 + i * 43, 70 + 80 * Math.sin(i * 7))
+          ctx.rotate(i)
+          path(i % 2 ? orange : '#fffae2', 'M0 -16L4 -4L15 0L4 4L0 16L-4 4L-15 0L-4 -4Z')
+          ctx.restore()
+        }
+        oval('#d98a54', 298, 233, 235, 13)
+        path('#bb5337', 'M65 123L300 160L541 123L504 230L300 238L92 230Z')
+        path('#357865', 'M301 166Q231 101 137 63Q215 71 265 106Q244 50 232 14Q316 69 301 166')
+        path('#e66b43', 'M301 166Q324 43 463 20Q433 88 301 166')
+        path('#fff8df', 'M300 156Q193 76 91 101L120 208Q207 193 300 230Q387 193 482 208L515 101Q409 79 300 156')
+        path('#f8dfa9', 'M300 156Q409 79 515 101L482 208Q384 192 300 230')
+        for (let i = 0; i < 4; i++)
+          path(
+            '#b68e64',
+            'M144 ' + (128 + i * 14) + 'q60 -2 115 23 M342 ' + (151 + i * 14) + 'q52 -24 113 -23',
+            3,
+          )
+        path('#ed6036', 'M378 121L372 207L390 195L407 208L416 110Z')
+        return
+      }
+      box('#badbd7', 0, 0, 600, 260)
+      oval('#e7edc8', 300, 201, 220, 183)
+      for (let i = 0; i < 9; i++) oval('#75b49d', 64 * i, 260, 49, 32 + (i % 3) * 27)
+      for (const x of [201, 390]) {
+        const cat = x === 390,
+          c = cat ? '#e99b47' : '#fff2d3'
+        oval(c, x, 266, 89, 88)
+        if (cat) path(c, 'M308 144L311 46L371 83H407L464 42L474 152Z')
+        oval(c, x, 150, 85, 77)
+        if (!cat) {
+          oval('#975b37', x - 75, 137, 30, 65, 0.35)
+          oval('#975b37', x + 75, 137, 30, 65, -0.35)
+          oval('#ba7843', x - 31, 130, 32, 36)
+        }
+        for (const d of [-30, 30]) oval(ink, x + d, 145, 6, 9)
+        oval('#fff4d9', x, 176, 38, 26)
+        oval(ink, x, 165, 10, 7)
+        path(ink, 'M' + (x - 17) + ' 180q9 9 17 -1q8 10 17 1', 3)
+        path('#d75b39', 'M' + (x - 47) + ' 216q47 11 94 0', 12)
+        oval(gold, x, 228, 10)
+      }
+      path('#df6246', 'M291 66Q247 29 274 21Q287 18 292 31Q315 8 322 31Q325 43 291 66')
+    }
+
+    const roles = ['志愿者', '公益组织', '管理员']
+    const navs = [
+      { hall: '活动大厅', mine: '我的报名', timeline: '公益足迹', rank: '公益之星', profile: '个人中心' },
+      { list: '活动管理', roster: '报名名单', services: '服务确认', board: '数据看板', profile: '组织中心' },
+      { audit: '活动审核', verify: '实名认证审核', users: '用户管理', board: '平台看板' },
+    ]
+    const org = '青禾公益服务中心'
+    const person = '林小满'
+    const kinds = ['生态环保', '社区服务', '动物关爱']
+    const days = ['2027-03-20', '2027-03-21', '2027-03-27', '2027-03-13', '2027-03-28', '2027-03-21']
+    const items = [
+      '春日净滩 · 守护一公里江岸',
+      '周末书屋 · 陪孩子读绘本',
+      '暖爪行动 · 流浪动物照护',
+      '青山步道 · 春季巡护',
+      '社区书屋 · 图书整理',
+      '江畔公园 · 绿色市集',
+    ].map((name, i) => ({
+      name,
+      kind: kinds[[0, 1, 2, 0, 1, 0][i]],
+      art: ['river', 'book', 'pet', 'forest', 'book', 'river'][i],
+      place: [
+        '滨江公园 · 东门集合',
+        '向阳社区 · 儿童阅览室',
+        '暖爪之家 · 照护站',
+        '青山步道 · 南入口',
+        '新叶社区 · 图书室',
+        '江畔公园 · 南广场',
+      ][i],
+      start: days[i] + 'T09:00',
+      end: days[i] + 'T12:00',
+      deadline: days[i] + 'T08:00',
+      cap: [50, 20, 16, 25, 20, 35][i],
+      count: [30, 12, 16, 18, 6, 0][i],
+      state: i === 5 ? '首次待审' : '已发布',
+      joined: i === 3,
+      desc: [
+        '沿滨江步道分组清理岸边垃圾，记录并分类回收塑料、纸张等废弃物。集合后由领队发放手套、夹钳和垃圾袋。请穿便于行走的鞋子，自备饮用水。',
+        '带领小朋友一起阅读春日绘本，协助整理借阅区和图书。',
+        '协助照护站清洁场地，为小动物准备饮水和食物。',
+        '沿步道巡查环境，整理并分类回收沿途垃圾。',
+        '整理捐赠书籍，按类别登记并摆放上架。',
+        '负责环保摊位布置与旧物交换登记。',
+      ][i],
+    }))
+    const initial = items[0]
+    initial.pending = {
+      name: initial.name,
+      kind: initial.kind,
+      start: initial.start,
+      end: initial.end,
+      deadline: initial.deadline,
+      place: '滨江公园 · 北门集合',
+      cap: 35,
+      desc: initial.desc,
+    }
+    items[4].deadline = '2027-03-17T12:00'
+    let now = '2027-03-18T10:00'
+    let currentRole = 0,
+      page = 'login',
+      currentIndex = 0,
+      category = '全部',
+      query = '',
+      date = '',
+      filter = '全部',
+      identity = ['已通过', '已通过', '已通过'],
+      active = [true, true, true],
+      reviewRole = 0,
+      profileNames = [person, org, '平台管理员'],
+      timer
+    const eventStatus = (a) =>
+      a.end <= now
+        ? '已结束'
+        : a.start <= now
+          ? '进行中'
+          : a.deadline <= now
+            ? '已截止'
+            : a.count >= a.cap
+              ? '已满员'
+              : '报名中'
+
+    const historyRows = []
+    let nextRequest = 100
+    let notice = ''
+    function requestReview(a, kind) {
+      a.review = { id: ++nextRequest, kind, base: a.version || 0 }
+    }
+    function recordReview(a, result, reason) {
+      const { id, kind, base } = a.review
+      historyRows.unshift({
+        id,
+        kind,
+        base,
+        result,
+        reason,
+        owner: a.owner,
+        name: a.pending?.name || a.name,
+        at: now,
+      })
+      a.review = null
+    }
+    function expirePending() {
+      for (const a of items) {
+        if (!a.review) continue
+        const update = Boolean(a.pending)
+        if (now < (update ? a.end : a.deadline)) continue
+        const message = update
+          ? '原活动已结束，修改申请失效，原有报名保留。'
+          : '已到报名截止时间，请调整时间后重新送审。'
+        recordReview(a, '已失效', message)
+        if (update) a.pending = null
+        else a.state = '已失效'
+        a.reason = message
+      }
+    }
+    function historyView() {
+      const rows = historyRows.filter((r) => currentRole === 2 || r.owner === session.username)
+      const contents = rows.length
+        ? table(
+            '申请编号|活动名称|类型|处理时间|结果|原因与反馈',
+            rows.map((r) =>
+              tr(
+                '#' + r.id,
+                esc(r.name),
+                r.kind,
+                fmt(r.at),
+                tag(r.result),
+                '<div class="long">' + esc(r.reason || '—') + '</div>',
+              ),
+            ),
+          )
+        : empty('暂无审核记录', '完成审核或申请失效后可在此查看。')
+      return (
+        back(currentRole === 2 ? 'audit' : 'list', '返回活动列表') +
+        heading('审核历史', '已完成及失效的申请仅供追溯，不能再次审批。') +
+        '<section class="panel">' +
+        contents +
+        '</section>'
+      )
+    }
+    function warnReview(message) {
+      notice = message
+      render()
+    }
+    function decide(ok, requestId) {
+      if (currentRole !== 2) return
+      const a = items[currentIndex]
+      const reason = $('reason')?.value.trim() || ''
+      expirePending()
+      if (!a.review || a.review.id !== requestId || a.review.base !== (a.version || 0)) {
+        notice = '409 · 申请已失效、已处理或版本已更新。已刷新审核历史，原有决定保留。'
+        go('historyView')
+        return
+      }
+      if (!ok && !reason) return toast('驳回时请填写原因')
+      const candidate = a.pending
+      if (ok && candidate) {
+        if (candidate.cap < a.count)
+          return warnReview(
+            `409 · 最新已报 ${a.count} 人，超过申请名额 ${candidate.cap}。原版剩余 ${a.cap - a.count} 个名额，申请仍待审。请核对人数后驳回。`,
+          )
+        if (a.count && (a.start !== candidate.start || a.end !== candidate.end))
+          return warnReview('409 · 已有人报名，不能修改起止时间。请驳回后重新送审。')
+        if (a.deadline <= now && candidate.deadline > now)
+          return warnReview('409 · 原版已截止，不得重新开放报名。')
+      }
+      recordReview(a, ok ? '已通过' : '已驳回', reason)
+      if (candidate) {
+        if (ok) Object.assign(a, candidate)
+        else a.revision = candidate
+        a.pending = null
+      } else a.state = ok ? '已发布' : '已驳回'
+      if (ok) a.version = (a.version || 0) + 1
+      a.reason = ok ? '' : reason
+      go('audit')
+      toast(ok ? '审核通过，公开版本已更新' : '已驳回，申请人可以修改后重提')
+    }
+    function simulateDecision(mode) {
+      const a = items[currentIndex]
+      const id = a.review.id
+      if (mode === 'expired') {
+        now = a.pending ? a.end : a.deadline
+        decide(true, id)
+      } else if (mode === 'repeat') {
+        decide(true, id)
+        if (!a.review) decide(true, id)
+      } else if (mode === 'old') {
+        decide(true, id - 1)
+      } else {
+        a.count = mode === 'capacity' ? 40 : mode === 'first' ? 36 : 35
+        decide(true, id)
+        if (mode === 'second' && !a.review) {
+          notice = '复审先通过 · 已报 35 人，新名额 35，余量 0。第 36 人报名失败，提示已满员。'
+          render()
+        }
+      }
+    }
+    function simulation(a) {
+      if (currentRole !== 2) return ''
+      const examples = a === items[0] && a.pending?.cap === 35 && a.cap === 50 && a.count <= 35
+      return `<details class="examples"><summary>评审演示 · 模拟提交时的状态变化</summary>
+ <p class="sub">选择场景将直接模拟一次审批。到期会推进演示时间，刷新页面可还原。</p>
+ <div class="row">${examples ? btn('人数增至 40', "simulateDecision('capacity')", 'light') + btn('第 36 人先报名', "simulateDecision('first')", 'light') + btn('复审先通过', "simulateDecision('second')", 'light') : ''}
+ ${btn('申请到期', "simulateDecision('expired')", 'light')}${btn('重复审批', "simulateDecision('repeat')", 'light')}${btn('旧版本提交', "simulateDecision('old')", 'light')}</div></details>`
+    }
+    function missingTime(a, v) {
+      if (v.end <= v.start || v.deadline > v.start) return '请检查起止和报名截止时间'
+      if (a?.count && (v.start !== a.start || v.end !== a.end)) return '已有报名，不能修改起止时间'
+      if (a?.state === '已发布' && a.deadline <= now && v.deadline > now) return '已截止活动不能重新开放报名'
+      if (v.end <= now) return '活动已结束，请调整时间'
+      return ''
+    }
+    function directoryList() {
+      const service = page === 'services'
+      const rows = items.filter(
+        (a) => a.owner === session.username && a.state === '已发布' && (!service || a.end <= now),
+      )
+      return (
+        heading(
+          service ? '服务确认' : '报名名单',
+          service ? '选择已结束活动，核对出勤与服务时间。' : '按活动查看报名人员和出勤情况。',
+        ) +
+        (rows.length
+          ? '<section class="panel">' +
+            table(
+              '活动|活动时间|已报名|状态|操作',
+              rows.map((a) =>
+                tr(
+                  esc(a.name),
+                  time(a),
+                  a.count,
+                  tag(eventStatus(a)),
+                  link(service ? '办理确认' : '查看名单', `go('people',${items.indexOf(a)})`),
+                ),
+              ),
+            ) +
+            '</section>'
+          : empty('暂无符合条件的活动'))
+      )
+    }
+
+    for (const a of items) {
+      a.owner = 'green_demo'
+      a.organizer = org
+      a.version = a.state === '已发布' ? 1 : 0
+    }
+    requestReview(items[0], '修改复审')
+    requestReview(items[5], '首次发布')
+    const stage = (a) => (a.pending ? '修改待审' : a.revision ? '修改被驳回' : a.draft ? '修改草稿' : a.state)
+    const art = (k) => '<canvas data-art="' + k + '"></canvas>'
+    const fmt = (t) => esc(t.replace('T', ' ').slice(5).replace('-', '月').replace(' ', '日 '))
+    const time = (a) =>
+      fmt(a.start) + ' – ' + (a.end.slice(0, 10) === a.start.slice(0, 10) ? a.end.slice(-5) : fmt(a.end))
+    const btn = (label, action, style = '') =>
+      '<button type="button" class="btn ' + style + '" onclick="' + action + '">' + label + '</button>'
+    const link = (label, action) =>
+      '<button class="link" type="button" onclick="' + action + '">' + label + '</button>'
+    const tag = (s) =>
+      '<span class="tag ' +
+      (/待|驳回|未认证|草稿/.test(s) ? 'orange' : /满|截止|结束|缺席|停用/.test(s) ? 'gray' : '') +
+      '">' +
+      s +
+      '</span>'
+    const heading = (name, sub = '', action = '') =>
+      `<div class="between title"><div><h1>${name}</h1><p class="sub">${sub}</p></div>${action}</div>`
+    const table = (headers, rows) =>
+      `<div class="table"><table><thead><tr>${headers
+        .split('|')
+        .map((h) => '<th>' + h + '</th>')
+        .join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+    const tr = (...cells) => '<tr>' + cells.map((c) => '<td>' + c + '</td>').join('') + '</tr>'
+    const back = (p, label) => `<button class="back" onclick="go('${p}')">←　${label}</button>`
+    const empty = (h, p = '', b = '') => `<div class="panel empty"><h3>${h}</h3><p>${p}</p>${b}</div>`
+    const tabs = (arr, selected, fn) =>
+      '<div class="tabs">' +
+      arr
+        .map((s, i) => `<button class="${s === selected ? 'active' : ''}" onclick="${fn(i, s)}">${s}</button>`)
+        .join('') +
+      '</div>'
+    function toast(s) {
+      $('toast').textContent = s
+      $('toast').hidden = false
+      clearTimeout(timer)
+      timer = setTimeout(() => ($('toast').hidden = true), 2800)
+    }
+    function go(p, n = currentIndex, r = currentRole) {
+      if (p === 'login') session = null
+      if (!session && !['login', 'signup'].includes(p)) p = 'login'
+      if (session && p === 'real' && (r === 2 || !['未认证', '已驳回'].includes(session.state)))
+        p = r === 2 ? 'audit' : 'profile'
+      if (session && session.role !== r) {
+        session = null
+        p = 'login'
+      }
+      if ($('modal').open) $('modal').close()
+      currentRole = r
+      currentIndex = n
+      page = p
+      filter = '全部'
+      render()
+      window.scrollTo(0, 0)
+    }
+    function home(r) {
+      go(Object.keys(navs[r])[0], 0, r)
+    }
+    function modal(title, body, ok, label = '确认') {
+      $('modal').innerHTML =
+        '<h2 class="space">' +
+        title +
+        '</h2>' +
+        body +
+        '<div class="row border">' +
+        btn('取消', '$(&quot;modal&quot;).close()', 'light') +
+        btn(label, ok) +
+        '</div>'
+      $('modal').showModal()
+    }
+    function render() {
+      expirePending()
+      const parent =
+        {
+          detail: 'hall',
+          record: 'mine',
+          edit: 'list',
+          manage: 'list',
+          people: 'list',
+          summary: 'list',
+          compare: 'audit',
+          real: 'profile',
+        }[page] || page
+      $('top').innerHTML =
+        `<button class="brand" onclick="home(currentRole)"><canvas data-art="logo" style="width:40px;height:40px"></canvas>益行</button><nav>${Object.entries(
+          navs[currentRole],
+        )
+          .map(([p, t]) => `<button class="${p === parent ? 'active' : ''}" onclick="go('${p}')">${t}</button>`)
+          .join(
+            '',
+          )}</nav><div class="grow"></div><span class="tag">${roles[currentRole]}</span><button onclick="go('login')">退出登录</button><button class="avatar" title="账号与原型目录" onclick="go('guide')">${esc(profileNames[currentRole].slice(0, 1))}</button>`
+      $('directory').hidden = !session
+      if (!session)
+        $('top').innerHTML =
+          `<button class="brand" onclick="go('login')"><canvas data-art="logo" style="width:40px;height:40px"></canvas>益行</button><span class="sub">志愿服务平台</span><div class="grow"></div>${page === 'signup' ? link('返回登录', "go('login')") : ''}`
+      const a = items[currentIndex]
+      const views = {
+        historyView,
+        roster: directoryList,
+        services: directoryList,
+        hall,
+        detail,
+        mine,
+        timeline,
+        rank,
+        profile,
+        list,
+        edit,
+        manage,
+        people,
+        summary,
+        audit,
+        compare,
+        board,
+        login,
+        signup,
+        real,
+        verify,
+        users,
+        guide,
+      }
+      let content
+      if (session && !active[currentRole] && page !== 'guide') {
+        content = empty('账号已停用', '请联系管理员恢复权限。')
+      } else if (
+        currentRole === 1 &&
+        session &&
+        identity[1] !== '已通过' &&
+        [
+          'list',
+          'edit',
+          'manage',
+          'people',
+          'summary',
+          'board',
+          'compare',
+          'roster',
+          'services',
+          'historyView',
+        ].includes(page)
+      ) {
+        content =
+          heading(page === 'board' ? '数据看板' : '我的活动', esc(session.display)) +
+          empty(
+            page === 'list' ? '暂未开放活动管理' : '权限不足',
+            certMessage(),
+            btn('前往组织中心', "go('profile')"),
+          )
+      } else {
+        content = views[page](a)
+      }
+      if (page === 'hall' && identity[0] !== '已通过') {
+        content =
+          '<div class="notice between space">' +
+          certMessage() +
+          link('前往个人中心', "go('profile')") +
+          '</div>' +
+          content
+      }
+      $('app').innerHTML =
+        (notice ? '<div role="alert" class="notice space">' + esc(notice) + '</div>' : '') + content
+      notice = ''
+      if (page === 'edit' && $('start') && a?.state === '已发布') {
+        if (a.count) {
+          $('start').disabled = true
+          $('end').disabled = true
+        }
+        if (a.deadline <= now) $('deadline').disabled = true
+      }
+      if (page === 'edit' && $('desc') && a) {
+        const v = a.draft || a.revision || a
+        if (v.rich) $('desc').innerHTML = v.rich
+      }
+      if (page === 'summary' && $('desc') && a.report) $('desc').innerHTML = a.report
+      document.querySelectorAll('canvas[data-art]').forEach(paint)
+    }
+
+    function hall() {
+      const found = items.filter(
+        (a) =>
+          a.state === '已发布' &&
+          (category === '全部' || category === a.kind) &&
+          (!date || a.start.slice(0, 10) === date) &&
+          [a.name, a.place, a.organizer].join(' ').includes(query),
+      )
+      return `<div class="hero">${art('hero')}<div class="eyebrow">本周精选　/　生态环保</div><h1>守护一公里江岸</h1><p>沿着江岸走一程，给春天一条干净的岸线。</p>${btn('查看活动　→', "go('detail',0)")}</div>
+ <div class="between section"><div class="row"><h2>发现活动</h2><span class="sub">共 ${found.length} 场</span></div><div class="row">${link('我的报名　→', "go('mine')")}</div></div>
+ <div class="between filters">${tabs(['全部', ...kinds], category, (i, s) => "category='" + s + "';render()")}<form class="row" onsubmit="event.preventDefault();query=$('q').value.trim();date=$('date').value;render()"><input id="q" placeholder="搜索活动、地点或组织" value="${esc(query)}"><input type="date" aria-label="活动日期" id="date" value="${esc(date)}"><button class="link">搜索</button>${link('重置', "category='全部';query=date='';monthFilter=kindFilter=orgFilter='';render()")}</form></div>
+ ${found.length ? '<div class="grid">' + found.map((a) => `<article class="card" tabindex="0" onclick="go('detail',${items.indexOf(a)})" onkeydown="if(event.key==='Enter')this.click()"><div class="art">${art(a.art)}${tag(eventStatus(a))}</div><div class="body"><h3>${esc(a.name)}</h3><div class="meta">◷　${time(a)}</div><div class="meta">⌖　${esc(a.place)}</div><div class="between border"><span class="fine">${esc(a.organizer)}</span><strong class="link">${hasJoined(a) ? '已报名' : eventStatus(a) === '报名中' ? '剩 ' + (a.cap - a.count) + ' 个名额' : eventStatus(a)}　→</strong></div></div></article>`).join('') + '</div>' : empty('没有找到匹配的活动', '试试其他关键词或日期。', btn('清空条件', "category='全部';query=date='';render()"))}`
+    }
+    function detail(a) {
+      if (a.state !== '已发布')
+        return empty('该活动暂不可见', '请查看已发布的活动。', btn('活动大厅', "go('hall')"))
+      const can = identity[0] === '已通过'
+      return (
+        back('hall', '活动大厅') +
+        `<div class="split"><div class="panel"><div class="row space">${tag(eventStatus(a))}<span class="sub">${a.kind}</span></div><h1>${esc(a.name)}</h1><div class="art big">${art(a.art)}</div><h3>活动介绍</h3><div class="description">${a.rich || esc(a.desc)}</div><h3 class="border">活动总结</h3><div class="description">${a.report || esc(a.summary || '主办方暂未发布总结')}</div></div><aside class="panel stack"><h2>报名信息</h2>${[
+          ['主办组织', esc(a.organizer)],
+          ['活动时间', time(a)],
+          ['集合地点', esc(a.place)],
+          ['报名截止', fmt(a.deadline)],
+        ]
+          .map(([s, t]) => '<div><small>' + s + '</small><br><b>' + t + '</b></div>')
+          .join(
+            '',
+          )}<div class="border"><span class="num">${a.cap - a.count}</span> 个剩余名额　<small>共 ${a.cap} 个</small></div>
+ ${hasJoined(a) ? btn('已报名 · 查看记录', "go('mine')") : eventStatus(a) !== '报名中' ? '<button class="btn" disabled>' + eventStatus(a) + '，无法报名</button>' : !can ? '<div class="notice">' + certMessage() + '</div>' + btn('前往个人中心', "go('profile')") : btn('立即报名', 'join()')}</aside></div>`
+      )
+    }
+    function hasJoined(a) {
+      return session === accounts[0] ? a.joined : session.bookings?.has(a)
+    }
+    function confirmJoin() {
+      const a = items[currentIndex]
+      if (eventStatus(a) !== '报名中' || hasJoined(a) || session.state !== '已通过') {
+        notice = '409 · 报名状态已变化，已重新加载活动详情。'
+        go('detail')
+        return
+      }
+      if (session === accounts[0]) a.joined = true
+      else {
+        session.bookings ??= new Set()
+        session.bookings.add(a)
+      }
+      a.count++
+      go('detail')
+      toast('报名成功，已加入我的报名')
+    }
+    function join() {
+      const a = items[currentIndex]
+      if (eventStatus(a) !== '报名中' || hasJoined(a) || identity[0] !== '已通过') return render()
+      modal(
+        '确认报名',
+        '<p>' + esc(a.name) + '<br>' + time(a) + '<br>' + esc(a.place) + '</p>',
+        'confirmJoin()',
+        '确认报名',
+      )
+      if (a === items[1])
+        $('modal').insertAdjacentHTML(
+          'beforeend',
+          '<div class="border">' +
+            link('模拟最后一个名额被抢走', 'items[currentIndex].count=items[currentIndex].cap;confirmJoin()') +
+            '</div>',
+        )
+    }
+
+    function personalService(a) {
+      return a.records?.get(accounts.indexOf(session)) || {}
+    }
+    function mine() {
+      const joined = items.filter(hasJoined)
+      const rows = joined.map((a) => {
+        const d = personalService(a)
+        const status = d.absent
+          ? '缺席'
+          : d.minutes
+            ? '已确认'
+            : a.end <= now
+              ? '待确认'
+              : a.start <= now
+                ? '进行中'
+                : '待参加'
+        return tr(
+          esc(a.name),
+          time(a),
+          tag(status),
+          d.minutes ? esc(d.service) + ' · ' + d.minutes + ' 分钟' : '—',
+          link('查看详情', `go('detail',${items.indexOf(a)})`),
+        )
+      })
+      return (
+        heading('我的报名', '查看已报名活动与服务确认进度') +
+        (joined.length
+          ? '<div class="panel">' + table('活动名称|活动时间|参与状态|服务记录|操作', rows) + '</div>'
+          : empty('暂无报名记录', '报名后可以在这里查看进度。', btn('前往活动大厅', "go('hall')")))
+      )
+    }
+    function timeline() {
+      const done = items
+        .filter((a) => hasJoined(a) && personalService(a).minutes)
+        .sort((a, b) => b.end.localeCompare(a.end))
+      return (
+        heading('个人公益时间轴', '按活动结束时间展示已确认的志愿服务') +
+        (done.length
+          ? done
+              .map((a) => {
+                const d = personalService(a)
+                return `<section class="panel space">${fmt(a.end)}<h2>${esc(a.name)}</h2>${esc(a.organizer)} · ${esc(d.service)} · ${d.minutes} 分钟</section>`
+              })
+              .join('')
+          : empty('还没有已确认的服务', '组织确认服务后，活动会出现在这里。', btn('查看我的报名', "go('mine')")))
+      )
+    }
+    function rank() {
+      const total = filter === '总榜'
+      const summaries = new Map()
+      for (const [date, , , , name, minutes, uid] of confirmedRows()) {
+        if (!total && !date.startsWith('2027-03')) continue
+        const key = uid ?? name
+        const row = summaries.get(key) || { name, minutes: 0, times: 0 }
+        row.minutes += minutes
+        row.times++
+        summaries.set(key, row)
+      }
+      const result = [...summaries.values()].sort((a, b) => b.minutes - a.minutes || b.times - a.times)
+      let place = 0
+      const rows = result.map((r, i) => {
+        if (result[i - 1]?.minutes !== r.minutes || result[i - 1]?.times !== r.times) place = i + 1
+        return tr(place, esc(r.name), r.minutes + ' 分钟', r.times + ' 次')
+      })
+      return (
+        heading('公益之星', '按已确认的服务时长排名，同等时长按参与次数排序') +
+        '<div class="panel stack">' +
+        tabs(['3 月榜', '总榜'], total ? '总榜' : '3 月榜', (i, s) => "filter='" + s + "';render()") +
+        table('排名|志愿者|服务时长|参与次数', rows) +
+        '</div>'
+      )
+    }
+    function list() {
+      const arr = ['全部', '草稿', '待审核', '已驳回', '已发布', '已失效']
+      const shown = items
+        .filter((a) => a.owner === session.username)
+        .filter(
+          (a) =>
+            filter === '全部' ||
+            [a.state, stage(a)].includes(filter) ||
+            (filter === '待审核' && stage(a).includes('待审')) ||
+            (filter === '已驳回' && stage(a).includes('驳回')) ||
+            (filter === '草稿' && a.draft),
+        )
+      return (
+        heading(
+          '我的活动',
+          esc(session.display),
+          '<div class="row">' +
+            btn('审核历史', "go('historyView')", 'light') +
+            btn('＋　新建活动', "go('edit',-1)") +
+            '</div>',
+        ) +
+        '<div class="panel stack">' +
+        tabs(arr, filter, (i, s) => "filter='" + s + "';render()") +
+        (shown.length
+          ? table(
+              '活动名称|活动时间|报名人数|发布状态|操作',
+              shown.map((a) => {
+                const i = items.indexOf(a)
+                return tr(
+                  '<b>' + esc(a.name) + '</b><br><small>' + esc(a.place) + '</small>',
+                  time(a),
+                  a.count + ' / ' + a.cap,
+                  tag(stage(a)) + (a.pending ? '<br><small>原版本展示中</small>' : ''),
+                  a.state === '已发布'
+                    ? link('管理', "go('manage'," + i + ')') + link('名单', "go('people'," + i + ')')
+                    : a.state === '首次待审'
+                      ? link('查看申请', "go('manage'," + i + ')')
+                      : link('继续编辑', "go('edit'," + i + ')'),
+                )
+              }),
+            )
+          : empty('暂无相关活动', '试试其他筛选条件。')) +
+        '</div>'
+      )
+    }
+    function manage(a) {
+      const online = a.state === '已发布',
+        ended = eventStatus(a) === '已结束'
+      return (
+        back('list', '我的活动') +
+        heading(esc(a.name), online ? '当前公开版本' : '首次发布申请', tag(stage(a))) +
+        `<div class="split"><div class="stack">
+ ${a.pending ? '<div class="notice">修改审核中 · 活动大厅继续展示原版本，已有报名保留。<br>申请内容为 ' + esc(a.pending.place) + '，共 ' + a.pending.cap + ' 个名额。 ' + link('查看版本对比', "go('compare',currentIndex,1)") + '</div>' : ''}
+ ${a.reason ? '<div class="notice">审核反馈　' + esc(a.reason) + '</div>' : ''}
+ <div class="panel"><h3>活动信息</h3><p>${time(a)}<br>${esc(a.place)}　·　${a.kind}<br>报名截止　${fmt(a.deadline)}</p><p class="border">${esc(a.desc)}</p></div></div>
+ <div class="panel stack"><h3>活动管理</h3><div>已报名　<span class="num">${a.count}</span> / ${a.cap} 人</div>
+ ${online ? btn('报名名单与出勤', "go('people')") + (ended ? btn('编写或修改总结', "go('summary')", 'light') : a.pending ? '<small>本次审核完成后可再次编辑。</small>' : btn('修改活动', "go('edit')", 'light')) : '<small>审核通过后自动发布</small>'}</div></div>`
+      )
+    }
+    function field(label, key, value, type = 'text', wide = '') {
+      return `<label class="${wide}">${label}<input type="${type}" id="${key}" value="${esc(value)}" required></label>`
+    }
+    function editor(label, value) {
+      return `<div class="wide"><h3>${label}</h3><div class="row space">${link('B　加粗', "formatText('bold')")}${link('☷　列表', "formatText('insertUnorderedList')")}${link('＋　插入图片', "$('photo').click()")}<input hidden id="photo" type="file" accept="image/png,image/jpeg" onchange="addPhoto(this)"></div><div id="desc" contenteditable="true" class="description" style="border:1px solid var(--line);padding:14px;border-radius:10px;min-height:110px" onpaste="event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'))" ondrop="event.preventDefault()">${esc(value)}</div></div>`
+    }
+    function formatText(cmd) {
+      $('desc').focus()
+      document.execCommand(cmd)
+    }
+    function addPhoto(input) {
+      const f = input.files[0]
+      if (!f) return
+      if (!['image/png', 'image/jpeg'].includes(f.type) || f.size > 5242880)
+        return toast('请使用 5 MB 以内的 JPG 或 PNG 图片')
+      const reader = new FileReader()
+      reader.onload = () => {
+        $('desc').focus()
+        document.execCommand('insertImage', false, reader.result)
+      }
+      reader.readAsDataURL(f)
+    }
+    function edit(a) {
+      if (a?.review) return empty('申请正在审核', '同一活动只能有一份待审申请。', btn('返回列表', "go('list')"))
+      const online = a?.state === '已发布',
+        saved = a?.draft || a?.revision || a,
+        v = saved
+          ? {
+              ...saved,
+              ...(a.count ? { start: a.start, end: a.end } : {}),
+              ...(online && a.deadline <= now ? { deadline: a.deadline } : {}),
+            }
+          : {
+              name: '',
+              kind: kinds[0],
+              cap: 20,
+              desc: '',
+              place: '',
+              start: '2027-03-25T09:00',
+              end: '2027-03-25T12:00',
+              deadline: '2027-03-24T18:00',
+            }
+      return (
+        back('list', '我的活动') +
+        heading(
+          online ? '修改已发布活动' : a ? '编辑活动' : '新建活动',
+          online
+            ? '审核期间继续展示原版本。已有报名后起止时间锁定，截止后不能重开报名。'
+            : '保存草稿仅组织可见，提交后由管理员审核。',
+        ) +
+        `<form class="panel fields" onsubmit="event.preventDefault();saveEvent(false)">${a?.reason ? '<div class="wide notice">审核反馈　' + esc(a.reason) + '</div>' : ''}${field('活动标题', 'name', v.name)}<label>活动类别<select id="kind">${kinds.map((k) => '<option ' + (k === v.kind ? 'selected' : '') + '>' + k + '</option>').join('')}</select></label>${field('开始时间', 'start', v.start, 'datetime-local')}${field('结束时间', 'end', v.end, 'datetime-local')}${field('报名截止', 'deadline', v.deadline, 'datetime-local')}${field('活动名额（已报名 ' + (a?.count || 0) + ' 人）', 'cap', v.cap, 'number')}${field('集合地点', 'place', v.place, 'text', 'wide')}${editor('活动介绍', v.desc)}<div class="row border wide">${btn('保存草稿', 'saveEvent(true)', 'light')}<button class="btn">${online ? '提交重新审核' : '提交发布审核'}</button></div></form>`
+      )
+    }
+    function saveEvent(draft) {
+      const a = items[currentIndex],
+        v = Object.fromEntries(
+          ['name', 'kind', 'start', 'end', 'deadline', 'place'].map((k) => [k, $(k).value.trim()]),
+        )
+      v.cap = Number($('cap').value)
+      v.desc = $('desc').innerText.trim()
+      v.rich = richText()
+      if (!v.name || !v.place || !v.desc) return toast('请填写标题、地点与介绍')
+      if (a?.review) return toast('已有待审申请，不能重复送审')
+      const problem = missingTime(a, v)
+      if (problem) return toast(problem)
+      if (!draft && a?.state !== '已发布' && v.deadline <= now) return toast('首次送审必须早于报名截止时间')
+      if (!Number.isInteger(v.cap) || v.cap < Math.max(1, a?.count || 0))
+        return toast('名额须为正整数且不能少于已报人数')
+      if (a?.state === '已发布') {
+        a.draft = a.revision = null
+        a[draft ? 'draft' : 'pending'] = v
+        a.reason = ''
+      } else {
+        if (!a)
+          items.push({
+            count: 0,
+            version: 0,
+            owner: session.username,
+            organizer: session.display,
+            art: ['river', 'book', 'pet'][kinds.indexOf(v.kind)],
+          })
+        Object.assign(a || items.at(-1), v, { state: draft ? '草稿' : '首次待审', reason: '' })
+      }
+      if (!draft) requestReview(a || items.at(-1), a?.state === '已发布' ? '修改复审' : '首次发布')
+      go('list', 0)
+      toast(draft ? '草稿已保存' : '已提交管理员审核')
+    }
+
+    function audit() {
+      const rows = items.filter(
+        (a) =>
+          (a.pending || a.state === '首次待审') &&
+          (filter === '全部' || (a.pending ? '修改审核' : '首次发布') === filter),
+      )
+      return (
+        heading(
+          '活动发布审核',
+          '北京时间 ' + now.replace('T', ' ') + ' · 核对最新人数与申请版本',
+          btn('审核历史', "go('historyView')", 'light'),
+        ) +
+        '<div class="panel stack">' +
+        tabs(['全部', '首次发布', '修改审核'], filter, (i, s) => "filter='" + s + "';render()") +
+        (rows.length
+          ? table(
+              '活动名称|申请组织|申请类型|当前报名|操作',
+              rows.map((a) =>
+                tr(
+                  esc(a.name),
+                  esc(a.organizer),
+                  tag(a.pending ? '修改待审' : '首次待审'),
+                  a.count + ' 人',
+                  link(a.pending ? '对比并审核　→' : '审核详情　→', "go('compare'," + items.indexOf(a) + ')'),
+                ),
+              ),
+            )
+          : empty('暂无待审核申请')) +
+        '</div>'
+      )
+    }
+    function compare(a) {
+      if (!a.review) return historyView()
+      const diff = !!a.pending,
+        v = a.pending || a
+      const labels = {
+        name: '活动标题',
+        kind: '活动类别',
+        place: '集合地点',
+        start: '开始时间',
+        end: '结束时间',
+        deadline: '报名截止',
+        cap: '活动名额',
+        desc: '活动介绍',
+      }
+      const changed = Object.keys(labels).filter((k) => a[k] !== v[k] || (k === 'desc' && a.rich !== v.rich))
+      const value = (o, k) =>
+        k === 'desc' && o.rich
+          ? '<div class="description">' + o.rich + '</div>'
+          : ['start', 'end', 'deadline'].includes(k)
+            ? fmt(o[k])
+            : esc(o[k]) + (k === 'cap' ? ' 人' : '')
+      const rows = Object.keys(labels).map((k) => {
+        const c = changed.includes(k)
+        return (
+          '<tr><td>' +
+          labels[k] +
+          '</td>' +
+          (diff ? '<td class="long">' + value(a, k) + '</td>' : '') +
+          '<td class="long ' +
+          (c ? 'changed' : '') +
+          '">' +
+          value(v, k) +
+          '</td></tr>'
+        )
+      })
+      return (
+        (currentRole === 1 ? back('manage', '活动管理') : back('audit', '活动发布审核')) +
+        heading(
+          diff ? '活动修改审核' : '首次发布审核',
+          esc(a.name) +
+            '　 /　' +
+            esc(a.organizer) +
+            '　·　申请 #' +
+            a.review.id +
+            '　·　' +
+            (diff ? '公开版 V' + a.version + ' → 候选版 V' + (a.version + 1) : '候选版 V1'),
+          tag(diff ? '修改待审' : '首次待审'),
+        ) +
+        simulation(a) +
+        `<div class="split"><section class="panel"><div class="between space"><h3>${diff ? '版本对比' : '活动内容'}</h3><small>${diff ? '共 ' + changed.length + ' 项变更，绿色标出修改内容' : '提交后等待首次发布'}</small></div>${table(diff ? '审核项目|当前公开版本|申请修改版本' : '审核项目|申请内容', rows)}</section>
+ <div class="stack"><div class="panel"><h3>报名情况</h3><div><span class="num">${a.count}</span> / ${a.cap} 人</div><p class="sub">申请名额　${v.cap} 人</p><div class="border">${v.cap < a.count ? '<div class="notice">申请名额低于已报名人数，无法通过。</div>' : diff ? '通过后剩余 <b>' + (v.cap - a.count) + '</b> 个名额' : '首次通过后公开展示'}</div></div>
+ <section style="display:${currentRole === 1 ? 'none' : 'grid'}" class="panel stack"><h3>审核决定</h3>${diff ? '<div class="notice good">审核期间原版本正常展示。通过后替换公开内容，保留已有报名记录。</div>' : ''}<label>审核意见<textarea id="reason" placeholder="驳回时请填写具体原因"></textarea></label>${btn(diff ? '通过并更新活动' : '通过并发布活动', 'decide(true,' + a.review.id + ')')}${btn('驳回申请', 'decide(false,' + a.review.id + ')', 'danger')}</section></div></div>`
+      )
+    }
+
+    const guests = ['小禾', '南风', '阿树']
+    function attendeeName(i) {
+      return i < 0 ? guests[-i - 1] : accounts[i].display
+    }
+    function people(a) {
+      const ended = a.end <= now
+      const ids = accounts.map((u, i) => i).filter((i) => (i === 0 ? a.joined : accounts[i].bookings?.has(a)))
+      const visible = ids.concat([-1, -2, -3]).slice(0, a.count)
+      const rows = visible.map((i) => {
+        const d = a.records?.get(i) || {}
+        const action =
+          d.absent || d.minutes
+            ? '已处理'
+            : ended
+              ? link('确认服务', `confirmService(${i})`) + link('标记缺席', `attendanceFor(${i},true)`)
+              : '活动结束后确认'
+        return tr(
+          esc(attendeeName(i)),
+          tag(d.absent ? '缺席' : d.minutes ? '已确认' : ended ? '待确认' : '待参加'),
+          d.minutes ? esc(d.service) + ' · ' + d.minutes + ' 分钟' : '—',
+          action,
+        )
+      })
+      return (
+        back('manage', '活动管理') +
+        heading(
+          '报名人员管理',
+          esc(a.name) + '　·　已报名 ' + a.count + ' 人（节选示例名单）',
+          tag(eventStatus(a)),
+        ) +
+        '<div class="panel stack"><div class="row"><input placeholder="搜索姓名" id="find" oninput="searchPeople()"><select id="attendance" onchange="searchPeople()"><option>全部状态</option><option>待参加</option><option>待确认</option><option>已确认</option><option>缺席</option></select></div>' +
+        table('志愿者|出勤状态|实际服务|操作', rows) +
+        '<p id="noRows" ' +
+        (rows.length ? 'hidden' : '') +
+        '>暂无匹配人员</p></div>'
+      )
+    }
+    function searchPeople() {
+      let count = 0
+      document.querySelectorAll('tbody tr').forEach((row) => {
+        row.hidden =
+          !row.cells[0].textContent.includes($('find').value) ||
+          ($('attendance').selectedIndex > 0 && row.cells[1].textContent !== $('attendance').value)
+        if (!row.hidden) count++
+      })
+      $('noRows').hidden = count > 0
+    }
+    function confirmService(n) {
+      modal(
+        '确认服务 · ' + esc(attendeeName(n)),
+        '<div class="stack">' +
+          field('服务内容', 'service', '步道巡护与垃圾分类') +
+          field('实际服务时长（分钟）', 'minutes', 180, 'number') +
+          '</div>',
+        'attendanceFor(' + n + ',false)',
+        '确认记录',
+      )
+    }
+    function attendanceFor(n, absent) {
+      const a = items[currentIndex]
+      a.records ??= new Map()
+      const d = a.records.get(n) || {}
+      if (d.minutes || d.absent) {
+        go('people')
+        return toast('该报名已处理，不能重复确认')
+      }
+      const minutes = absent ? 0 : Number($('minutes').value)
+      const duration = (Date.parse(a.end + '+08:00') - Date.parse(a.start + '+08:00')) / 60000
+      if (
+        !absent &&
+        (!Number.isInteger(minutes) || minutes <= 0 || minutes > duration || !$('service').value.trim())
+      )
+        return (
+          $('minutes').setCustomValidity('请填写服务内容和 1 至 ' + duration + ' 的整数分钟数') ||
+          $('minutes').reportValidity()
+        )
+      a.records.set(n, { absent, minutes, service: absent ? '' : $('service').value })
+      go('people')
+      toast('记录已更新')
+    }
+    function summary(a) {
+      return (
+        back('manage', '活动管理') +
+        heading('活动总结', esc(a.name)) +
+        '<section class="panel stack">' +
+        editor('服务内容与实际成果', a.summary || '') +
+        btn('发布总结', 'publishSummary()') +
+        '</section>'
+      )
+    }
+    function publishSummary() {
+      if (!$('desc').innerText.trim()) return toast('请填写活动总结')
+      items[currentIndex].summary = $('desc').innerText
+      items[currentIndex].report = richText()
+      go('manage')
+      toast('总结已展示在活动详情')
+    }
+    function richText() {
+      const clone = $('desc').cloneNode(true)
+      for (const el of clone.querySelectorAll('*')) {
+        const src = el.getAttribute('src') || ''
+        if (!['BR', 'B', 'STRONG', 'DIV', 'P', 'UL', 'LI', 'IMG'].includes(el.tagName)) {
+          el.replaceWith(document.createTextNode(el.textContent))
+          continue
+        }
+        for (const attr of Array.from(el.attributes)) el.removeAttribute(attr.name)
+        if (el.tagName === 'IMG' && /^data:image\/(png|jpeg);base64,/.test(src)) el.src = src
+      }
+      return clone.innerHTML
+    }
+
+    const sampleService = [
+      ['2027-01-09', 0, org, '冬日净滩', '小禾', 90],
+      ['2027-02-08', 1, org, '社区书屋整理', '南风', 120],
+      ['2027-02-15', 2, '暖爪公益社', '动物照护', '小舟', 90],
+      ['2027-03-06', 0, org, '湿地巡护', '小禾', 120],
+      ['2027-03-06', 0, org, '湿地巡护', '南风', 90],
+      ['2027-03-12', 1, '春风读书社', '绘本共读', '小禾', 60],
+    ]
+    let monthFilter = '',
+      kindFilter = '',
+      orgFilter = ''
+    function confirmedRows() {
+      const data = sampleService.map((row) => [...row, row[4], row[2] === org ? 'green_demo' : 'other', row[3]])
+      for (const a of items) {
+        for (const [i, rec] of a.records || []) {
+          if (rec.minutes)
+            data.push([
+              a.end.slice(0, 10),
+              kinds.indexOf(a.kind),
+              a.organizer,
+              a.name,
+              attendeeName(i),
+              rec.minutes,
+              i < 0 ? attendeeName(i) : i,
+              a.owner,
+              items.indexOf(a),
+            ])
+        }
+      }
+      return data
+    }
+    function board() {
+      const all = currentRole === 2
+      const owner = all ? orgFilter : session.display
+      const data = confirmedRows()
+      const rows = data.filter(
+        ([day, k, o, , , , , account]) =>
+          day.startsWith(monthFilter) &&
+          (!kindFilter || kindFilter === kinds[k]) &&
+          (all ? !orgFilter || orgFilter === o : account === session.username),
+      )
+      const sum = (entries) => entries.reduce((n, row) => n + row[5], 0)
+      const hours = (entries) => Number((sum(entries) / 60).toFixed(2))
+      const totals = [
+        hours(rows),
+        new Set(rows.map((r) => r[6])).size,
+        rows.length,
+        new Set(rows.map((r) => r[8])).size,
+      ]
+      const options = (arr, value) =>
+        arr.map((s) => `<option ${s === value ? 'selected' : ''}>${esc(s)}</option>`).join('')
+      const monthRows = ['2027-01', '2027-02', '2027-03'].filter((m) => !monthFilter || monthFilter === m)
+      const trend = monthRows.map((m) => hours(rows.filter((r) => r[0].startsWith(m))))
+      const filters = `<div class="row space"><select aria-label="月份" onchange="monthFilter=this.value;render()"><option value="">全部月份</option>${options(['2027-01', '2027-02', '2027-03'], monthFilter)}</select>
+ <select aria-label="活动类别" onchange="kindFilter=this.value;render()"><option value="">全部类别</option>${options(kinds, kindFilter)}</select>
+ ${all ? `<select aria-label="组织" onchange="orgFilter=this.value;render()"><option value="">全部组织</option>${options([...new Set(data.map((r) => r[2]))], orgFilter)}</select>` : ''}
+ ${link('重置', "monthFilter=kindFilter=orgFilter='';render()")}</div>`
+      return (
+        heading(
+          all ? '平台数据看板' : '组织数据看板',
+          esc(owner || '全平台') + ' · 按活动结束日期汇总已确认服务，含虚构历史记录',
+        ) +
+        filters +
+        '<div class="metrics space">' +
+        ['服务时长 / 人时', '志愿者 / 人', '参与 / 人次', '活动 / 场']
+          .map((s, i) => `<div class="panel"><small>${s}</small><div class="metric">${totals[i]}</div></div>`)
+          .join('') +
+        '</div>' +
+        (rows.length
+          ? `<div class="split space"><div class="panel"><h3>服务时长趋势 · 人时</h3><div class="bars">${trend.map((v, i) => `<div style="height:${(v * 87) / Math.max(1, ...trend)}%;max-width:130px"><b>${v}</b><small>${Number(monthRows[i].slice(5))} 月</small></div>`).join('')}</div></div>
+ <div class="panel"><h3>分类服务时长</h3>${kinds.map((k, i) => `<div class="between border">${k}<b>${hours(rows.filter((r) => r[1] === i))} 人时</b></div>`).join('')}</div></div>
+ <section class="panel"><h3>服务明细</h3>${table(
+   '结束日期|活动|类别|组织|志愿者|时长',
+   rows.map(([day, k, o, t, u, m]) => tr(day, esc(t), kinds[k], esc(o), esc(u), m + ' 分钟')),
+ )}</section>`
+          : empty('没有符合条件的服务记录', '请调整月份或类别。'))
+      )
+    }
+    function users() {
+      const rows = accounts.map((a, i) =>
+        a.role === 2
+          ? ''
+          : tr(
+              esc(a.username),
+              esc(a.display),
+              roles[a.role],
+              tag(a.state),
+              tag(a.enabled ? '正常' : '停用'),
+              link('编辑资料与角色', `editUser(${i})`) +
+                link(
+                  a.enabled ? '停用账号' : '恢复账号',
+                  `accounts[${i}].enabled=!accounts[${i}].enabled;render()`,
+                ),
+            ),
+      )
+      return (
+        heading('用户与组织管理', '管理显示名称、角色与账号状态。停用和恢复保留认证结果。') +
+        '<div class="panel">' +
+        table('账号|显示名称|角色|实名认证|状态|操作', rows) +
+        '</div>'
+      )
+    }
+    function canChangeRole(a) {
+      return a !== accounts[0] && !a.bookings?.size && !items.some((item) => item.owner === a.username)
+    }
+    function editUser(i) {
+      const a = accounts[i]
+      const locked = !canChangeRole(a)
+      modal(
+        '编辑资料与角色',
+        `<div class="stack">${field('显示名称', 'display', a.display)}
+ <label>角色<select id="roleSelect" ${locked ? 'disabled' : ''}>${roles
+   .slice(0, 2)
+   .map((role, index) => `<option value="${index}" ${index === a.role ? 'selected' : ''}>${role}</option>`)
+   .join('')}</select></label>
+ <div class="notice">${locked ? '已有业务记录，角色已锁定。' : '切换角色后需重新进行实名认证。'}</div></div>`,
+        `updateUser(${i})`,
+        '保存修改',
+      )
+    }
+    function updateUser(i) {
+      const a = accounts[i]
+      if (!$('display').value.trim()) return $('display').focus()
+      a.display = $('display').value.trim()
+      const role = Number($('roleSelect').value)
+      if (role !== a.role && canChangeRole(a) && [0, 1].includes(role)) {
+        Object.assign(a, { role, state: '未认证', reference: '', realName: '', reason: '', detail: '' })
+      }
+      go('users')
+      toast('资料已更新')
+    }
+    function guide() {
+      const groups = [
+        [
+          ['活动大厅', 'hall', 0],
+          ['活动详情与报名', 'detail', 0],
+          ['满员提示', 'detail', 2],
+          ['报名截止', 'detail', 4],
+          ['我的报名', 'mine', 0],
+          ['公益足迹', 'timeline', 0],
+          ['公益之星', 'rank', 0],
+          ['个人中心', 'profile', 0],
+        ],
+        [
+          ['活动管理', 'list', 0],
+          ['新建活动', 'edit', -1],
+          ['报名名单', 'roster', 0],
+          ['服务确认', 'services', 0],
+          ['组织看板', 'board', 0],
+          ['组织中心', 'profile', 0],
+          ['审核历史', 'historyView', 0],
+        ],
+        [
+          ['活动发布审核', 'audit', 0],
+          ['审核历史', 'historyView', 0],
+          ['实名认证审核', 'verify', 0],
+          ['用户管理', 'users', 0],
+          ['平台看板', 'board', 0],
+        ],
+      ]
+      return (
+        heading(
+          '原型目录',
+          `演示北京时间 ${now.replace('T', ' ')} · 切换角色前请退出登录。`,
+          btn('切换账号', "go('login')"),
+        ) +
+        '<div class="notice good space">走查修改审核　志愿者在「春日净滩」报名后，管理员可对比东门与北门。展开审核页的评审演示，分别模拟名额冲突或申请到期。刷新后可从头再试。</div><div class="grid">' +
+        groups[currentRole].map(([t, p, n]) => btn(t, `go('${p}',${n})`, 'light')).join('') +
+        '</div>'
+      )
+    }
+
+    const accounts = ['spring_demo', 'green_demo', 'admin_demo'].map((username, role) => ({
+      username,
+      role,
+      password: crypto.randomUUID(),
+      display: profileNames[role],
+      state: '已通过',
+      reason: '',
+      enabled: true,
+    }))
+    let session = null
+
+    function login() {
+      return `<section class="entry">
+ <div class="welcome">${art('hero')}<div class="eyebrow">益行志愿服务</div>
+ <h1>让每一次善意都有足迹</h1><p>发现身边的公益活动，记录你的志愿时光。</p></div>
+ <form class="stack" onsubmit="event.preventDefault();signIn()" autocomplete="off">
+ <div><h2>欢迎回来</h2><p class="sub">登录益行，继续你的公益之旅</p></div>
+ <label>账号<input id="account" required placeholder="请输入账号" autocapitalize="none"></label>
+ <label>密码<input id="password" type="password" required placeholder="请输入密码" autocomplete="off"></label>
+ <p id="authError" role="alert"></p>
+ <button class="btn">登录</button>
+ <div class="row">还没有账号？ ${link('志愿者注册', 'register(0)')} ${link('公益组织注册', 'register(1)')}</div>
+ <div class="border" style="margin-top:0"><small>体验原型 · 点击填入演示账号</small><div class="samples">${roles.map((r, i) => btn(r, 'fillDemo(' + i + ')', 'light')).join('')}</div></div>
+ </form></section>`
+    }
+    function fillDemo(i) {
+      $('account').value = accounts[i].username
+      $('password').value = accounts[i].password
+      $('authError').textContent = ''
+      document.querySelectorAll('.samples button').forEach((b, n) => b.classList.toggle('chosen', n === i))
+    }
+    function signIn() {
+      const account = accounts.find(
+        (a) => a.username === $('account').value.trim() && a.password === $('password').value,
+      )
+      if (!account) {
+        $('authError').textContent = '账号或密码错误，请重新输入。'
+        return
+      }
+      if (!account.enabled) {
+        $('authError').textContent = '账号已停用，请联系管理员。'
+        return
+      }
+      monthFilter = kindFilter = orgFilter = ''
+      session = account
+      const r = account.role
+      profileNames[r] = account.display
+      identity[r] = account.state
+
+      active[r] = account.enabled
+      category = '全部'
+      query = date = ''
+      home(r)
+    }
+    function register(r) {
+      go('signup', 0, r)
+    }
+    function signup() {
+      return (
+        '<form class="panel stack auth" autocomplete="off" oninput="clearSignupError()" onsubmit="event.preventDefault();createAccount()">' +
+        '<div><h2>' +
+        roles[currentRole] +
+        '注册</h2><small>登录后可在' +
+        (currentRole ? '组织中心' : '个人中心') +
+        '完成实名认证。</small></div>' +
+        field('账号', 'account', '') +
+        field('密码', 'password', '', 'password') +
+        field('确认密码', 'repeatPassword', '', 'password') +
+        '<small>演示账号仅在本页有效，请使用虚构信息。</small><p id="authError" role="alert"></p>' +
+        '<button class="btn">注册账号</button>' +
+        link('已有账号，返回登录', "go('login')") +
+        '</form>'
+      )
+    }
+    function clearSignupError() {
+      $('authError').textContent = ''
+    }
+    function createAccount() {
+      const username = $('account').value.trim()
+      const password = $('password').value
+      const error = $('authError')
+      if (!username || !password.trim()) {
+        error.textContent = '请填写账号和密码'
+        return
+      }
+      if (password !== $('repeatPassword').value) {
+        error.textContent = '两次输入的密码不一致'
+        return
+      }
+      if (accounts.some((a) => a.username === username)) {
+        error.textContent = '该账号已注册，请更换账号'
+        return
+      }
+      accounts.push({
+        username,
+        password,
+        role: currentRole,
+        enabled: true,
+        display: username,
+        state: '未认证',
+        reason: '',
+      })
+      go('login')
+      $('account').value = username
+      $('password').focus()
+      toast('注册成功，请登录')
+    }
+    function certMessage() {
+      const state = identity[currentRole]
+      const action = currentRole ? '发布活动' : '报名参加活动'
+      if (state === '待审核') return '实名资料待管理员审核，审核通过后即可' + action + '。'
+      if (state === '已驳回') return '实名认证已驳回，请查看原因并修改资料后重新提交。'
+      return '尚未完成实名认证，认证通过后即可' + action + '。'
+    }
+    function real() {
+      const orgForm = currentRole === 1
+      const center = orgForm ? '组织中心' : '个人中心'
+      return (
+        '<section class="auth">' +
+        back('profile', center) +
+        '<form class="panel stack" onsubmit="event.preventDefault();submitReal()">' +
+        '<h2>' +
+        roles[currentRole] +
+        '实名认证</h2><div class="notice">仅用于模拟审核，请填写虚构资料。</div>' +
+        field(orgForm ? '组织名称' : '姓名', 'realName', session.realName || '') +
+        (orgForm
+          ? field('负责人', 'contact', session.reference || '') +
+            '<div>组织证明材料　<span class="tag">虚构证明样本已附</span></div>'
+          : field('学号', 'student', session.reference || '')) +
+        '<p id="authError" role="alert"></p><button class="btn">提交实名认证</button></form></section>'
+      )
+    }
+    function submitReal() {
+      const realName = $('realName').value.trim()
+      const reference = $(currentRole ? 'contact' : 'student').value.trim()
+      if (!realName || !reference) {
+        $('authError').textContent = '请完整填写认证资料'
+        return
+      }
+      const detail = currentRole ? '负责人　' + reference + ' · 组织证明样本' : '学号　' + reference
+      Object.assign(session, { realName, reference, detail, state: '待审核', reason: '' })
+      identity[currentRole] = session.state
+      go('profile')
+      toast('资料已提交，请等待管理员审核')
+    }
+    function profile() {
+      const state = identity[currentRole]
+      let info = ''
+      if (state !== '已通过') {
+        info = '<div class="notice">' + certMessage() + '</div>'
+        if (state === '已驳回') info += '<p>驳回原因　' + esc(session.reason) + '</p>'
+        if (state !== '待审核') info += btn(state === '已驳回' ? '修改并重新提交' : '去实名认证', "go('real')")
+      } else {
+        info = '<p class="sub">实名认证已通过，可以' + (currentRole ? '发布活动' : '报名参加活动') + '。</p>'
+      }
+      return (
+        heading(currentRole ? '组织中心' : '个人中心', '账号　' + esc(session.username)) +
+        '<div class="fields"><section class="panel stack"><div class="between"><h3>实名认证</h3>' +
+        tag(state) +
+        '</div>' +
+        info +
+        '</section>' +
+        '<section class="panel stack"><h3>基本资料</h3>' +
+        field('显示名称', 'nickname', profileNames[currentRole]) +
+        btn('保存资料', 'saveDisplay()', 'light') +
+        '</section></div>'
+      )
+    }
+    function saveDisplay() {
+      const display = $('nickname').value.trim()
+      if (!display) return toast('请填写显示名称')
+      session.display = profileNames[currentRole] = display
+      render()
+      toast('已保存')
+    }
+    function verify() {
+      const rows = accounts.map((a, i) =>
+        a.role === 2 || a.state === '未认证'
+          ? ''
+          : tr(
+              esc(a.realName || a.display),
+              roles[a.role],
+              tag(a.state),
+              a.state === '待审核' ? link('查看申请', 'checkReal(' + i + ')') : '—',
+            ),
+      )
+      return (
+        heading('实名认证审核', '仅管理员可查看申请资料') +
+        '<div class="panel">' +
+        table('申请人|账号类型|状态|操作', rows) +
+        '</div>'
+      )
+    }
+    function checkReal(i) {
+      reviewRole = i
+      const a = accounts[i]
+      modal(
+        '认证审核 · ' + roles[a.role],
+        '<p class="space">' +
+          esc(a.realName || a.display) +
+          '<br>' +
+          esc(a.detail) +
+          '</p><textarea id="note" placeholder="驳回时填写原因"></textarea>' +
+          link('驳回申请', 'finishReal(false)'),
+        'finishReal(true)',
+        '通过认证',
+      )
+    }
+    function finishReal(ok) {
+      if (!ok && !$('note').value.trim()) return $('note').focus()
+      const a = accounts[reviewRole]
+      a.reason = $('note').value
+      a.state = ok ? '已通过' : '已驳回'
+      go('verify')
+    }
+
+    render()
+  </script>
+</html>
