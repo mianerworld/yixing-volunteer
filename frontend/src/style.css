@@ -1,12 +1,14 @@
+/* 益行 #39 公共样式与页面组件 */
 :root {
-  font-family: 'Microsoft YaHei', system-ui, sans-serif;
-  color: #183d38;
-  background: #f5f8f7;
-  --green: #086352;
-  --muted: #607672;
-  --el-color-primary: #086352;
-  --el-color-primary-light-3: #187a69;
-  --el-color-primary-dark-2: #07493d;
+  --green: #11634e;
+  --muted: #647871;
+  --line: #dfe6df;
+  --el-color-primary: var(--green);
+  font:
+    15px/1.65 'Microsoft YaHei',
+    sans-serif;
+  color: #183831;
+  background: #f6f7f3;
 }
 * {
   box-sizing: border-box;
@@ -18,6 +20,13 @@ h3,
 p {
   margin: 0;
 }
+h1 {
+  font-size: 29px;
+  letter-spacing: -0.6px;
+}
+h2 {
+  font-size: 23px;
+}
 a {
   color: var(--green);
   text-decoration: none;
@@ -25,238 +34,102 @@ a {
 button,
 input {
   font: inherit;
+  color: inherit;
 }
 button {
   cursor: pointer;
 }
-:is(.identity, .enter, .tile, .workspace nav) svg {
-  width: 1.22em;
-  height: 1.22em;
+button:disabled {
+  cursor: default;
+  opacity: 0.62;
 }
-p,
-small {
+a:hover,
+.logout:hover {
+  color: #13866a;
+}
+small,
+.sub {
+  font-size: 14px;
   color: var(--muted);
-  line-height: 1.75;
 }
-small {
-  display: block;
+.wrap {
+  width: min(1180px, 92%);
+  margin: auto;
 }
-.login {
-  display: grid;
-  grid-template-columns: 54% 46%;
-  min-height: 100dvh;
-  background: #fff;
+main.wrap {
+  min-height: 70vh;
+  padding: 28px 0 48px;
 }
-.scene {
-  padding: 6vh 10%;
-  background:
-    url('/trail.svg') center bottom/100% auto no-repeat,
-    linear-gradient(#d9f3ee, #fff7da 72%);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(40px, 9vh, 130px);
-  padding-bottom: 31vw;
+.site-header {
+  background: white;
+  border-bottom: 1px solid var(--line);
 }
+.header-row,
 .brand,
-.identity,
-.identity button,
-.workspace header,
-nav a {
+.btn {
   display: flex;
   align-items: center;
+  gap: 14px;
+}
+.header-row {
+  height: 78px;
 }
 .brand {
-  gap: 10px;
-  white-space: nowrap;
-}
-.brand strong {
-  font-size: 25px;
-  letter-spacing: 2px;
-  color: #0a5148;
-}
-.brand span {
-  font-size: 14px;
+  font-weight: 900;
+  font-size: 26px;
+  color: #075340;
+  gap: 9px;
   letter-spacing: 1px;
-  border-left: 1px solid #aac8c0;
-  padding-left: 13px;
 }
-.intro h1 {
-  font-size: clamp(40px, 4.1vw, 76px);
-  line-height: 1.28;
-  letter-spacing: 0.04em;
-  color: #113f36;
-}
-.intro span {
-  color: #0a8065;
-}
-.intro p {
-  margin-top: 18px;
-  color: #40685e;
-  font-size: clamp(14px, 1.2vw, 20px);
-}
-.access {
-  display: grid;
-  place-items: center;
-  padding: 44px 10%;
-}
-.access form {
-  width: min(100%, 410px);
-}
-.badge {
-  display: inline-flex;
-  align-items: center;
+.btn {
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 10px 21px;
+  background: var(--green);
+  color: white;
   font-weight: 600;
-  font-size: 13px;
-  color: #086352;
+  white-space: nowrap;
+  border: 1px solid transparent;
 }
-.badge {
-  padding: 6px 12px;
-  border-radius: 30px;
-  background: #e6f7ee;
-  gap: 7px;
+.btn:hover {
+  color: white;
+  background: #187657;
 }
-.badge:before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: #189475;
-  border-radius: 50%;
+.light,
+.light:hover {
+  background: white;
+  border-color: #d6e0d9;
+  color: var(--green);
 }
-.access h2 {
-  margin: 16px 0 8px;
-  font-size: 32px;
-  letter-spacing: 0.02em;
-}
-.access p {
-  font-size: 14px;
-}
-.credentials {
-  display: grid;
-  gap: 14px;
-  margin: 30px 0;
-}
-.tile,
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
+.panel {
+  border: 1px solid #e0e6de;
+  background: white;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 3px 6px #183f2f03;
+  padding: 26px;
 }
 .tile {
-  border-radius: 14px;
-  color: #138165;
-  background: #d9f4e7;
-  width: 48px;
-  height: 48px;
-  font-size: 21px;
-}
-.credentials .el-input {
-  margin-top: 8px;
-}
-.enter.el-button {
-  width: 100%;
-  height: 52px;
-  font-size: 16px;
-  border-radius: 13px;
-  font-weight: 600;
-}
-.enter svg {
-  margin-left: 12px;
-  width: 16px;
-}
-
-.signup {
-  margin: 18px 0;
-  text-align: center;
-}
-.signup a {
-  font-weight: 600;
-}
-.samples {
-  border-top: 1px solid #dce9e5;
-  padding-top: 18px;
-}
-.samples div {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-.samples button {
-  flex: 1;
-  border: 1px solid #d8eae3;
-  border-radius: 10px;
-  padding: 10px 0;
-  background: #f2faf6;
+  display: inline-grid;
+  place-items: center;
   color: var(--green);
-  font-size: 14px;
 }
-.samples button:hover {
-  background: #dcf5e9;
-}
-.workspace header {
-  display: flex;
-  gap: 16px;
-  min-height: 76px;
-  justify-content: space-between;
-  background: white;
-  border-bottom: 1px solid #e3ede9;
-  padding: 0 4vw;
-}
-.workspace .brand span {
-  display: none;
-}
-.identity b {
-  max-width: 9em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-.identity {
-  gap: 10px;
-  font-size: 14px;
-}
-.avatar {
+.tile svg {
   width: 34px;
   height: 34px;
-  color: white;
-  border-radius: 50%;
-  background: var(--green);
 }
-.identity button {
-  background: none;
-  border: 0;
-  color: var(--muted);
-  gap: 5px;
-  margin-left: 10px;
-}
-.identity button:hover {
-  color: var(--green);
-}
-.workspace nav {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-}
-nav a {
-  gap: 10px;
-  color: #46615a;
-  font-size: 15px;
-  padding: 14px;
-  border-radius: 10px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-nav a:hover,
-nav a.router-link-active {
-  background: #e5f5ee;
-  color: var(--green);
-  font-weight: bold;
-}
-.workspace main {
-  width: 100%;
-  max-width: 1320px;
-  margin: auto;
-  margin-top: 0;
-  padding: 38px 4vw;
+@media (max-width: 720px) {
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .panel {
+    padding: 17px;
+  }
+  h1 {
+    font-size: 24px;
+  }
 }
 .module {
   background: white;
@@ -282,91 +155,4 @@ nav a.router-link-active {
 .error {
   margin: 10vh auto;
   max-width: 650px;
-}
-
-@media (max-width: 1220px) {
-  .workspace header {
-    flex-wrap: wrap;
-    padding-top: 12px;
-    gap: 10px;
-  }
-  .workspace nav {
-    order: 3;
-    width: 100%;
-    justify-content: safe center;
-    padding-bottom: 8px;
-  }
-  nav a {
-    padding: 10px;
-    font-size: 14px;
-  }
-}
-@media (max-width: 900px) {
-  .login {
-    grid-template-columns: 44% 56%;
-  }
-  .scene {
-    padding-inline: 7%;
-    padding-bottom: 29vw;
-  }
-  .workspace main {
-    padding-top: 20px;
-  }
-}
-@media (max-width: 680px) {
-  .workspace nav {
-    flex-wrap: wrap;
-  }
-  .workspace nav a {
-    padding: 10px 5px;
-    font-size: clamp(12px, 3.5vw, 14px);
-  }
-  .workspace nav svg {
-    display: none;
-  }
-
-  .login {
-    display: block;
-  }
-  .scene {
-    padding: 20px 6% 30px;
-    gap: 24px;
-    background:
-      linear-gradient(90deg, #e4f4e9 45%, transparent 65%),
-      url('/trail.svg') right bottom / min(55%, 310px) auto no-repeat,
-      #e4f4e9;
-  }
-  .intro h1 {
-    font-size: clamp(22px, 6.6vw, 30px);
-  }
-  .intro p,
-  .brand span,
-  .identity .avatar,
-  .identity b {
-    display: none;
-  }
-  .access {
-    padding: 24px 6%;
-  }
-  .access h2 {
-    font-size: 25px;
-    margin-top: 10px;
-  }
-
-  .identity {
-    gap: 3px;
-  }
-  .identity button {
-    margin: 0;
-  }
-  .identity .badge {
-    font-size: 12px;
-    padding: 5px 8px;
-  }
-  .workspace header {
-    column-gap: 4px;
-  }
-  .samples small {
-    font-size: 12px;
-  }
 }

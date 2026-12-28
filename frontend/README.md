@@ -39,6 +39,12 @@ npm run dev
 - 请求统一通过 `src/utils/request.js` 发出，传入相对接口路径如 `/activities`。成功返回响应体，认证接口从中读取 `data`，将大写角色映射为小写路由角色。4xx 响应可用 `{"message":"活动已满"}` 给出可公开的提示。当前令牌返回 401 时清理会话并跳转登录，403 表示无权操作，409 表示冲突。网络失败、超时和 5xx 显示统一提示。调用者仍需处理失败状态。
 - 接口最终路径由 #10、#11 对齐。真实后端接入后需复验正确与错误密码、过期会话、停用账号及跨组织访问。
 
+## 界面原型与公共样式
+
+以成员 B 的 [#39 原型](https://github.com/mianerworld/yixing-volunteer/tree/fabc0d460959ea5c35b3997eabf21e637711bb10/docs/界面原型/交互原型) 为视觉依据。登录插画 `public/welcome.png` 由原型的 Canvas 绘制函数导出，`public/mark.svg` 沿用原型的标志路径。路由与状态仍由 Vue Router、Pinia 管理。
+
+业务页使用公共布局提供的 `main.wrap`，无需重复搭建页头。卡片使用 `.panel`，次要文字使用 `.sub`，主按钮与次按钮分别使用 `.btn` 和 `.btn.light`。页面特有样式放入组件的 `<style scoped>`。时间轴在原型基础上保留 #4 的累计统计和分页。
+
 ## 接入组员页面
 
 在 `src/views/` 按模块添加页面，在 `src/api/` 添加相应请求。在 `src/navigation.js` 对应角色的已有菜单项增加 `component: () => import('./views/volunteer/ActivityList.vue')` 即可替换占位页（先创建该文件）。导航和路由共用该配置。替换活动管理、活动审核占位页时保留指向当前路径下 `history` 的链接。复用组件放在 `src/components/`，页面布局由 `src/layouts/PortalLayout.vue` 统一处理。
@@ -56,3 +62,5 @@ API 模式按 #38 草案请求 `GET /api/users/me/timeline?page=1&pageSize=10`�
 对照 #39 和 #38，本轮使用 OpenAI Codex 调整登录表单、顶部导航、角色路由和认证接口，补充 Vitest 测试，使用 Chrome 与模拟响应验证布局、登录及刷新。尚未联调真实后端。
 
 #4 开发阶段使用 OpenAI Codex（GPT-6）对照 #39 原型和 #38 接口草案实现 Vue 时间轴、模拟数据、请求与 Vitest 测试。自动验证通过 ESLint、16 项单元测试及生产构建。Chrome 核对 1280、390、320 像素布局，模拟接口覆盖空记录、刷新新增、分页及失败重试。真实接口的登录身份隔离与服务确认后更新待 #7 联调，人工核验和采纳情况待本人补充。
+
+#4 界面对齐阶段使用 OpenAI Codex 读取成员 B 的 #39 原型，提取原有标志、登录插画和样式，改写为 Vue 组件并用 Chrome 检查桌面及手机布局。未移植原型专用的切换场景、重置和模拟审核逻辑。

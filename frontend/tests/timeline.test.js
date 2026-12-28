@@ -19,7 +19,7 @@ it('零记录没有服务时长', () => {
   expect(duration(0)).toBe('0 小时')
 })
 it('按北京时间归属日期，保留不足一小时的分钟数', () => {
-  expect(endDate('2027-02-28T16:01:00Z')).toBe('2027-03-01')
+  expect(endDate('2027-02-28T16:01:00Z')).toBe('2027年3月1日 00:01')
   expect(duration(61)).toBe('1 小时 1 分钟')
   expect(duration(25)).toBe('25 分钟')
 })
