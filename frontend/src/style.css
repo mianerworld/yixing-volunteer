@@ -1,0 +1,472 @@
+:root {
+  font-family: 'Microsoft YaHei', system-ui, sans-serif;
+  color: #183d38;
+  background: #f5f8f7;
+  --green: #086352;
+  --muted: #607672;
+  --el-color-primary: #086352;
+  --el-color-primary-light-3: #187a69;
+  --el-color-primary-dark-2: #07493d;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: var(--green);
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+:is(.identity, .options, .enter, .tile, .workspace nav, .services) svg {
+  width: 1.22em;
+  height: 1.22em;
+}
+p,
+small {
+  color: var(--muted);
+  line-height: 1.75;
+}
+small {
+  display: block;
+}
+.login {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  min-height: 100dvh;
+  background: #fff;
+}
+.scene {
+  padding: 6vh 10%;
+  background:
+    url('/trail.svg') center bottom/100% auto no-repeat,
+    linear-gradient(#d9f3ee, #fff7da 72%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 9vh, 130px);
+  padding-bottom: 31vw;
+}
+.brand,
+.identity,
+.identity button,
+.workspace header,
+nav a,
+.options label {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  gap: 10px;
+  white-space: nowrap;
+}
+.brand strong {
+  font-size: 25px;
+  letter-spacing: 2px;
+  color: #0a5148;
+}
+.brand span {
+  font-size: 14px;
+  letter-spacing: 1px;
+  border-left: 1px solid #aac8c0;
+  padding-left: 13px;
+}
+.intro h1 {
+  font-size: clamp(40px, 4.1vw, 76px);
+  line-height: 1.28;
+  letter-spacing: 0.04em;
+  color: #113f36;
+}
+.intro span {
+  color: #0a8065;
+}
+.intro p {
+  margin-top: 18px;
+  color: #40685e;
+  font-size: clamp(14px, 1.2vw, 20px);
+}
+.access {
+  display: grid;
+  place-items: center;
+  padding: 44px 10%;
+}
+.access form {
+  width: min(100%, 410px);
+}
+.badge,
+.overline {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 13px;
+  color: #086352;
+}
+.badge {
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #e6f7ee;
+  gap: 7px;
+}
+.badge:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #189475;
+  border-radius: 50%;
+}
+.access h2 {
+  margin: 16px 0 8px;
+  font-size: 32px;
+  letter-spacing: 0.02em;
+}
+.access p,
+.services p {
+  font-size: 14px;
+}
+.options,
+.credentials {
+  display: grid;
+  gap: 14px;
+  margin: 30px 0;
+}
+.options label {
+  padding: 16px 18px;
+  gap: 15px;
+  border: 1px solid #dbe6e2;
+  border-radius: 15px;
+  cursor: pointer;
+  position: relative;
+  transition: 0.18s;
+}
+.options label:hover,
+.options .chosen {
+  background: #f1faf6;
+  border-color: #16816d;
+}
+.options .chosen {
+  box-shadow: 0 0 0 1px #16816d;
+}
+.options label:focus-within {
+  outline: 3px solid #70b9ab;
+  outline-offset: 3px;
+}
+.options small {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.options input {
+  position: absolute;
+  opacity: 0;
+}
+.tile,
+.radio,
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.tile {
+  border-radius: 14px;
+  color: #138165;
+  background: #d9f4e7;
+  width: 48px;
+  height: 48px;
+  font-size: 21px;
+}
+.options label:nth-child(2) .tile,
+.services a:nth-child(2) .tile {
+  background: #fff0d7;
+  color: #b15b0d;
+}
+.options label:nth-child(3) .tile,
+.services a:nth-child(3) .tile {
+  background: #e8effe;
+  color: #476bbb;
+}
+.radio {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #c4d3cf;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.chosen .radio {
+  background: #0b785f;
+  color: white;
+  border-color: transparent;
+}
+.credentials .el-input {
+  margin-top: 8px;
+}
+.enter.el-button {
+  width: 100%;
+  height: 52px;
+  font-size: 16px;
+  border-radius: 13px;
+  font-weight: 600;
+}
+.enter svg {
+  margin-left: 12px;
+  width: 16px;
+}
+.hint {
+  text-align: center;
+  margin-top: 16px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: 76px auto;
+  min-height: 100dvh;
+}
+.workspace header {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid #e3ede9;
+  padding: 0 4vw;
+}
+.identity {
+  gap: 10px;
+  font-size: 14px;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  color: white;
+  border-radius: 50%;
+  background: var(--green);
+}
+.identity button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  gap: 5px;
+  margin-left: 10px;
+}
+.identity button:hover {
+  color: var(--green);
+}
+.workspace nav {
+  padding: 32px 17px;
+  background: white;
+  border-right: 1px solid #e3ede9;
+}
+nav p {
+  font-size: 13px;
+  margin: 0 14px 16px;
+}
+nav a {
+  gap: 10px;
+  color: #46615a;
+  font-size: 15px;
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+nav a:hover,
+nav a.router-link-active {
+  background: #e5f5ee;
+  color: var(--green);
+  font-weight: bold;
+}
+.portal {
+  display: block;
+}
+.portal header {
+  height: 72px;
+}
+.portal nav {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding: 8px;
+  box-shadow: 0 3px 12px #123c3405;
+}
+.workspace main {
+  width: 100%;
+  max-width: 1320px;
+  margin: auto;
+  margin-top: 0;
+  padding: 38px 4vw;
+}
+.hero {
+  border-radius: 24px;
+  padding: clamp(32px, 5vw, 78px) 5%;
+  background:
+    linear-gradient(90deg, #dcf4e9 39%, transparent 68%),
+    url('/trail.svg') right 65% / 62% auto no-repeat,
+    #dcf4e9;
+}
+.hero h1 {
+  font-size: clamp(26px, 3vw, 46px);
+  margin: 13px 0;
+}
+.section-title {
+  font-size: 22px;
+  margin: 36px 0 18px;
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+.services a,
+.module {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid #e0ebe7;
+  padding: 24px;
+  transition: 0.18s;
+}
+.services a:hover {
+  border-color: #7bb7a3;
+  box-shadow: 0 10px 24px #1653470d;
+  transform: translateY(-3px);
+}
+.services a > svg {
+  float: right;
+  margin-top: 12px;
+}
+.services h3 {
+  margin: 20px 0 5px;
+  color: #183d38;
+}
+.module {
+  text-align: center;
+  padding: 10vh 20px;
+}
+.module strong {
+  font-size: 56px;
+  color: #17755d;
+}
+.module h1 {
+  margin: 16px 0;
+  font-size: 25px;
+}
+.module a {
+  display: inline-block;
+  margin-top: 24px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.error {
+  margin: 10vh auto;
+  max-width: 650px;
+}
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 44% 56%;
+  }
+  .scene {
+    padding-inline: 7%;
+    padding-bottom: 29vw;
+  }
+  .workspace {
+    display: block;
+  }
+  .workspace header {
+    height: 70px;
+  }
+  .workspace nav {
+    display: flex;
+    overflow: auto;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px;
+  }
+  nav p {
+    display: none;
+  }
+  nav a {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .workspace main {
+    padding-top: 20px;
+  }
+  .hero {
+    background-size:
+      auto,
+      55% auto,
+      auto;
+  }
+}
+@media (max-width: 680px) {
+  .login {
+    display: block;
+  }
+  .scene {
+    padding: 20px 6% 30px;
+    gap: 24px;
+    background:
+      linear-gradient(90deg, #e4f4e9 45%, transparent 65%),
+      url('/trail.svg') right bottom / min(55%, 310px) auto no-repeat,
+      #e4f4e9;
+  }
+  .intro h1 {
+    font-size: clamp(22px, 6.6vw, 30px);
+  }
+  .intro p,
+  .brand span,
+  .identity .badge,
+  .identity b {
+    display: none;
+  }
+  .access {
+    padding: 24px 6%;
+  }
+  .access h2 {
+    font-size: 25px;
+    margin-top: 10px;
+  }
+  .options {
+    margin: 20px 0;
+    gap: 10px;
+  }
+  .options label {
+    padding: 12px;
+    gap: 10px;
+  }
+  .options small {
+    font-size: 12px;
+  }
+  .hero {
+    padding: 26px 20px 52vw;
+    background:
+      url('/trail.svg') bottom/100% auto no-repeat,
+      linear-gradient(#dbf3ee, #fff7da);
+  }
+  .hero h1 {
+    font-size: 24px;
+    margin: 6px 0;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .services a {
+    padding: 14px;
+  }
+  .services h3 {
+    margin-top: 12px;
+  }
+  .services p {
+    font-size: 13px;
+  }
+}
