@@ -1155,7 +1155,7 @@
       }
     }
     function historyView() {
-      const rows = historyRows.filter((r) => currentRole === 2 || r.owner === session.username)
+      const rows = historyRows.filter((r) => currentRole === 2 || r.owner === session.ownerId)
       const contents = rows.length
         ? table(
             '申请编号|活动名称|类型|处理时间|结果|原因与反馈',
@@ -1246,6 +1246,7 @@
  ${btn('申请到期', "simulateDecision('expired')", 'light')}${btn('重复审批', "simulateDecision('repeat')", 'light')}${btn('旧版本提交', "simulateDecision('old')", 'light')}</div></details>`
     }
     function missingTime(a, v) {
+      if (!v.start || !v.end || !v.deadline) return '请填写开始、结束和报名截止时间'
       if (v.end <= v.start || v.deadline > v.start) return '请检查起止和报名截止时间'
       if (a?.count && (v.start !== a.start || v.end !== a.end)) return '已有报名，不能修改起止时间'
       if (a?.state === '已发布' && a.deadline <= now && v.deadline > now) return '已截止活动不能重新开放报名'
@@ -1255,7 +1256,7 @@
     function directoryList() {
       const service = page === 'services'
       const rows = items.filter(
-        (a) => a.owner === session.username && a.state === '已发布' && (!service || a.end <= now),
+        (a) => a.owner === session.ownerId && a.state === '已发布' && (!service || a.end <= now),
       )
       return (
         heading(
@@ -1282,7 +1283,7 @@
     }
 
     for (const a of items) {
-      a.owner = 'green_demo'
+      a.owner = 'org-sample-green'
       a.organizer = org
       a.version = a.state === '已发布' ? 1 : 0
     }
@@ -1439,7 +1440,7 @@
         currentRole === 1 &&
         ['edit', 'manage', 'people', 'summary', 'compare'].includes(page) &&
         a &&
-        a.owner !== session?.username
+        a.owner !== session?.ownerId
       ) {
         content = empty('无权访问该活动', '只能查看和管理本组织的活动。', btn('返回我的活动', "go('list')"))
       } else {
@@ -1615,7 +1616,7 @@
     function list() {
       const arr = ['全部', '草稿', '待审核', '已驳回', '已发布', '已失效']
       const shown = items
-        .filter((a) => a.owner === session.username)
+        .filter((a) => a.owner === session.ownerId)
         .filter(
           (a) =>
             filter === '全部' ||
@@ -1726,7 +1727,7 @@
     }
     function saveEvent(draft) {
       const a = items[currentIndex]
-      if (currentRole !== 1 || (a && a.owner !== session?.username)) return toast('无权修改该活动')
+      if (currentRole !== 1 || (a && a.owner !== session?.ownerId)) return toast('无权修改该活动')
       const v = Object.fromEntries(
           ['name', 'kind', 'start', 'end', 'deadline', 'place'].map((k) => [k, $(k).value.trim()]),
         )
@@ -1749,7 +1750,7 @@
           items.push({
             count: 0,
             version: 0,
-            owner: session.username,
+            owner: session.ownerId,
             organizer: session.display,
             art: ['river', 'book', 'pet'][kinds.indexOf(v.kind)],
           })
@@ -1894,7 +1895,7 @@
       $('noRows').hidden = count > 0
     }
     function confirmService(n) {
-      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.username) return toast('无权处理该活动')
+      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.ownerId) return toast('无权处理该活动')
       modal(
         '确认服务 · ' + esc(attendeeName(n)),
         '<div class="stack">' +
@@ -1907,7 +1908,7 @@
     }
     function attendanceFor(n, absent) {
       const a = items[currentIndex]
-      if (currentRole !== 1 || a?.owner !== session?.username) return toast('无权处理该活动')
+      if (currentRole !== 1 || a?.owner !== session?.ownerId) return toast('无权处理该活动')
       a.records ??= new Map()
       const d = a.records.get(n) || {}
       if (d.minutes || d.absent) {
@@ -1939,7 +1940,7 @@
       )
     }
     function publishSummary() {
-      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.username) return toast('无权修改该活动')
+      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.ownerId) return toast('无权修改该活动')
       if (!$('desc').innerText.trim()) return toast('请填写活动总结')
       items[currentIndex].summary = $('desc').innerText
       items[currentIndex].report = richText()
@@ -1961,12 +1962,12 @@
     }
 
     const sampleService = [
-      ['2027-01-09', 0, org, '冬日净滩', '小禾', 90, 'green_demo'],
-      ['2027-02-08', 1, org, '社区书屋整理', '南风', 120, 'green_demo'],
-      ['2027-02-15', 2, '暖爪公益社', '动物照护', '小舟', 90, 'warm_paws'],
-      ['2027-03-06', 0, org, '湿地巡护', '小禾', 120, 'green_demo'],
-      ['2027-03-06', 0, org, '湿地巡护', '南风', 90, 'green_demo'],
-      ['2027-03-12', 1, '春风读书社', '绘本共读', '小禾', 60, 'spring_readers'],
+      ['2027-01-09', 0, org, '冬日净滩', '小禾', 90, 'org-sample-green'],
+      ['2027-02-08', 1, org, '社区书屋整理', '南风', 120, 'org-sample-green'],
+      ['2027-02-15', 2, '暖爪公益社', '动物照护', '小舟', 90, 'org-sample-warm-paws'],
+      ['2027-03-06', 0, org, '湿地巡护', '小禾', 120, 'org-sample-green'],
+      ['2027-03-06', 0, org, '湿地巡护', '南风', 90, 'org-sample-green'],
+      ['2027-03-12', 1, '春风读书社', '绘本共读', '小禾', 60, 'org-sample-spring-readers'],
     ]
     let monthFilter = '',
       kindFilter = '',
@@ -1999,7 +2000,7 @@
         ([day, k, o, , , , , account]) =>
           day.startsWith(monthFilter) &&
           (!kindFilter || kindFilter === kinds[k]) &&
-          (all ? !orgFilter || orgFilter === o : account === session.username),
+          (all ? !orgFilter || orgFilter === o : account === session.ownerId),
       )
       const sum = (entries) => entries.reduce((n, row) => n + row[5], 0)
       const hours = (entries) => Number((sum(entries) / 60).toFixed(2))
@@ -2063,7 +2064,7 @@
       )
     }
     function canChangeRole(a) {
-      return a !== accounts[0] && !a.bookings?.size && !items.some((item) => item.owner === a.username)
+      return a !== accounts[0] && !a.bookings?.size && !items.some((item) => item.owner === a.ownerId)
     }
     function editUser(i) {
       const a = accounts[i]
@@ -2132,8 +2133,11 @@
       )
     }
 
+    // 活动与服务记录按内部 ownerId 归属，不按可注册的用户名匹配，
+    // 因此注册 warm_paws 等样本名称也无法认领样本组织的历史记录。
     const accounts = ['spring_demo', 'green_demo', 'admin_demo'].map((username, role) => ({
       username,
+      ownerId: ['account:spring_demo', 'org-sample-green', 'account:admin_demo'][role],
       role,
       password: crypto.randomUUID(),
       display: profileNames[role],
@@ -2227,6 +2231,7 @@
       }
       accounts.push({
         username,
+        ownerId: 'account:' + username,
         password,
         role: currentRole,
         enabled: true,
