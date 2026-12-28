@@ -1142,9 +1142,11 @@
       for (const a of items) {
         if (!a.review) continue
         const update = Boolean(a.pending)
-        if (now < (update ? a.end : a.deadline)) continue
+        if (update ? now < a.end && now < a.pending.end : now < a.deadline) continue
         const message = update
-          ? '原活动已结束，修改申请失效，原有报名保留。'
+          ? now >= a.end
+            ? '原活动已结束，修改申请失效，原有报名保留。'
+            : '候选版本的活动已结束，修改申请失效，原版和已有报名保留。'
           : '已到报名截止时间，请调整时间后重新送审。'
         recordReview(a, '已失效', message)
         if (update) a.pending = null
@@ -1215,6 +1217,7 @@
       toast(ok ? '审核通过，公开版本已更新' : '已驳回，申请人可以修改后重提')
     }
     function simulateDecision(mode) {
+      if (currentRole !== 2) return
       const a = items[currentIndex]
       const id = a.review.id
       if (mode === 'expired') {
@@ -1432,6 +1435,13 @@
             certMessage(),
             btn('前往组织中心', "go('profile')"),
           )
+      } else if (
+        currentRole === 1 &&
+        ['edit', 'manage', 'people', 'summary', 'compare'].includes(page) &&
+        a &&
+        a.owner !== session?.username
+      ) {
+        content = empty('无权访问该活动', '只能查看和管理本组织的活动。', btn('返回我的活动', "go('list')"))
       } else {
         content = views[page](a)
       }
@@ -1715,8 +1725,9 @@
       )
     }
     function saveEvent(draft) {
-      const a = items[currentIndex],
-        v = Object.fromEntries(
+      const a = items[currentIndex]
+      if (currentRole !== 1 || (a && a.owner !== session?.username)) return toast('无权修改该活动')
+      const v = Object.fromEntries(
           ['name', 'kind', 'start', 'end', 'deadline', 'place'].map((k) => [k, $(k).value.trim()]),
         )
       v.cap = Number($('cap').value)
@@ -1883,6 +1894,7 @@
       $('noRows').hidden = count > 0
     }
     function confirmService(n) {
+      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.username) return toast('无权处理该活动')
       modal(
         '确认服务 · ' + esc(attendeeName(n)),
         '<div class="stack">' +
@@ -1895,6 +1907,7 @@
     }
     function attendanceFor(n, absent) {
       const a = items[currentIndex]
+      if (currentRole !== 1 || a?.owner !== session?.username) return toast('无权处理该活动')
       a.records ??= new Map()
       const d = a.records.get(n) || {}
       if (d.minutes || d.absent) {
@@ -1926,6 +1939,7 @@
       )
     }
     function publishSummary() {
+      if (currentRole !== 1 || items[currentIndex]?.owner !== session?.username) return toast('无权修改该活动')
       if (!$('desc').innerText.trim()) return toast('请填写活动总结')
       items[currentIndex].summary = $('desc').innerText
       items[currentIndex].report = richText()
@@ -1947,18 +1961,18 @@
     }
 
     const sampleService = [
-      ['2027-01-09', 0, org, '冬日净滩', '小禾', 90],
-      ['2027-02-08', 1, org, '社区书屋整理', '南风', 120],
-      ['2027-02-15', 2, '暖爪公益社', '动物照护', '小舟', 90],
-      ['2027-03-06', 0, org, '湿地巡护', '小禾', 120],
-      ['2027-03-06', 0, org, '湿地巡护', '南风', 90],
-      ['2027-03-12', 1, '春风读书社', '绘本共读', '小禾', 60],
+      ['2027-01-09', 0, org, '冬日净滩', '小禾', 90, 'green_demo'],
+      ['2027-02-08', 1, org, '社区书屋整理', '南风', 120, 'green_demo'],
+      ['2027-02-15', 2, '暖爪公益社', '动物照护', '小舟', 90, 'warm_paws'],
+      ['2027-03-06', 0, org, '湿地巡护', '小禾', 120, 'green_demo'],
+      ['2027-03-06', 0, org, '湿地巡护', '南风', 90, 'green_demo'],
+      ['2027-03-12', 1, '春风读书社', '绘本共读', '小禾', 60, 'spring_readers'],
     ]
     let monthFilter = '',
       kindFilter = '',
       orgFilter = ''
     function confirmedRows() {
-      const data = sampleService.map((row) => [...row, row[4], row[2] === org ? 'green_demo' : 'other', row[3]])
+      const data = sampleService.map((row) => [...row.slice(0, 6), row[4], row[6], row[3]])
       for (const a of items) {
         for (const [i, rec] of a.records || []) {
           if (rec.minutes)
