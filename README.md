@@ -3,16 +3,53 @@
 
 本项目为《软件系统开发实践》第 7 题，计划支持志愿活动发布与报名、服务记录确认、个人公益时间轴、公益之星和数据看板。
 
-## 项目目录
+## 总体技术架构
+
+益行采用 **B/S 架构**。志愿者、公益组织和管理员通过浏览器访问同一套应用。前后端分离开发，后端按职责分层，所有业务模块在一个 Spring Boot 应用中运行。目前仓库处于初始化阶段，下图描述计划采用的架构。
+
+```mermaid
+flowchart TD
+    U["志愿者 · 公益组织 · 管理员"] --> UI["浏览器端：Vue 3 + Element Plus + ECharts"]
+    UI -->|"Axios 调用 REST API"| Auth
+    subgraph Server["Spring Boot 单体应用"]
+        Auth["Spring Security + JWT 身份认证"] --> C["Controller 控制层"]
+        C --> S["Service 业务层"]
+        S --> M["Mapper 数据访问层"]
+    end
+    M -->|"MyBatis-Plus"| DB[("MySQL")]
+    S --> Files["独立上传目录"]
+```
+
+| 层次 | 主要职责 | 以活动报名为例 |
+| --- | --- | --- |
+| 前端 | Vue 3 管理页面状态，Element Plus 提供界面组件，ECharts 展示统计数据 | 提交报名请求，显示结果并刷新剩余名额 |
+| Controller | 用 Spring MVC 接收请求、校验参数并返回响应 | 接收活动 ID，从登录上下文获取当前用户 |
+| Service | 校验业务权限和规则，管理事务 | 检查实名状态、截止时间与名额，在同一事务中更新人数并写入报名记录 |
+| Mapper | 通过 MyBatis-Plus 查询和更新 MySQL | 仅在有余量时增加人数，利用活动与志愿者的联合唯一约束防止重复报名 |
+
+**开发与部署**
+
+- 开发时分别启动 Vite 和 Spring Boot。前端使用相对路径 `/api`，由 Vite 代理到本地后端，避免在页面中写死地址和端口。
+- 交付时将前端构建产物放入 Spring Boot 静态资源目录，统一打包为 JAR。MySQL 单独运行，上传文件保存在 JAR 外部。实名证明与公开图片分开存放，读取证明时由后端鉴权。
+
+## 项目目录与开发规范
 
 | 目录 | 用途 |
 | --- | --- |
-| `frontend/` | 前端页面，计划使用 Vue 3、Element Plus 和 ECharts |
-| `backend/` | 后端接口，计划使用 Spring Boot 和 MyBatis-Plus |
-| `database/` | MySQL 建表脚本和演示数据 |
-| `docs/` | 需求、设计、测试和协作记录 |
+| `frontend/` | 在 `src/` 下按 `views/`、`components/`、`api/`、`router/` 分别组织页面、复用组件、接口调用和路由 |
+| `backend/` | 在 Java 主包下按 `controller`、`service`、`mapper` 分层，单元测试放在 `src/test/java/` |
+| `database/` | 分开维护 MySQL 建表脚本与虚构演示数据，注明执行顺序 |
+| `docs/` | 保存需求、架构决策、接口约定、测试报告和协作记录 |
 
-目前仅完成目录初始化，尚无可运行的应用。
+### 接口与代码约定
+
+1. **先约定接口，再并行开发。** 在对应 Issue 或接口文档中写清请求方法、路径、角色权限、字段、单位、成功响应和失败示例。变更时同步更新文档，并通知调用方。
+2. **按资源命名。** 例如用 `GET /api/activities` 查询活动，用 `POST /api/activities/{id}/registrations` 报名。普通请求和响应使用 JSON，文件上传使用 `multipart/form-data`。未登录返回 `401`，无权访问返回 `403`，重复报名返回 `409`。
+3. **统一命名与统计口径。** Vue 组件和 Java 类用大驼峰，方法、变量和 JSON 字段用小驼峰，数据库表名与列名用小写下划线。服务时长按整数分钟保存，只统计已确认的服务，按活动结束月份归属，汇总后换算为小时。
+4. **后端负责权限和数据一致性。** 从登录身份确定用户及组织范围。报名写入失败时回滚人数变更，每条报名最多生成一条服务记录。数据库密码、JWT 密钥等通过环境变量或本地配置提供，仓库只保留示例值。
+5. **提交前验证改动。** 前端执行 ESLint 和构建检查，后端执行 Checkstyle 及 JUnit、Mockito 测试，用 JaCoCo 核对核心模块行覆盖率是否达到 50%。在 PR 中写明实际执行的检查、结果和未验证项。
+
+详细设计和架构决策由 [Issue #10](https://github.com/mianerworld/yixing-volunteer/issues/10) 跟踪。
 
 ## 小组协作与验收要求
 
