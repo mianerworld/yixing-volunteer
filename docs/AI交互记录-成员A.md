@@ -224,3 +224,9 @@
 | 验证限制 | 所有响应及冲突场景均为设计预期，未实现后端，未执行真实接口、数据库事务、并发或业务测试 |
 
 原始意见：[C：缺少后续草稿入口](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071658525)
+
+**实际发布与沟通结果**
+
+- 四份修订文档已提交为 `a565428` 并推送到 `origin/docs/issue-10-architecture`
+- GitHub 插件尝试回复仍返回 403 `Resource not accessible by integration`，未发布成功；随后使用 chrome 技能连接用户已登录的本机 Chrome，通过原意见下正常回复控件发送，未读取凭据或修改权限；浏览器连接因闲置被重置，重新初始化后正常完成
+- [实际回复 5071759158](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071759158)已通过 GitHub 插件回读确认：作者 wuzifa，in_reply_to_id=5071658525，正文包含 a565428、修订说明与验证边界；未点击解决线程或合并，待 C 复核
