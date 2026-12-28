@@ -43,8 +43,16 @@ npm run dev
 
 在 `src/views/` 按模块添加页面，在 `src/api/` 添加相应请求。在 `src/navigation.js` 对应角色的已有菜单项增加 `component: () => import('./views/volunteer/ActivityList.vue')` 即可替换占位页（先创建该文件）。导航和路由共用该配置。替换活动管理、活动审核占位页时保留指向当前路径下 `history` 的链接。复用组件放在 `src/components/`，页面布局由 `src/layouts/PortalLayout.vue` 统一处理。
 
+## 个人公益时间轴（#4）
+
+用志愿者演示账号登录，打开「公益足迹」或直接访问 `/#/volunteer/timeline`。虚构数据按北京时间从近到远显示 3 月绘本共读 60 分钟、2 月湿地巡护 120 分钟，共 2 次、3 小时。缺席、未确认报名与他人记录均不计入。
+
+API 模式按 #38 草案请求 `GET /api/users/me/timeline?page=1&pageSize=10`。#7 后端须从登录身份确定志愿者，仅返回本人已确认的服务，先按活动结束时间倒序再分页。响应的 `data` 含全量 `totalMinutes`、`participationCount` 和分页对象 `records`（items、page、pageSize、total）。刷新回到第一页，读取最新统计。无记录时显示零值和报名入口，接口失败可重试。
+
 ## AI 交互记录
 
 #3 使用 OpenAI Codex（GPT-6）辅助搭建 Vue 工程、编写样式、路由和请求封装，并生成测试与联调说明。自动化检查覆盖安装、构建、角色导航及本地模拟接口。成员人工核验和本人修改待评审后据实补充。
 
 对照 #39 和 #38，本轮使用 OpenAI Codex 调整登录表单、顶部导航、角色路由和认证接口，补充 Vitest 测试，使用 Chrome 与模拟响应验证布局、登录及刷新。尚未联调真实后端。
+
+#4 开发阶段使用 OpenAI Codex（GPT-6）对照 #39 原型和 #38 接口草案实现 Vue 时间轴、模拟数据、请求与 Vitest 测试。自动验证通过 ESLint、16 项单元测试及生产构建。Chrome 核对 1280、390、320 像素布局，模拟接口覆盖空记录、刷新新增、分页及失败重试。真实接口的登录身份隔离与服务确认后更新待 #7 联调，人工核验和采纳情况待本人补充。
