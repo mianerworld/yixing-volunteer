@@ -1,3 +1,3 @@
 import request from '../utils/request'
-export const login = (credentials) => request.post('/auth/login', credentials)
-export const currentUser = () => request.get('/auth/me')
+export const login = async (credentials) => (await request.post('/auth/login', credentials)).data
+export const currentUser = async () => (await request.get('/users/me')).data

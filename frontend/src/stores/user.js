@@ -5,6 +5,12 @@ import * as auth from '../api/auth'
 
 export const demo = (import.meta.env.VITE_AUTH_MODE ?? 'demo') === 'demo'
 const key = demo ? 'yixing.demoRole' : 'yixing.token'
+function normalizeProfile(user) {
+  const role = user?.role?.toLowerCase()
+  if (!Object.hasOwn(roles, role) || !user.displayName || user.status !== 'ACTIVE')
+    throw new Error('账号不可用或角色无法识别')
+  return { ...user, role, name: user.displayName }
+}
 export const useUserStore = defineStore('user', () => {
   const profile = ref(null)
   const token = ref(demo ? '' : sessionStorage.getItem(key) || '')
@@ -15,7 +21,7 @@ export const useUserStore = defineStore('user', () => {
   }
   function selectDemo(role) {
     if (!demo || !Object.hasOwn(roles, role)) return
-    profile.value = { name: roles[role].account, role }
+    profile.value = { name: roles[role].account, role, verificationStatus: 'APPROVED' }
     sessionStorage.setItem(key, role)
   }
   async function restore() {
@@ -26,10 +32,7 @@ export const useUserStore = defineStore('user', () => {
     }
     if (!token.value) return
     try {
-      const user = await auth.currentUser()
-      if (!user?.name || !Object.hasOwn(roles, user.role))
-        throw new Error('无法识别账号角色，请联系管理员')
-      profile.value = user
+      profile.value = normalizeProfile(await auth.currentUser())
     } catch (error) {
       logout()
       throw error
@@ -37,10 +40,12 @@ export const useUserStore = defineStore('user', () => {
   }
   async function login(credentials) {
     const data = await auth.login(credentials)
-    if (!data?.token || typeof data.token !== 'string') throw new Error('登录响应缺少有效凭据')
-    token.value = data.token
+    if (typeof data?.accessToken !== 'string' || !data.accessToken.trim())
+      throw new Error('登录响应缺少有效凭据')
+    const current = normalizeProfile(data.user)
+    token.value = data.accessToken
     sessionStorage.setItem(key, token.value)
-    await restore()
+    profile.value = current
   }
   return { profile, token, selectDemo, login, logout, restore }
 })

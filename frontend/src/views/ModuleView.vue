@@ -9,6 +9,10 @@ const route = useRoute()
     <h1>{{ route.meta.title }}</h1>
     <p>{{ route.meta.hint }}</p>
     <p>功能开发中 · 任务 #{{ route.meta.issue }}</p>
-    <RouterLink :to="homePath(route.meta.role)">返回首页</RouterLink>
+    <RouterLink v-if="route.meta.guest" to="/login">返回登录</RouterLink>
+    <RouterLink v-else-if="route.meta.parent" :to="homePath(route.meta.role)"
+      >返回{{ route.meta.role === 'admin' ? '活动审核' : '活动管理' }}</RouterLink
+    >
+    <RouterLink v-else-if="route.meta.history" :to="route.path + '/history'">审核历史</RouterLink>
   </section>
 </template>

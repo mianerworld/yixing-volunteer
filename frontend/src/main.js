@@ -20,7 +20,7 @@ configureHttp({
   expire: () => {
     user.logout()
     const route = router.currentRoute.value
-    if (route.name && route.name !== 'login')
+    if (route.meta.role)
       router.replace({ name: 'login', query: { redirect: route.fullPath } })
   },
 })

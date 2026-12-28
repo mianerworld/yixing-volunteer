@@ -2,14 +2,17 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElButton, ElInput, ElMessage } from 'element-plus'
-import { ArrowRight, Check } from '@element-plus/icons-vue'
+import { ArrowRight } from '@element-plus/icons-vue'
 import BrandLogo from '../components/BrandLogo.vue'
 import { roles, homePath } from '../navigation'
 import { demo, useUserStore } from '../stores/user'
 const route = useRoute()
 const router = useRouter()
 const user = useUserStore()
-const selected = ref('volunteer')
+function fillDemo(role) {
+  username.value = role + '_demo'
+  password.value = 'demo'
+}
 const username = ref('')
 const password = ref('')
 const busy = ref(false)
@@ -17,8 +20,11 @@ async function enter() {
   if (busy.value) return
   busy.value = true
   try {
-    if (demo) user.selectDemo(selected.value)
-    else await user.login({ username: username.value.trim(), password: password.value })
+    if (demo) {
+      const role = Object.keys(roles).find((key) => username.value.trim() === key + '_demo')
+      if (!role || password.value !== 'demo') throw new Error('请点击下方演示账号填入登录信息')
+      user.selectDemo(role)
+    } else await user.login({ username: username.value.trim(), password: password.value })
     const role = user.profile.role
     const next = route.query.redirect
     const allowed =
@@ -45,20 +51,9 @@ async function enter() {
     <section class="access">
       <form @submit.prevent="enter">
         <div class="badge" v-if="demo">演示模式</div>
-        <h2>{{ demo ? '选择体验身份' : '登录益行' }}</h2>
-        <p>{{ demo ? '使用演示账号，查看不同角色的工作空间。' : '使用你的平台账号登录。' }}</p>
-        <div v-if="demo" class="options">
-          <label v-for="(item, key) in roles" :key="key" :class="{ chosen: selected === key }">
-            <input type="radio" name="role" :value="key" v-model="selected" />
-            <span class="tile"><component :is="item.icon" /></span>
-            <span
-              ><b>{{ item.name }}</b
-              ><small>{{ item.hint }}</small></span
-            >
-            <span class="radio"><Check v-if="selected === key" /></span>
-          </label>
-        </div>
-        <div v-else class="credentials">
+        <h2>欢迎回来</h2>
+        <p>登录益行，继续你的公益之旅。</p>
+        <div class="credentials">
           <label
             >账号<ElInput
               v-model="username"
@@ -79,9 +74,20 @@ async function enter() {
           /></label>
         </div>
         <ElButton type="primary" class="enter" native-type="submit" :loading="busy"
-          >{{ demo ? '进入' + roles[selected].name + '端' : '登录' }}<ArrowRight
+          >登录<ArrowRight
         /></ElButton>
-        <small v-if="demo" class="hint">仅在当前标签页保留演示身份</small>
+        <p class="signup">
+          还没有账号？ <RouterLink to="/register/volunteer">志愿者注册</RouterLink> ·
+          <RouterLink to="/register/organization">公益组织注册</RouterLink>
+        </p>
+        <div v-if="demo" class="samples">
+          <small>点击填入演示账号，再点登录。请勿填写真实密码。</small>
+          <div>
+            <button type="button" v-for="(item, key) in roles" :key="key" @click="fillDemo(key)">
+              {{ item.name }}
+            </button>
+          </div>
+        </div>
       </form>
     </section>
   </main>

@@ -29,7 +29,7 @@ input {
 button {
   cursor: pointer;
 }
-:is(.identity, .options, .enter, .tile, .workspace nav, .services) svg {
+:is(.identity, .enter, .tile, .workspace nav) svg {
   width: 1.22em;
   height: 1.22em;
 }
@@ -61,8 +61,7 @@ small {
 .identity,
 .identity button,
 .workspace header,
-nav a,
-.options label {
+nav a {
   display: flex;
   align-items: center;
 }
@@ -103,8 +102,7 @@ nav a,
 .access form {
   width: min(100%, 410px);
 }
-.badge,
-.overline {
+.badge {
   display: inline-flex;
   align-items: center;
   font-weight: 600;
@@ -129,47 +127,15 @@ nav a,
   font-size: 32px;
   letter-spacing: 0.02em;
 }
-.access p,
-.services p {
+.access p {
   font-size: 14px;
 }
-.options,
 .credentials {
   display: grid;
   gap: 14px;
   margin: 30px 0;
 }
-.options label {
-  padding: 16px 18px;
-  gap: 15px;
-  border: 1px solid #dbe6e2;
-  border-radius: 15px;
-  cursor: pointer;
-  position: relative;
-  transition: 0.18s;
-}
-.options label:hover,
-.options .chosen {
-  background: #f1faf6;
-  border-color: #16816d;
-}
-.options .chosen {
-  box-shadow: 0 0 0 1px #16816d;
-}
-.options label:focus-within {
-  outline: 3px solid #70b9ab;
-  outline-offset: 3px;
-}
-.options small {
-  margin-top: 3px;
-  font-size: 13px;
-}
-.options input {
-  position: absolute;
-  opacity: 0;
-}
 .tile,
-.radio,
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -182,29 +148,6 @@ nav a,
   width: 48px;
   height: 48px;
   font-size: 21px;
-}
-.options label:nth-child(2) .tile,
-.services a:nth-child(2) .tile {
-  background: #fff0d7;
-  color: #b15b0d;
-}
-.options label:nth-child(3) .tile,
-.services a:nth-child(3) .tile {
-  background: #e8effe;
-  color: #476bbb;
-}
-.radio {
-  margin-left: auto;
-  width: 20px;
-  height: 20px;
-  border: 1px solid #c4d3cf;
-  border-radius: 50%;
-  font-size: 13px;
-}
-.chosen .radio {
-  background: #0b785f;
-  color: white;
-  border-color: transparent;
 }
 .credentials .el-input {
   margin-top: 8px;
@@ -220,22 +163,52 @@ nav a,
   margin-left: 12px;
   width: 16px;
 }
-.hint {
+
+.signup {
+  margin: 18px 0;
   text-align: center;
-  margin-top: 16px;
 }
-.workspace {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  grid-template-rows: 76px auto;
-  min-height: 100dvh;
+.signup a {
+  font-weight: 600;
+}
+.samples {
+  border-top: 1px solid #dce9e5;
+  padding-top: 18px;
+}
+.samples div {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.samples button {
+  flex: 1;
+  border: 1px solid #d8eae3;
+  border-radius: 10px;
+  padding: 10px 0;
+  background: #f2faf6;
+  color: var(--green);
+  font-size: 14px;
+}
+.samples button:hover {
+  background: #dcf5e9;
 }
 .workspace header {
-  grid-column: 1/-1;
+  display: flex;
+  gap: 16px;
+  min-height: 76px;
   justify-content: space-between;
   background: white;
   border-bottom: 1px solid #e3ede9;
   padding: 0 4vw;
+}
+.workspace .brand span {
+  display: none;
+}
+.identity b {
+  max-width: 9em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .identity {
   gap: 10px;
@@ -259,13 +232,9 @@ nav a,
   color: var(--green);
 }
 .workspace nav {
-  padding: 32px 17px;
-  background: white;
-  border-right: 1px solid #e3ede9;
-}
-nav p {
-  font-size: 13px;
-  margin: 0 14px 16px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
 }
 nav a {
   gap: 10px;
@@ -282,19 +251,6 @@ nav a.router-link-active {
   color: var(--green);
   font-weight: bold;
 }
-.portal {
-  display: block;
-}
-.portal header {
-  height: 72px;
-}
-.portal nav {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  padding: 8px;
-  box-shadow: 0 3px 12px #123c3405;
-}
 .workspace main {
   width: 100%;
   max-width: 1320px;
@@ -302,49 +258,10 @@ nav a.router-link-active {
   margin-top: 0;
   padding: 38px 4vw;
 }
-.hero {
-  border-radius: 24px;
-  padding: clamp(32px, 5vw, 78px) 5%;
-  background:
-    linear-gradient(90deg, #dcf4e9 39%, transparent 68%),
-    url('/trail.svg') right 65% / 62% auto no-repeat,
-    #dcf4e9;
-}
-.hero h1 {
-  font-size: clamp(26px, 3vw, 46px);
-  margin: 13px 0;
-}
-.section-title {
-  font-size: 22px;
-  margin: 36px 0 18px;
-}
-.services {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 16px;
-}
-.services a,
 .module {
   background: white;
   border-radius: 18px;
   border: 1px solid #e0ebe7;
-  padding: 24px;
-  transition: 0.18s;
-}
-.services a:hover {
-  border-color: #7bb7a3;
-  box-shadow: 0 10px 24px #1653470d;
-  transform: translateY(-3px);
-}
-.services a > svg {
-  float: right;
-  margin-top: 12px;
-}
-.services h3 {
-  margin: 20px 0 5px;
-  color: #183d38;
-}
-.module {
   text-align: center;
   padding: 10vh 20px;
 }
@@ -366,6 +283,24 @@ nav a.router-link-active {
   margin: 10vh auto;
   max-width: 650px;
 }
+
+@media (max-width: 1220px) {
+  .workspace header {
+    flex-wrap: wrap;
+    padding-top: 12px;
+    gap: 10px;
+  }
+  .workspace nav {
+    order: 3;
+    width: 100%;
+    justify-content: safe center;
+    padding-bottom: 8px;
+  }
+  nav a {
+    padding: 10px;
+    font-size: 14px;
+  }
+}
 @media (max-width: 900px) {
   .login {
     grid-template-columns: 44% 56%;
@@ -374,37 +309,22 @@ nav a.router-link-active {
     padding-inline: 7%;
     padding-bottom: 29vw;
   }
-  .workspace {
-    display: block;
-  }
-  .workspace header {
-    height: 70px;
-  }
-  .workspace nav {
-    display: flex;
-    overflow: auto;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 8px;
-  }
-  nav p {
-    display: none;
-  }
-  nav a {
-    padding: 10px;
-    font-size: 14px;
-  }
   .workspace main {
     padding-top: 20px;
   }
-  .hero {
-    background-size:
-      auto,
-      55% auto,
-      auto;
-  }
 }
 @media (max-width: 680px) {
+  .workspace nav {
+    flex-wrap: wrap;
+  }
+  .workspace nav a {
+    padding: 10px 5px;
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+  .workspace nav svg {
+    display: none;
+  }
+
   .login {
     display: block;
   }
@@ -421,7 +341,7 @@ nav a.router-link-active {
   }
   .intro p,
   .brand span,
-  .identity .badge,
+  .identity .avatar,
   .identity b {
     display: none;
   }
@@ -432,41 +352,21 @@ nav a.router-link-active {
     font-size: 25px;
     margin-top: 10px;
   }
-  .options {
-    margin: 20px 0;
-    gap: 10px;
+
+  .identity {
+    gap: 3px;
   }
-  .options label {
-    padding: 12px;
-    gap: 10px;
+  .identity button {
+    margin: 0;
   }
-  .options small {
+  .identity .badge {
     font-size: 12px;
+    padding: 5px 8px;
   }
-  .hero {
-    padding: 26px 20px 52vw;
-    background:
-      url('/trail.svg') bottom/100% auto no-repeat,
-      linear-gradient(#dbf3ee, #fff7da);
+  .workspace header {
+    column-gap: 4px;
   }
-  .hero h1 {
-    font-size: 24px;
-    margin: 6px 0;
-  }
-  .hero p {
-    font-size: 14px;
-  }
-  .services {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .services a {
-    padding: 14px;
-  }
-  .services h3 {
-    margin-top: 12px;
-  }
-  .services p {
-    font-size: 13px;
+  .samples small {
+    font-size: 12px;
   }
 }
