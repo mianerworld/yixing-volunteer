@@ -1,0 +1,234 @@
+"""Run against a freshly seeded, isolated *_test database and loopback API."""
+import json
+import math
+import os
+import statistics
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from http.client import HTTPConnection
+from urllib.parse import quote
+
+import jwt
+import pymysql
+
+env = os.environ
+if not __debug__ or not env["DB_NAME"].endswith("_test"):
+    raise SystemExit("需要启用断言并配置独立的 *_test 数据库")
+db = pymysql.connect(host="127.0.0.1", port=int(env.get("DB_PORT", 3306)),
+                     user=env["DB_USER"], password=env["DB_PASSWORD"],
+                     database=env["DB_NAME"], autocommit=True, ssl={"check_hostname": False})
+cur = db.cursor()
+
+
+def sql(statement, args=()):
+    cur.execute(statement, args or None)
+    return cur.fetchone()
+
+
+def call(user, path, expected, body=None, method="POST"):
+    headers = {"Content-Type": "application/json"}
+    if user:
+        claims = {"sub": str(user), "exp": int(time.time()) + 300, "tokenVersion": 0}
+        headers["Authorization"] = "Bearer " + jwt.encode(claims, env["JWT_SECRET"], algorithm="HS256")
+    client = HTTPConnection("127.0.0.1", int(env.get("API_PORT", 8080)), timeout=20)
+    try:
+        client.request(method, "/api/" + path, json.dumps(body) if body else None, headers)
+        response = client.getresponse()
+        payload = json.load(response)
+        assert response.status in expected, (path, response.status, payload.get("code"))
+        return response.status, payload
+    finally:
+        client.close()
+
+
+def counts(activity):
+    return sql("""SELECT a.registered_count,COUNT(r.id),COUNT(DISTINCT r.volunteer_id)
+                  FROM activity a LEFT JOIN registration r ON r.activity_id=a.id
+                  WHERE a.id=%s GROUP BY a.id""", (activity,))
+
+
+def race(users, path, body=None):
+    barrier = threading.Barrier(len(users), timeout=15)
+
+    def worker(user):
+        barrier.wait()
+        start = time.perf_counter()
+        status, payload = call(user, path, (201, 409), body)
+        return status, payload["code"], start, time.perf_counter()
+
+    with ThreadPoolExecutor(max_workers=len(users)) as pool:
+        result = list(pool.map(worker, users))
+    elapsed = max(r[3] for r in result) - min(r[2] for r in result)
+    times = sorted(1000 * (r[3] - r[2]) for r in result)
+    metrics = dict(concurrency=len(users), mean_ms=round(statistics.mean(times), 2),
+                   p90_ms=round(times[math.ceil(len(times) * .9) - 1], 2),
+                   requests_per_second=round(len(users) / elapsed, 2),
+                   http_201=sum(r[0] == 201 for r in result), http_409=sum(r[0] == 409 for r in result),
+                   codes=dict(Counter(r[1] for r in result)))
+    return metrics
+
+
+def booking_test(activity, users, expected, reason):
+    metrics = race(users, f"activities/{activity}/registrations")
+    actual = counts(activity)
+    print(json.dumps(dict(activity=activity, sql_counts=actual, **metrics)))
+    assert metrics["http_201"] == expected and metrics["http_409"] == len(users) - expected
+    assert metrics["codes"] == {"OK": expected, reason: len(users) - expected}
+    assert actual == (expected,) * 3
+
+
+def prepare():
+    assert sql("SELECT COUNT(*) FROM activity")[0] == 3, "请使用全新测试库"
+    assert sql("SELECT SUM(minutes) FROM service_record")[0] == 210
+    assert call(11, "users/me", (200,), method="GET")[1]["data"]["username"] == "vol_a"
+    for uid in range(1001, 1101):
+        cur.execute("""INSERT INTO user_account(id,username,password_hash,display_name,role,verification_status)
+                       VALUES (%s,%s,'!','测试志愿者','VOLUNTEER','APPROVED')""", (uid, f"test_{uid}"))
+        cur.execute("INSERT INTO volunteer_profile VALUES (%s,'虚构姓名',%s)", (uid, f"TEST-{uid}"))
+    for aid, capacity in [(201, 20), (202, 100), (203, 1), (204, 5), (205, 5)]:
+        sql("INSERT INTO activity(id,organization_id) VALUES (%s,21)", (aid,))
+        sql("""INSERT INTO activity_version(id,activity_id,version_no,title,location,category,
+               description_html,capacity,registration_deadline,start_time,end_time)
+               VALUES (%s,%s,1,'测试场','测试地点','测试','',%s,
+               NOW()+INTERVAL 1 DAY,NOW()+INTERVAL 2 DAY,NOW()+INTERVAL 3 DAY)""",
+            (aid + 2000, aid, capacity))
+        if aid != 205:
+            sql("UPDATE activity SET effective_version_id=%s WHERE id=%s", (aid + 2000, aid))
+
+
+def constraints_and_versions():
+    for statement in [
+        "INSERT INTO registration(activity_id,volunteer_id) VALUES (101,11)",
+        """INSERT INTO service_record(registration_id,minutes,content,confirmed_by)
+           VALUES (498,1,'重复',21)""",
+        """INSERT INTO activity_review_application(activity_id,candidate_version_id,expires_at)
+           SELECT 103,id,end_time FROM activity_version WHERE id=1005""",
+    ]:
+        db.begin()
+        try:
+            if "application" in statement:
+                sql("""INSERT INTO activity_version(id,activity_id,version_no,title,location,category,
+                       description_html,capacity,registration_deadline,start_time,end_time)
+                       SELECT 1005,103,3,title,location,category,description_html,capacity,
+                       registration_deadline,start_time,end_time FROM activity_version WHERE id=1004""")
+            try:
+                sql(statement)
+            except pymysql.IntegrityError as error:
+                assert error.args[0] == 1062
+            else:
+                raise AssertionError("missing unique constraint")
+        finally:
+            db.rollback()
+
+    # Simulate B's decision transaction, leaving all seed data untouched.
+    db.begin()
+    try:
+        sql("SELECT id FROM activity WHERE id=103 FOR UPDATE")
+        sql("INSERT INTO registration(activity_id,volunteer_id) VALUES (103,11)")
+        sql("UPDATE activity SET registered_count=1 WHERE id=103")
+        current = """SELECT title,location FROM activity a JOIN activity_version v
+                     ON v.id=a.effective_version_id WHERE a.id=103"""
+        assert sql(current) == ("校园公益集市", "图书馆")
+        sql("SAVEPOINT pending")
+        sql("""UPDATE activity_review_application SET status='REJECTED',reason='示例驳回',
+               reviewer_id=1,decided_at=NOW() WHERE candidate_version_id=1004""")
+        assert sql(current) == ("校园公益集市", "图书馆")
+        sql("ROLLBACK TO SAVEPOINT pending")
+        sql("""UPDATE activity_review_application SET status='APPROVED',reviewer_id=1,
+               decided_at=NOW() WHERE candidate_version_id=1004""")
+        sql("UPDATE activity SET effective_version_id=1004 WHERE id=103")
+        assert sql(current) == ("校园公益义卖", "体育馆")
+        assert counts(103) == (1, 1, 1)
+    finally:
+        db.rollback()
+    print("T02-2 SQL: original -> rejected / approved, stable registration; 3 unique keys PASS")
+
+
+def functional():
+    path = "registrations/501/confirmation"
+    present = dict(attendance="PRESENT", minutes=60, content="绘本导读")
+    call(None, path, (401,), present)
+    for user in [1, 21, 11]:
+        call(user, path, (403,), present)
+    call(22, "registrations/999999/confirmation", (404,), present)
+    for minutes in (0, 121, 1.5, "1"):
+        call(22, path, (400,), dict(present, minutes=minutes))
+    call(22, path, (400,), dict(present, content="  "))
+    assert sql("SELECT COUNT(*) FROM service_record WHERE registration_id=501") == (0,)
+    call(22, path, (201,), present)
+    call(22, path, (409,), present)
+    assert sql("""SELECT SUM(minutes),COUNT(DISTINCT volunteer_id),COUNT(*)
+                  FROM service_record JOIN registration ON registration_id=registration.id""") == (270, 2, 3)
+    print("T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS")
+    call(12, "users/me/registrations/501", (404,), method="GET")
+    row = call(11, "users/me/registrations/501", (200,), method="GET")[1]["data"]
+    assert row["minutes"] == 60 and row["status"] == "CONFIRMED"
+    roster = "activities/101/registrations"
+    call(22, roster, (403,), method="GET")
+    result = call(21, roster + "?status=ABSENT&keyword=" + quote("丙"), (200,), method="GET")[1]["data"]
+    assert result["total"] == 1 and result["items"][0]["id"] == 500
+    assert not {"studentNumber", "passwordHash", "proofId", "minutes"}.intersection(result["items"][0])
+    call(11, roster, (409,))
+    call(11, "activities/205/registrations", (404,))
+    sql("UPDATE user_account SET verification_status='PENDING' WHERE id=13")
+    call(13, "activities/203/registrations", (403,))
+    assert counts(203) == (0, 0, 0)
+    row = call(11, "activities/203/registrations", (201,))[1]["data"]
+    call(12, "activities/203/registrations", (409,))
+    call(21, f"registrations/{row['id']}/confirmation", (409,), present)
+    assert counts(203) == (1, 1, 1)
+    print("T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS")
+
+    for uid, minutes in [(1001, 1), (1002, 120), (1003, None), (1004, 60)]:
+        sql("INSERT INTO registration(activity_id,volunteer_id) VALUES(101,%s)", (uid,))
+        rid = cur.lastrowid
+        sql("UPDATE activity SET registered_count=registered_count+1 WHERE id=101")
+        endpoint = f"registrations/{rid}/confirmation"
+        if minutes is None:
+            data = call(21, endpoint, (200,), {"attendance": "ABSENT"})[1]["data"]
+            assert data["serviceRecordId"] is None
+            call(21, endpoint, (409,), present)
+            assert sql("SELECT COUNT(*) FROM service_record WHERE registration_id=%s", (rid,)) == (0,)
+        elif minutes == 60:
+            metrics = race([21] * 50, endpoint, present)
+            assert metrics["http_201"] == 1 and metrics["codes"].get("ALREADY_HANDLED") == 49
+            print(json.dumps(dict(registration=rid, **metrics)))
+        else:
+            call(21, endpoint, (201,), dict(present, minutes=minutes))
+        if minutes:
+            assert sql("""SELECT COUNT(*),SUM(minutes),MAX(confirmed_by) FROM service_record
+                          WHERE registration_id=%s""", (rid,)) == (1, minutes, 21)
+    print("S1-S6: minutes 1/120, absence, concurrent confirmation PASS")
+
+    # A deliberately incomplete fixture trips the volunteer FK after reserving a seat.
+    sql("""INSERT INTO user_account(id,username,password_hash,display_name,role,verification_status)
+           VALUES (1101,'missing_profile','!','测试缺档','VOLUNTEER','APPROVED')""")
+    call(1101, "activities/204/registrations", (500,))
+    assert counts(204) == (0, 0, 0)
+    print("B6: forced insert failure -> rollback (0,0,0) PASS")
+    # A separate transaction keeps the activity locked past its deadline.
+    sql("UPDATE activity_version SET registration_deadline=NOW(6)+INTERVAL 2 SECOND WHERE id=2204")
+    db.begin()
+    sql("SELECT id FROM activity WHERE id=204 FOR UPDATE")
+    with ThreadPoolExecutor(1) as pool:
+        request = pool.submit(call, 11, "activities/204/registrations", (409,))
+        time.sleep(2.2)
+        db.commit()
+        assert request.result()[1]["code"] == "CLOSED"
+    assert counts(204) == (0, 0, 0)
+    print("B4: lock wait across deadline -> 409 (0,0,0) PASS")
+
+
+if __name__ == "__main__":
+    print(datetime.now().astimezone().isoformat(), "MySQL", sql("SELECT VERSION()")[0])
+    sql("SET time_zone='+08:00'")
+    prepare()
+    constraints_and_versions()
+    functional()
+    booking_test(201, list(range(1001, 1101)), 20, "FULL")
+    booking_test(202, [1001] * 50, 1, "ALREADY_REGISTERED")
+    print("PASS")
+    db.close()

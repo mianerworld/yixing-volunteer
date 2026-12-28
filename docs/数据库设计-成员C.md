@@ -1,0 +1,216 @@
+# 益行数据库设计与数据字典
+
+选题七 · 成员 C · #25、#26 · 2026-12-28 · 待小组评审
+
+依据仓库[需求规格说明书](需求规格说明书.pdf)第 4、7 页及 [#18](https://github.com/mianerworld/yixing-volunteer/issues/18)。以 [#38](https://github.com/mianerworld/yixing-volunteer/pull/38) 修订稿作为联调参考。原六张核心表保留，活动版本、审核申请、文件和引用四张表支撑新增需求。以下是可执行的候选结构，字段归属和与组员的接口仍须本人复核。
+
+## 3.1 E-R 图与关系模式
+
+```mermaid
+erDiagram
+  user_account ||--o| volunteer_profile : "志愿者资料"
+  user_account ||--o| organization_profile : "组织资料"
+  user_account ||--o{ file_asset : "上传"
+  file_asset o|--o| organization_profile : "证明"
+  organization_profile ||--o{ activity : "主办"
+  activity ||--o{ activity_version : "保存版本"
+  activity o|--o| activity_version : "指向生效版"
+  activity_version o|--o{ activity_version : "基准版本"
+  activity_version ||--o| activity_review_application : "送审"
+  user_account o|--o{ activity_review_application : "审批"
+  activity ||--o{ activity_image : "图文引用"
+  activity_version o|--o{ activity_image : "介绍图片"
+  file_asset ||--o{ activity_image : "图片"
+  activity ||--o{ registration : "活动报名"
+  volunteer_profile ||--o{ registration : "参与"
+  organization_profile o|--o{ registration : "处理出勤"
+  registration ||--o| service_record : "确认出勤"
+  organization_profile ||--o{ service_record : "确认"
+```
+
+账号和角色资料共享主键。注册后尚无资料，实名提交时写对应资料。管理员不建两类资料。组织、志愿者 ID 均为账号 ID。报名将志愿者与活动的多对多关系拆成两条一对多关系。服务记录通过报名回查志愿者和稳定活动，再从活动查主办方及当前版本。组织的证明归属受复合外键约束，文件用途、图片引用归属、审核权限和组织实名由 A、B 在写入和读取时检查。活动草稿创建事务先插活动，再插版本。提交后业务上至少有一个版本。
+
+### 活动版本与 T02-2
+
+- 场内版本号唯一。每份候选快照最多送审一次，无申请为草稿。基线放在版本，决定、审核人和原因放在对应申请。驳回或失效后保留历史，新建版本再送审。草稿更新需比较修订号。送审后禁止原地改快照。
+- 单个活动只有一个生效指针，复合外键排除跨活动引用。由生成列和唯一索引限制同场仅一份 PENDING，其余值为 NULL。服务端须在同一事务内先锁活动、后锁申请，检查版本、人数、时间和权限，通过才同时写决定并切换指针。任何已报名场次都不得改变起止时间。名额小于锁后人数时保留待审，返回 409。首次到报名截止、复审到原版结束则提交失效记录后返回 409。
+- 演示活动 103 的 1003 版为“校园公益集市 / 图书馆”，1004 版为“校园公益义卖 / 体育馆”。列表和详情都按生效指针读取。待审及驳回展示前者，通过后同时展示后者。报名始终引用 103，已报人数不变。系统脚本用保存点独立验证两种决定，回滚模拟数据。B 的真实审核接口仍待联调。
+- 报名与审批共用活动行锁。确认的固定顺序为用户共享锁、活动排他锁、报名排他锁。服务记录唯一键防止重复计时，缺席仅更新报名。组织、志愿者和管理员的角色互斥、服务分钟数不超过实际活动时长等跨表规则由业务层校验。
+
+## 3.2 表名清单
+
+| 序号 | 中文表名 | 英文表名 | 功能及对接人 |
+|---|---|---|---|
+| 1 | 账号 | user_account | A 的身份、实名、停用与会话版本 |
+| 2 | 文件 | file_asset | A、B 的受控文件元数据 |
+| 3 | 志愿者资料 | volunteer_profile | A 维护，C 按归属查询名单 |
+| 4 | 组织资料 | organization_profile | A 维护，B、C 校验主办方 |
+| 5 | 活动 | activity | B 管理版本指针，C 维护报名人数 |
+| 6 | 活动版本 | activity_version | B 的内容、容量和时间快照 |
+| 7 | 活动审核申请 | activity_review_application | B 的审批状态和历史 |
+| 8 | 图片引用 | activity_image | B 的介绍和总结用图 |
+| 9 | 报名 | registration | C 的参与关系与出勤结果 |
+| 10 | 服务记录 | service_record | C 确认写入，D 实时聚合 |
+
+## 3.3 字段详细清单
+
+MySQL 8.4、InnoDB、utf8mb4。时间统一保存北京时间，连接会话设为 +08:00，接口输出带偏移的时间。整数 ID 由数据库分配，业务使用正数。时间和时长保留到微秒与整数分钟。可空列省略时默认为 NULL，无默认值的必填列由插入方提供。外键均限制删除与更新。下表根据 [01_schema.sql](../database/01_schema.sql) 列出，枚举内直接展示可选值。索引除显式列出的项目外，还包括 InnoDB 为外键建立的支撑索引。
+
+### 1. `user_account`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 账号编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 登录名 | `username` | `VARCHAR(32)` | NOT NULL UNIQUE |
+| 3 | 密码摘要，! 表示未设置 | `password_hash` | `VARCHAR(255)` | NOT NULL |
+| 4 | 显示名 | `display_name` | `VARCHAR(50)` | NOT NULL |
+| 5 | 联系方式 | `contact` | `VARCHAR(100)` | 可空 |
+| 6 | 角色 | `role` | `ENUM('ADMIN','VOLUNTEER','ORGANIZATION')` | NOT NULL |
+| 7 | 账号状态 | `status` | `ENUM('ACTIVE','DISABLED')` | NOT NULL DEFAULT 'ACTIVE' |
+| 8 | 会话版本 | `token_version` | `BIGINT` | NOT NULL DEFAULT 0 |
+| 9 | 实名状态 | `verification_status` | `ENUM('UNSUBMITTED','PENDING','APPROVED','REJECTED')` | NOT NULL DEFAULT 'UNSUBMITTED' |
+| 10 | 实名退回原因 | `rejection_reason` | `VARCHAR(500)` | 可空 |
+
+### 2. `file_asset`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 文件编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 上传账号 | `owner_user_id` | `BIGINT` | NOT NULL |
+| 3 | 用途 | `purpose` | `ENUM('PROOF','DESCRIPTION','SUMMARY')` | NOT NULL |
+| 4 | 私有存储键 | `storage_key` | `VARCHAR(255)` | NOT NULL UNIQUE |
+| 5 | 文件格式 | `mime_type` | `VARCHAR(100)` | NOT NULL |
+
+- `UNIQUE (owner_user_id,id)`
+- `FOREIGN KEY (owner_user_id) REFERENCES user_account(id)`
+
+### 3. `volunteer_profile`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 志愿者账号 | `user_id` | `BIGINT` | PRIMARY KEY |
+| 2 | 姓名 | `real_name` | `VARCHAR(100)` | NOT NULL |
+| 3 | 学号 | `student_number` | `VARCHAR(100)` | NOT NULL UNIQUE |
+
+- `FOREIGN KEY (user_id) REFERENCES user_account(id)`
+
+### 4. `organization_profile`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 组织账号 | `user_id` | `BIGINT` | PRIMARY KEY |
+| 2 | 组织名称 | `organization_name` | `VARCHAR(200)` | NOT NULL |
+| 3 | 负责人 | `leader_name` | `VARCHAR(100)` | NOT NULL |
+| 4 | 本组织证明 | `proof_id` | `BIGINT` | 可空 |
+
+- `FOREIGN KEY (user_id) REFERENCES user_account(id)`
+- `FOREIGN KEY (user_id,proof_id) REFERENCES file_asset(owner_user_id,id)`
+
+### 5. `activity`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 稳定活动编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 主办方 | `organization_id` | `BIGINT` | NOT NULL |
+| 3 | 已报人数 | `registered_count` | `INT` | NOT NULL DEFAULT 0 |
+| 4 | 生效版本，空为未发布 | `effective_version_id` | `BIGINT` | 可空 |
+| 5 | 活动总结 | `summary_html` | `TEXT` | 可空 |
+| 6 | 总结更新时间 | `summary_updated_at` | `DATETIME(6)` | 可空 |
+
+- `CHECK (registered_count >= 0)`
+- `FOREIGN KEY (organization_id) REFERENCES organization_profile(user_id)`
+- `FOREIGN KEY (id,effective_version_id) REFERENCES activity_version(activity_id,id)`
+
+### 6. `activity_version`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 版本编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 所属活动 | `activity_id` | `BIGINT` | NOT NULL |
+| 3 | 场内版本号 | `version_no` | `INT` | NOT NULL |
+| 4 | 送审基线 | `base_version_id` | `BIGINT` | 可空 |
+| 5 | 草稿修订号 | `draft_revision` | `INT` | NOT NULL DEFAULT 1 |
+| 6 | 标题 | `title` | `VARCHAR(100)` | NOT NULL |
+| 7 | 集合点 | `location` | `VARCHAR(200)` | NOT NULL |
+| 8 | 类别 | `category` | `VARCHAR(50)` | NOT NULL |
+| 9 | 受限图文 | `description_html` | `MEDIUMTEXT` | NOT NULL |
+| 10 | 名额 | `capacity` | `INT` | NOT NULL |
+| 11 | 报名截止 | `registration_deadline` | `DATETIME(6)` | NOT NULL |
+| 12 | 开始时间 | `start_time` | `DATETIME(6)` | NOT NULL |
+| 13 | 结束时间 | `end_time` | `DATETIME(6)` | NOT NULL |
+
+- `UNIQUE (activity_id,version_no)`
+- `UNIQUE (activity_id,id)`
+- `KEY idx_end_category (end_time,category)`
+- `KEY idx_start (start_time)`
+- `CHECK (capacity > 0 AND version_no > 0 AND draft_revision > 0)`
+- `CHECK (registration_deadline <= start_time AND end_time >= start_time + INTERVAL 1 MINUTE)`
+- `FOREIGN KEY (activity_id) REFERENCES activity(id)`
+- `FOREIGN KEY (activity_id,base_version_id) REFERENCES activity_version(activity_id,id)`
+
+### 7. `activity_review_application`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 申请编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 所属活动 | `activity_id` | `BIGINT` | NOT NULL |
+| 3 | 候选快照 | `candidate_version_id` | `BIGINT` | NOT NULL UNIQUE |
+| 4 | 审核状态及决定 | `status` | `ENUM('PENDING','APPROVED','REJECTED','EXPIRED')` | NOT NULL DEFAULT 'PENDING' |
+| 5 | 待审活动唯一键 | `pending_activity_id` | `BIGINT` | GENERATED ALWAYS AS (IF(status='PENDING',activity_id,NULL)) STORED UNIQUE |
+| 6 | 失效时刻 | `expires_at` | `DATETIME(6)` | NOT NULL |
+| 7 | 审核人 | `reviewer_id` | `BIGINT` | 可空 |
+| 8 | 决定时间 | `decided_at` | `DATETIME(6)` | 可空 |
+| 9 | 决定原因 | `reason` | `VARCHAR(500)` | 可空 |
+
+- `CHECK (status <> 'REJECTED' OR COALESCE(CHAR_LENGTH(TRIM(reason)),0) > 0)`
+- `KEY idx_pending (status,expires_at)`
+- `FOREIGN KEY (activity_id,candidate_version_id) REFERENCES activity_version(activity_id,id)`
+- `FOREIGN KEY (reviewer_id) REFERENCES user_account(id)`
+
+### 8. `activity_image`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 活动编号 | `activity_id` | `BIGINT` | NOT NULL |
+| 2 | 介绍版本，空为总结 | `version_id` | `BIGINT` | 可空 |
+| 3 | 图片编号 | `file_id` | `BIGINT` | NOT NULL |
+| 4 | 引用槽 | `reference_slot` | `BIGINT` | GENERATED ALWAYS AS (COALESCE(version_id,0)) STORED |
+
+- `UNIQUE (activity_id,reference_slot,file_id)`
+- `FOREIGN KEY (activity_id) REFERENCES activity(id)`
+- `FOREIGN KEY (activity_id,version_id) REFERENCES activity_version(activity_id,id)`
+- `FOREIGN KEY (file_id) REFERENCES file_asset(id)`
+
+### 9. `registration`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 报名编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 稳定活动编号 | `activity_id` | `BIGINT` | NOT NULL |
+| 3 | 志愿者 | `volunteer_id` | `BIGINT` | NOT NULL |
+| 4 | 报名时间 | `registered_at` | `DATETIME(6)` | NOT NULL DEFAULT CURRENT_TIMESTAMP(6) |
+| 5 | 出勤状态 | `status` | `ENUM('REGISTERED','CONFIRMED','ABSENT')` | NOT NULL DEFAULT 'REGISTERED' |
+| 6 | 处理组织 | `handled_by` | `BIGINT` | 可空 |
+| 7 | 处理时间 | `handled_at` | `DATETIME(6)` | 可空 |
+
+- `UNIQUE (activity_id,volunteer_id)`
+- `KEY idx_mine (volunteer_id,registered_at)`
+- `KEY idx_roster (activity_id,status,id)`
+- `FOREIGN KEY (activity_id) REFERENCES activity(id)`
+- `FOREIGN KEY (volunteer_id) REFERENCES volunteer_profile(user_id)`
+- `FOREIGN KEY (handled_by) REFERENCES organization_profile(user_id)`
+
+### 10. `service_record`
+
+| 序号 | 字段中文名 | 字段英文名 | 类型 | 约束与默认值 |
+|---|---|---|---|---|
+| 1 | 服务编号 | `id` | `BIGINT` | PRIMARY KEY AUTO_INCREMENT |
+| 2 | 对应报名 | `registration_id` | `BIGINT` | NOT NULL UNIQUE |
+| 3 | 实际服务分钟 | `minutes` | `INT` | NOT NULL |
+| 4 | 服务内容 | `content` | `VARCHAR(2000)` | NOT NULL |
+| 5 | 确认组织 | `confirmed_by` | `BIGINT` | NOT NULL |
+| 6 | 确认时间 | `confirmed_at` | `DATETIME(6)` | NOT NULL DEFAULT CURRENT_TIMESTAMP(6) |
+
+- `CHECK (minutes > 0 AND CHAR_LENGTH(TRIM(content)) > 0)`
+- `FOREIGN KEY (registration_id) REFERENCES registration(id)`
+- `FOREIGN KEY (confirmed_by) REFERENCES organization_profile(user_id)`

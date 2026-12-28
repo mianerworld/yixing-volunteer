@@ -26,6 +26,7 @@ export const pages = {
       icon: Calendar,
       hint: '寻找适合自己的公益活动',
       issue: 20,
+      component: () => import('./views/ParticipationView.vue'),
     },
     {
       path: 'registrations',
@@ -33,6 +34,7 @@ export const pages = {
       icon: Checked,
       hint: '查看报名和出勤状态',
       issue: 28,
+      component: () => import('./views/ParticipationView.vue'),
     },
     { path: 'timeline', title: '公益足迹', icon: Location, hint: '回顾已确认的服务经历', issue: 4 },
     { path: 'stars', title: '公益之星', icon: Medal, hint: '查看月度榜与总榜', issue: 5 },
@@ -53,6 +55,7 @@ export const pages = {
       icon: User,
       hint: '查看本组织的报名人员',
       issue: 29,
+      component: () => import('./views/ParticipationView.vue'),
     },
     {
       path: 'service',
@@ -60,6 +63,7 @@ export const pages = {
       icon: Checked,
       hint: '确认出勤、服务内容与时长',
       issue: 30,
+      component: () => import('./views/ParticipationView.vue'),
     },
     {
       path: 'dashboard',

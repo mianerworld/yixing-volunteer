@@ -1,0 +1,319 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElButton, ElMessage } from 'element-plus'
+import { demo } from '../stores/user'
+import RegisterButton from '../components/RegisterButton.vue'
+import * as api from '../api/participation'
+
+const route = useRoute()
+const hall = computed(() => route.meta.issue === 20)
+const mine = computed(() => route.meta.issue === 28)
+const service = computed(() => route.meta.issue === 30)
+const states = {
+  UPCOMING: '待参加',
+  ONGOING: '进行中',
+  PENDING: '待确认',
+  CONFIRMED: '已确认',
+  ABSENT: '缺席',
+}
+const availability = {
+  OPEN: '可报名',
+  FULL: '已满员',
+  CLOSED: '已截止',
+  ONGOING: '进行中',
+  ENDED: '已结束',
+}
+const events = ref([])
+const activity = ref(null)
+const keyword = ref('')
+const status = ref('')
+const page = ref(1)
+const total = ref(0)
+const rows = ref([])
+const busy = ref(false)
+const failed = ref(false)
+const saving = ref(false)
+const selected = ref(null)
+const attendance = ref('PRESENT')
+const minutes = ref(null)
+const content = ref('')
+const shown = computed(() =>
+  hall.value ? events.value.filter((e) => !activity.value || e.id === activity.value) : rows.value,
+)
+const date = (value) => value.slice(0, 16).replace('T', ' ')
+let sequence = 0
+
+async function load(next = 1, refreshEvents = false) {
+  const current = ++sequence
+  busy.value = true
+  failed.value = false
+  selected.value = null
+  rows.value = []
+  page.value = next
+  try {
+    if (!mine.value && (refreshEvents || hall.value)) {
+      const data = await api.activities()
+      if (current !== sequence) return
+      events.value = data.sort(
+        (a, b) => Number(b.availability === 'OPEN') - Number(a.availability === 'OPEN'),
+      )
+      const match = data.find((e) => e.id === Number(route.query.activity))
+      if (hall.value) activity.value = match?.id
+      else
+        activity.value =
+          match?.id ??
+          data.find((e) => !service.value || e.availability === 'ENDED')?.id ??
+          data[0]?.id
+    }
+    if (hall.value || (!mine.value && !activity.value)) return
+    const data = await api.registrations(mine.value ? null : activity.value, {
+      page: next,
+      pageSize: 10,
+      status: status.value || undefined,
+      keyword: keyword.value.trim() || undefined,
+    })
+    if (current !== sequence) return
+    if (!data.items.length && next > 1) return load(next - 1)
+    rows.value = data.items
+    total.value = data.total
+  } catch {
+    if (current === sequence) failed.value = true
+  } finally {
+    if (current === sequence) busy.value = false
+  }
+}
+watch(
+  () => route.fullPath,
+  () => {
+    keyword.value = status.value = ''
+    activity.value = null
+    events.value = []
+    total.value = 0
+    if (!demo && [20, 28, 29, 30].includes(route.meta.issue)) load(1, true)
+  },
+  { immediate: true },
+)
+
+function edit(row) {
+  selected.value = row.id
+  attendance.value = 'PRESENT'
+  content.value = ''
+  minutes.value = null
+}
+async function save(row) {
+  if (saving.value) return
+  const body = api.confirmationBody(attendance.value, minutes.value, content.value, row.maxMinutes)
+  if (!body) return ElMessage.warning('请填写服务内容和有效整数分钟数')
+  if (
+    !window.confirm(
+      '确认提交「' +
+        row.name +
+        '」的' +
+        (body.attendance === 'ABSENT' ? '缺席记录' : body.minutes + ' 分钟服务') +
+        '？提交后不可重复确认。',
+    )
+  )
+    return
+  const current = sequence
+  saving.value = true
+  try {
+    await api.confirm(row.id, body)
+    ElMessage.success('已保存出勤记录')
+    if (sequence === current) await load(page.value)
+  } catch (error) {
+    if (sequence === current && error.response?.status === 409) await load(page.value)
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <section class="participation">
+    <div class="heading">
+      <div>
+        <h1>{{ route.meta.title }}</h1>
+        <p>{{ route.meta.hint }} · 北京时间</p>
+      </div>
+      <ElButton v-if="!demo" :disabled="busy || saving" @click="load(page, hall || failed)"
+        >刷新</ElButton
+      >
+    </div>
+    <p class="card" v-if="demo">
+      当前为导航演示模式。请使用 API 模式登录后查看真实报名与服务记录。
+    </p>
+    <template v-else>
+      <form v-if="!hall" class="filters" @submit.prevent="load()">
+        <select v-if="!mine" aria-label="选择活动" v-model="activity" @change="load()">
+          <option v-for="e in events" :key="e.id" :value="e.id">
+            {{ e.title }} · {{ date(e.startTime) }} · {{ availability[e.availability] }}
+          </option>
+        </select>
+        <input
+          v-if="!mine"
+          v-model="keyword"
+          maxlength="100"
+          aria-label="姓名"
+          placeholder="按姓名查找"
+        />
+        <select aria-label="报名状态" v-model="status" @change="load()">
+          <option value="">全部状态</option>
+          <option v-for="(label, key) in states" :value="key" :key="key">{{ label }}</option>
+        </select>
+        <ElButton native-type="submit" type="primary">查询</ElButton>
+      </form>
+      <RouterLink v-else-if="activity" to="/volunteer/activities">← 全部活动</RouterLink>
+      <p v-if="busy">正在读取…</p>
+      <p v-else-if="failed">暂时无法读取，请刷新重试。</p>
+      <p class="card" v-else-if="!shown.length">
+        {{ hall ? '暂无公开活动' : '暂无符合条件的报名记录' }}
+      </p>
+      <template v-else>
+        <p v-if="!hall">共 {{ total }} 条报名记录</p>
+        <article class="card" v-for="r in shown" :key="r.id">
+          <div class="heading">
+            <h2>{{ r.name || r.title }}</h2>
+            <span class="state">{{ hall ? availability[r.availability] : states[r.status] }}</span>
+          </div>
+          <p v-if="r.name">{{ r.title }}</p>
+          <p>{{ date(r.startTime) }} 至 {{ date(r.endTime) }} · {{ r.location }}</p>
+          <template v-if="hall">
+            <p>
+              {{ r.organizationDisplayName }} · {{ r.category }} · 报名截止
+              {{ date(r.registrationDeadline) }}
+            </p>
+            <div class="heading">
+              <b>剩余 {{ r.remainingCapacity }} / {{ r.capacity }} 个名额</b
+              ><RegisterButton :activity="r" @refresh="load()" />
+            </div>
+          </template>
+          <template v-else>
+            <small>报名时间 {{ date(r.registeredAt) }}</small>
+            <p v-if="r.status === 'CONFIRMED'" class="summary">
+              {{ r.minutes }} 分钟 · {{ r.content }}
+            </p>
+            <RouterLink
+              v-if="mine"
+              :to="{ path: '/volunteer/activities', query: { activity: r.activityId } }"
+              >查看活动详情 →</RouterLink
+            >
+            <RouterLink
+              v-else-if="!service && r.status === 'PENDING'"
+              :to="{ path: '/organization/service', query: { activity: r.activityId } }"
+              >前往服务确认 →</RouterLink
+            >
+            <template v-else-if="service && r.status === 'PENDING'">
+              <ElButton v-if="selected !== r.id" :disabled="saving" @click="edit(r)"
+                >记录出勤</ElButton
+              >
+              <form v-else @submit.prevent="save(r)" class="editor">
+                <label><input type="radio" v-model="attendance" value="PRESENT" /> 出勤</label>
+                <label><input type="radio" v-model="attendance" value="ABSENT" /> 缺席</label>
+                <template v-if="attendance === 'PRESENT'">
+                  <label
+                    >实际分钟数（1–{{ r.maxMinutes }}）
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      :max="r.maxMinutes"
+                      step="1"
+                      v-model.number="minutes"
+                    />
+                  </label>
+                  <textarea
+                    required
+                    v-model="content"
+                    aria-label="服务内容"
+                    maxlength="2000"
+                    placeholder="请填写实际服务内容"
+                  />
+                </template>
+                <p v-else>仅记录缺席，不累计服务时长。</p>
+                <ElButton type="primary" native-type="submit" :loading="saving">提交确认</ElButton>
+                <ElButton :disabled="saving" @click="selected = null">取消</ElButton>
+              </form>
+            </template>
+          </template>
+        </article>
+        <div v-if="!hall && total > 10" class="filters">
+          <ElButton :disabled="page === 1" @click="load(page - 1)">上一页</ElButton>
+          {{ page }} / {{ Math.ceil(total / 10) }}
+          <ElButton :disabled="page * 10 >= total" @click="load(page + 1)">下一页</ElButton>
+        </div>
+      </template>
+    </template>
+  </section>
+</template>
+<style scoped>
+.participation {
+  max-width: 960px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.heading,
+.filters,
+.editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.heading {
+  justify-content: space-between;
+}
+h1 {
+  font-size: 26px;
+}
+h2 {
+  font-size: 19px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  border: 1px solid #deebe6;
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.card .heading {
+  width: 100%;
+}
+.state {
+  background: #e5f5ee;
+  color: var(--green);
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+input:not([type='radio']),
+select,
+textarea {
+  background: white;
+  max-width: 100%;
+  border: 1px solid #bcd4cd;
+  color: inherit;
+  border-radius: 7px;
+  padding: 8px;
+  font: inherit;
+}
+textarea {
+  width: 100%;
+  min-height: 86px;
+}
+.summary {
+  white-space: pre-wrap;
+  color: var(--green);
+}
+.editor {
+  background: #f5f8f7;
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+}
+</style>
