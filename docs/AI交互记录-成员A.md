@@ -171,9 +171,37 @@
 - 原 git fetch 与一次超时重试先后更新相同远端引用，重试报告引用变化；随后读取实际引用确认 main=5508bf9、前端=339a98f、PR 分支=d229a67，未覆盖工作区改动
 - 本轮只提交设计与 AI 记录，原有 .gitignore 的暂存及未暂存内容保持原样；渲染包和预览沿用系统临时目录，不加入项目依赖
 
-**A-005 实际发布结果与阻塞补充**
+**A-005 实际发布结果与阻塞补充（当时快照，后续见 A-006）**
 
 - 设计修订已提交为 `17bb8568cb0b9822f9d6a470a16f366128c2dbc1` 并推送，GitHub 插件重新读取 PR #38 确认 head 一致，PR 仍 open、未合并
 - 对八条行内意见分别尝试回复，均收到 GitHub 403 `Resource not accessible by integration`；普通讨论区的逐项汇总也返回相同 403，没有评论成功发布，不能把拟发送内容记为已回复
 - 本机无 GitHub CLI；按 chrome 技能通过受支持浏览器检查现有会话，内置浏览器未登录，外部 Chrome 不可用，未读取凭据或扩大权限
 - 已准备[逐项回复草稿](PR38评审回复草稿.md)，等待本人在内置浏览器登录 GitHub，或恢复连接器的正常评论权限后继续发送；不自动解决线程，不伪造组员复核结果
+
+#### A-006 本机 Chrome 发布评审回复
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 日期与成员 | 2026-12-28，成员 A，wuzifa |
+| 阶段或 Issue | M2 设计修订与评审协作，#10，PR #38 |
+| 工具及版本 | OpenAI Codex，GPT-6，精确快照和客户端版本未提供；chrome 技能、浏览器扩展控制、本机 Chrome；GitHub 插件只读核对，插件版本未提供 |
+| 用户授权与实际过程 | 用户先要求提交推送并逐项回复，之后明确已在本机 Chrome 登录；连接该现有会话，通过 PR 正常回复控件逐项发送；未读取凭据、未修改连接器或仓库权限 |
+| 生成内容 | 8 条行内修订回复及 1 条总体说明，附设计提交 17bb856、具体文档位置、检查结果和未实测范围；同时说明 f002c6a 为准备草稿及当时阻塞记录 |
+| AI 验证 | 通过 GitHub 插件重新读取评论，确认 8 条回复的作者均为 wuzifa、in_reply_to_id 分别匹配八个原意见；普通讨论区确认总体评论已存在；线程解决状态仍全部为 false |
+| 人工核验与本人修改 | 用户完成账号登录；设计内容的本人核验及组员复核仍待真实反馈，AI 未代填通过或批准 |
+| 结果与边界 | 回复已实际发送，权限阻塞已通过用户正常登录的浏览器会话完成后续操作；未合并 PR、未关闭 Issue、未解决线程，未新增业务实测结论 |
+
+**实际发送记录**
+
+| 原始意见 | 发布结果 | 状态 |
+| --- | --- | --- |
+| [原意见 5070913186](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5070913186) | [已发送回复 5071629776](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071629776) | 待原评审人复核 |
+| [原意见 5070913190](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5070913190) | [已发送回复 5071633831](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071633831) | 待原评审人复核 |
+| [原意见 5070913195](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5070913195) | [已发送回复 5071634465](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071634465) | 待原评审人复核 |
+| [原意见 5070913199](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5070913199) | [已发送回复 5071634925](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071634925) | 待原评审人复核 |
+| [原意见 5071324130](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071324130) | [已发送回复 5071635517](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071635517) | 待原评审人复核 |
+| [原意见 5071339794](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071339794) | [已发送回复 5071635921](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071635921) | 待原评审人复核 |
+| [原意见 5071339795](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071339795) | [已发送回复 5071636479](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071636479) | 待原评审人复核 |
+| [原意见 5071339803](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071339803) | [已发送回复 5071636842](https://github.com/mianerworld/yixing-volunteer/pull/38#discussion_r5071636842) | 待原评审人复核 |
+
+总体说明：[PR #38 评论 8143659917](https://github.com/mianerworld/yixing-volunteer/pull/38#issuecomment-8143659917)
