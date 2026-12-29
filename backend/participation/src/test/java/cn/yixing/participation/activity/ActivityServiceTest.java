@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -175,5 +176,28 @@ class ActivityServiceTest {
         assertEquals(409, assertThrows(Problem.class, () -> service.patch(owner, 101, patch, true)).status);
         var request = new ActivityService.Submission(1002L, 1001L, 1);
         assertEquals(409, assertThrows(Problem.class, () -> service.submit(owner, 101, request, true)).status);
+    }
+
+    @Test
+    void createAndPatchRemoveLinksAndUnsafeMarkup() {
+        String dirty = "<p>正文<strong>加粗</strong><a href='https://example.org'>链接</a>"
+                + "<img src='x' onerror='alert(1)'></p><script>alert(1)</script>";
+        when(db.insertActivity(21)).thenReturn(102L);
+        var input = new ActivityService.Input("标题", "环保", "公园", start.atOffset(BEIJING),
+                end.atOffset(BEIJING), deadline.atOffset(BEIJING), 50, dirty);
+        service.create(owner, input);
+        var createValues = ArgumentCaptor.forClass(ActivityStore.Values.class);
+        verify(db).insertVersion(org.mockito.ArgumentMatchers.eq(102L), org.mockito.ArgumentMatchers.eq(1),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(), createValues.capture());
+        assertEquals("<p>正文<strong>加粗</strong>链接</p>", createValues.getValue().descriptionHtml());
+        when(db.patch(org.mockito.ArgumentMatchers.eq(101L), org.mockito.ArgumentMatchers.eq(1002L),
+                org.mockito.ArgumentMatchers.eq(1), org.mockito.ArgumentMatchers.eq(1001L),
+                org.mockito.ArgumentMatchers.any())).thenReturn(1);
+        service.patch(owner, 101, new ActivityService.Patch(1002L, 1, 1001L, null, null, null,
+                null, null, null, null, dirty), true);
+        var patchValues = ArgumentCaptor.forClass(ActivityStore.Values.class);
+        verify(db).patch(org.mockito.ArgumentMatchers.eq(101L), org.mockito.ArgumentMatchers.eq(1002L),
+                org.mockito.ArgumentMatchers.eq(1), org.mockito.ArgumentMatchers.eq(1001L), patchValues.capture());
+        assertEquals(createValues.getValue().descriptionHtml(), patchValues.getValue().descriptionHtml());
     }
 }

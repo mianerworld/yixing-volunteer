@@ -63,11 +63,15 @@ function body() {
 }
 
 async function refresh(id = selectedId.value) {
-  activities.value = (await api.myActivities({ pageSize: 100 })).items
-  selectedId.value = id && activities.value.some((item) => item.id === id) ? id : null
-  detail.value = selectedId.value ? await api.myActivity(selectedId.value) : null
-  history.value = selectedId.value ? (await api.activityHistory(selectedId.value)).items : []
-  fill(detail.value?.draftVersion || detail.value?.effectiveVersion)
+  const nextActivities = (await api.myActivities({ pageSize: 100 })).items
+  const nextId = id && nextActivities.some((item) => item.id === id) ? id : null
+  const nextDetail = nextId ? await api.myActivity(nextId) : null
+  const nextHistory = nextId ? (await api.activityHistory(nextId)).items : []
+  activities.value = nextActivities
+  selectedId.value = nextId
+  detail.value = nextDetail
+  history.value = nextHistory
+  fill(nextDetail?.draftVersion || nextDetail?.effectiveVersion)
 }
 
 async function select(id) {
@@ -82,6 +86,12 @@ async function select(id) {
   await refresh(Number(id))
 }
 
+async function changeSelection(event) {
+  const control = event.target
+  await run(() => select(control.value))
+  control.value = selectedId.value ?? ''
+}
+
 async function run(action) {
   if (busy.value) return
   busy.value = true
@@ -90,7 +100,13 @@ async function run(action) {
     await action()
   } catch (error) {
     notice.value = error.response?.data?.message || '操作未完成，请刷新后重试。'
-    if (error.response?.status === 409 && selectedId.value) await refresh(selectedId.value)
+    if (error.response?.status === 409 && selectedId.value) {
+      try {
+        await refresh(selectedId.value)
+      } catch {
+        notice.value += ' 刷新失败，当前保留原活动表单，请重试。'
+      }
+    }
   } finally {
     busy.value = false
   }
@@ -116,11 +132,11 @@ function save() {
   })
 }
 
-function copy() {
+function copy(sourceVersionId = effective.value?.id) {
   run(async () => {
     const prior = history.value.find((item) => ['REJECTED', 'EXPIRED'].includes(item.status))
     await api.copyDraft(selectedId.value, {
-      sourceVersionId: prior?.candidateVersion?.id || effective.value?.id,
+      sourceVersionId: sourceVersionId ?? prior?.candidateVersion?.id,
       baseVersionId: effective.value?.id ?? null,
     })
     await refresh(selectedId.value)
@@ -163,9 +179,10 @@ onMounted(() => {
         <label
           >选择活动
           <select
+            :key="selectedId"
             :value="selectedId || ''"
             :disabled="busy"
-            @change="run(() => select($event.target.value))"
+            @change="changeSelection"
           >
             <option value="">新建活动</option>
             <option v-for="item in activities" :key="item.id" :value="item.id">
@@ -204,8 +221,10 @@ onMounted(() => {
         </div>
       </form>
       <div v-else-if="!pending" class="panel">
-        <p>当前没有可编辑草稿。可以从已发布版或最近一次驳回、失效的候选版建立新草稿。</p>
-        <button :disabled="busy" type="button" @click="copy">建立修改草稿</button>
+        <p>
+          当前没有可编辑草稿。普通修改从当前公开版复制；尚未发布时从最近驳回或失效版本重提。也可在审核历史中明确选择旧候选作为来源。
+        </p>
+        <button :disabled="busy" type="button" @click="copy()">建立修改草稿</button>
       </div>
       <section v-if="history.length" class="panel">
         <h2>审核历史</h2>
@@ -214,6 +233,14 @@ onMounted(() => {
             item.candidateVersion.id
           }}
           <span v-if="item.reason"> · {{ item.reason }}</span>
+          <button
+            v-if="!draft && !pending && ['REJECTED', 'EXPIRED'].includes(item.status)"
+            :disabled="busy"
+            type="button"
+            @click="copy(item.candidateVersion.id)"
+          >
+            从此候选版本建立草稿
+          </button>
         </p>
       </section>
     </template>

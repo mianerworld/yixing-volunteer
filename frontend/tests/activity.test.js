@@ -1,5 +1,5 @@
-import { createSSRApp, effectScope, ssrContextKey } from 'vue'
-import { expect, it, vi } from 'vitest'
+import { createRenderer, ssrContextKey } from 'vue'
+import { beforeEach, expect, it, vi } from 'vitest'
 import * as api from '../src/api/activity'
 import ActivityManageView from '../src/views/ActivityManageView.vue'
 
@@ -14,8 +14,34 @@ vi.mock('../src/api/activity', () => ({
   copyDraft: vi.fn(),
 }))
 
+// Mount the component script in a real Vue lifecycle; no DOM adapter is needed for API-flow tests.
+function mountScript() {
+  let view
+  const renderer = createRenderer({
+    createComment: () => ({}),
+    insert: () => {},
+    remove: () => {},
+    parentNode: () => null,
+    nextSibling: () => null,
+  })
+  const app = renderer.createApp({
+    setup(_, context) {
+      view = ActivityManageView.setup({}, context)
+      return () => null
+    },
+  })
+  app.provide(ssrContextKey, {})
+  app.mount({})
+  return { view, unmount: () => app.unmount() }
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  api.myActivities.mockResolvedValue({ items: [{ id: 1 }, { id: 2 }] })
+  api.activityHistory.mockResolvedValue({ items: [] })
+})
+
 it('送审先保存当前表单，并使用保存后的修订号', async () => {
-  const scope = effectScope()
   vi.stubGlobal('window', { confirm: () => true })
   const version = {
     id: 12,
@@ -30,17 +56,13 @@ it('送审先保存当前表单，并使用保存后的修订号', async () => {
     endTime: '2027-01-10T11:00:00+08:00',
     registrationDeadline: '2027-01-09T09:00:00+08:00',
   }
-  api.myActivities.mockResolvedValue({ items: [{ id: 1 }] })
   api.myActivity.mockResolvedValue({ id: 1, draftVersion: version })
   api.activityHistory.mockResolvedValue({ items: [] })
   api.saveDraft.mockResolvedValue({ draftRevision: 3 })
   api.submitDraft.mockResolvedValue({ status: 'PENDING' })
+  const { view, unmount } = mountScript()
   try {
-    const app = createSSRApp(ActivityManageView)
-    app.provide(ssrContextKey, {})
-    const view = scope.run(() =>
-      app.runWithContext(() => ActivityManageView.setup({}, { expose: vi.fn() })),
-    )
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
     await view.select(1)
     view.form.title = '当前表单新标题'
     view.submit()
@@ -55,7 +77,87 @@ it('送审先保存当前表单，并使用保存后的修订号', async () => {
       draftRevision: 3,
     })
   } finally {
-    scope.stop()
+    unmount()
     vi.unstubAllGlobals()
   }
 })
+
+const draft = (id) => ({
+  id: id * 10 + 2,
+  draftRevision: 1,
+  baseVersionId: null,
+  title: `活动${id}`,
+  category: '环保',
+  location: '公园',
+  capacity: 20,
+  descriptionHtml: '',
+  startTime: '2030-01-10T09:00:00+08:00',
+  endTime: '2030-01-10T11:00:00+08:00',
+  registrationDeadline: '2030-01-09T09:00:00+08:00',
+})
+
+it('切换历史失败时保留原活动与表单，重试后只保存新活动内容', async () => {
+  api.myActivity.mockImplementation(async (id) => ({ id, draftVersion: draft(id) }))
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    api.activityHistory.mockRejectedValueOnce(new Error('timeout'))
+    const control = { value: '2' }
+    await view.changeSelection({ target: control })
+    expect(control.value).toBe(1)
+    expect(view.selectedId.value).toBe(1)
+    expect(view.detail.value.draftVersion.id).toBe(12)
+    expect(view.form.title).toBe('活动1')
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.saveDraft).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ versionId: 12, title: '活动1' }),
+    )
+    await view.changeSelection({ target: { value: '2' } })
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.saveDraft).toHaveBeenLastCalledWith(
+      2,
+      expect.objectContaining({ versionId: 22, title: '活动2' }),
+    )
+  } finally {
+    unmount()
+  }
+})
+
+it.each([true, false])(
+  '普通复制优先当前生效版；无公开版时保留首次驳回重提（published=%s）',
+  async (published) => {
+    api.myActivity.mockResolvedValue({
+      id: 1,
+      effectiveVersion: published ? { ...draft(3), id: 33 } : null,
+    })
+    api.activityHistory.mockResolvedValue({
+      items: [
+        ...(published ? [{ status: 'APPROVED', candidateVersion: { id: 33 } }] : []),
+        { status: 'REJECTED', candidateVersion: { id: 32 } },
+      ],
+    })
+    const { view, unmount } = mountScript()
+    try {
+      await vi.waitFor(() => expect(view.busy.value).toBe(false))
+      await view.select(1)
+      view.copy()
+      await vi.waitFor(() => expect(view.busy.value).toBe(false))
+      expect(api.copyDraft).toHaveBeenCalledWith(1, {
+        sourceVersionId: published ? 33 : 32,
+        baseVersionId: published ? 33 : null,
+      })
+      view.copy(32)
+      await vi.waitFor(() => expect(view.busy.value).toBe(false))
+      expect(api.copyDraft).toHaveBeenLastCalledWith(1, {
+        sourceVersionId: 32,
+        baseVersionId: published ? 33 : null,
+      })
+    } finally {
+      unmount()
+    }
+  },
+)

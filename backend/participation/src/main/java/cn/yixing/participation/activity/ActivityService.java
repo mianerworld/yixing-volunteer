@@ -99,7 +99,8 @@ public class ActivityService {
         if (deadline.isAfter(start) || Duration.between(start, end).toMinutes() < 1) {
             throw Problem.invalid();
         }
-        String clean = Jsoup.clean(input.descriptionHtml(), Safelist.basic());
+        String clean = Jsoup.clean(input.descriptionHtml(), new Safelist()
+                .addTags("p", "br", "strong", "b", "ul", "ol", "li"));
         return new Values(input.title().strip(), input.category().strip(), input.location().strip(), clean,
                 input.capacity(), deadline, start, end);
     }

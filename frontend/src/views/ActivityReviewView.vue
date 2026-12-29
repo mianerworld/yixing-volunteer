@@ -125,6 +125,12 @@ onMounted(() => {
             {{ selected.candidateVersion.endTime }}
           </p>
           <p>地点：{{ selected.candidateVersion.location }}</p>
+          <h3>候选活动介绍（源文本）</h3>
+          <pre class="description">{{ selected.candidateVersion.descriptionHtml }}</pre>
+          <template v-if="selected.baseVersion">
+            <h3>原公开版介绍（源文本）</h3>
+            <pre class="description">{{ selected.baseVersion.descriptionHtml }}</pre>
+          </template>
           <h3>修改差异</h3>
           <p v-if="!Object.keys(selected.diff).length">首次发布或无字段差异</p>
           <p v-for="(change, field) in selected.diff" :key="field">
@@ -150,6 +156,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
 .reviews {
   max-width: 1000px;
   margin: auto;
