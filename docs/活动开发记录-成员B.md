@@ -30,7 +30,7 @@
 
 环境：MySQL Community 8.0.46，独立数据目录 `D:\Codex\yixing-issue18-test\data`、数据库 `yixing_b_test`，仅本机端口 23318；后端 23818，API 模式前端 23118。使用 C 已合入的报名接口及活动行锁；测试使用虚构账号，未连接或修改用户原有数据库。此结果针对 MySQL 8.0.46，尚非设计目标 8.4 的换版本验证。
 
-真实 HTTP 测试入口为 `backend/participation/tests/activity_system_test.mjs`，启动样本入口为 `activity_runtime.mjs`。脚本依赖本次 Windows 隔离环境，尚不是跨机器的一键测试工具；先导入全新样本库再执行，不能直接在业务库运行。原始结果保存在 `D:\Codex\yixing-issue18-test\results.json`，不含令牌或口令。
+真实 HTTP 测试入口为 `backend/participation/tests/activity_system_test.mjs`，启动样本入口为 `activity_runtime.mjs`。脚本依赖本次 Windows 隔离环境，尚不是跨机器的一键测试工具；先导入全新样本库再执行，不能直接在业务库运行。原始结果已收录于 [并发结果 JSON](evidence/activity-concurrency-b.json)，不含令牌或口令；本机副本位于 `D:\Codex\yixing-issue18-test\results.json`。
 
 | 场景 | 实际结果 |
 | --- | --- |
@@ -56,6 +56,8 @@
 | 数据库只读复核 | 活动 109 的 effective_version_id=1017、registered_count=1、capacity=50、报名行数=1；原报名时间仍为 2026-12-29 15:05:08.248669；申请 15/16 均 APPROVED，分别对应版本 1016/1017 |
 
 结论：本轮正常修改复审的浏览器主链路通过，待审不提前公开、通过后切换版本并保留报名。正式登录、实名、停用和令牌撤销等待 A 模块后再联调；组内人工验收仍待进行。
+
+同步 main 的 f153f39 后，前端 34 项测试、ESLint 和 API 模式构建再次通过；本次未改活动业务逻辑，测试脚本调整为随机演示口令，并只落盘测试所需环境变量。
 
 ## AI 使用
 
