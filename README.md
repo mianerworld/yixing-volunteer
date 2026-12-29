@@ -49,7 +49,7 @@ flowchart TD
 4. **后端负责权限和数据一致性。** 从登录身份确定用户及组织范围。报名写入失败时回滚人数变更，每条报名最多生成一条服务记录。数据库密码、JWT 密钥等通过环境变量或本地配置提供，仓库只保留示例值。
 5. **提交前验证改动。** 前端执行 ESLint 和构建检查，后端执行 Checkstyle 及 JUnit、Mockito 测试，用 JaCoCo 核对核心模块行覆盖率是否达到 50%。在 PR 中写明实际执行的检查、结果和未验证项。
 
-详细设计和架构决策由 [Issue #10](https://github.com/mianerworld/yixing-volunteer/issues/10) 跟踪。
+详细设计和架构决策由 [Issue #10](https://github.com/mianerworld/yixing-volunteer/issues/10) 跟踪，草案见[系统架构设计](docs/系统架构设计.md)、[接口约定](docs/接口约定.md)和[评审记录](docs/架构评审记录.md)，团队评审后再冻结。
 
 ## 小组协作与验收要求
 
