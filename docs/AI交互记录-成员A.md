@@ -434,3 +434,9 @@
 | Windows 结论与限制 | 本轮没有 Windows 执行环境，未确认中文路径为组长问题根因，不声称 Windows 已修复或覆盖率已通过；提供标准命令、缺产物即失败的约束、ASCII 路径对照及 PowerShell 文件/XML 核验步骤，待 Windows 本机复测 |
 | 人工验证及本人修改 | 原版人工反馈仍保留为 A-014；本轮代码和说明由 AI 根据实际测试修订，待本人理解及成员 C/组长复核，Windows 结果待实际执行；不代填批准、独立编码或新增人工验收通过 |
 | 清理与责任 | 临时进程、库、账号和复制的私有文件已清理，已有服务未停止；保留用户 .gitignore 暂存和未暂存改动；新增依赖按此前明确联网授权下载，不公开真实密码；测试日志留在 other/runtime/issue9-pr43-final/ |
+
+**A-018 实际发布补充**
+
+- 代码、测试、覆盖率说明及验证记录已提交为 83f26ba，并推送到 origin/feature/issue-9-backend；原有 .gitignore 暂存和未暂存内容逐字节保持原样
+- GitHub 插件更新 PR 正文返回 403 Resource not accessible by integration，未成功；改用本人已登录的 Chrome 正常编辑入口更新，使用 chrome:control-chrome 26.1218.102019，插件回读确认正文已保存为最新 21/19 项测试、已提交 runtime 规则、可评审状态及 Windows 尚未复测等实际描述，文档链接改为完整 GitHub 地址
+- 回读 PR head=83f26ba、draft=false、state=open、merged=false；本轮未回复或自行解决新增讨论、未宣称新修订已获批准，按本人要求保留手动合并操作；本条补充单独提交到同名分支
