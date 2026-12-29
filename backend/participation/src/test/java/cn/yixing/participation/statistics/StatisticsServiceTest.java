@@ -102,4 +102,23 @@ class StatisticsServiceTest {
         assertThat(service.dashboard(admin, LocalDate.parse("2027-04-01"), null, null,
                 null, null, 1, 20).totalMinutes()).isZero();
     }
+
+    @Test
+    void dashboardRejectsUnverifiedOrganizationsAndInvalidIds() {
+        for (String verification : List.of("PENDING", "REJECTED", "UNSUBMITTED")) {
+            when(accounts.require(organization, null, false))
+                    .thenReturn(new Account(21, "o", "青协", "ORGANIZATION", "ACTIVE", verification, 0));
+            assertThatThrownBy(() -> service.dashboard(organization, null, null, null,
+                    null, null, 1, 20)).isInstanceOf(Problem.class)
+                    .satisfies(error -> assertThat(((Problem) error).status).isEqualTo(403));
+        }
+        assertThatThrownBy(() -> service.dashboard(admin, null, null, null, 0L, null, 1, 20))
+                .isInstanceOf(Problem.class)
+                .satisfies(error -> assertThat(((Problem) error).status).isEqualTo(400));
+        assertThatThrownBy(() -> service.dashboard(admin, null, null, null, null, -1L, 1, 20))
+                .isInstanceOf(Problem.class)
+                .satisfies(error -> assertThat(((Problem) error).status).isEqualTo(400));
+        assertThat(service.dashboard(admin, null, null, null, 999L, null, 1, 20)
+                .totalMinutes()).isZero();
+    }
 }

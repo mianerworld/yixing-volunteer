@@ -108,9 +108,13 @@ public class StatisticsService {
     public Dashboard dashboard(Identity identity, LocalDate start, LocalDate end, String category,
                                Long activityId, Long organizationId, int page, int size) {
         page(page, size);
-        if (start != null && end != null && start.isAfter(end)) throw Problem.invalid();
+        if ((start != null && end != null && start.isAfter(end))
+                || (activityId != null && activityId < 1)
+                || (organizationId != null && organizationId < 1)) throw Problem.invalid();
         Account user = accounts.require(identity, null, false);
         if (!"ADMIN".equals(user.role()) && !"ORGANIZATION".equals(user.role())) throw Problem.forbidden();
+        if ("ORGANIZATION".equals(user.role())
+                && !"APPROVED".equals(user.verificationStatus())) throw Problem.forbidden();
         if ("ORGANIZATION".equals(user.role()) && organizationId != null
                 && organizationId != user.id()) throw Problem.forbidden();
         if ("ORGANIZATION".equals(user.role()) && activityId != null) {
