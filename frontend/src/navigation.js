@@ -42,7 +42,14 @@ export const pages = {
       hint: '回顾已确认的服务经历',
       issue: 4,
     },
-    { path: 'stars', title: '公益之星', icon: Medal, hint: '查看月度榜与总榜', issue: 5 },
+    {
+      path: 'stars',
+      title: '公益之星',
+      icon: Medal,
+      hint: '查看月度榜与总榜',
+      issue: 5,
+      component: () => import('./views/RankingView.vue'),
+    },
     { path: 'profile', title: '个人中心', icon: User, hint: '维护个人资料与实名认证', issue: 14 },
   ],
   organization: [
