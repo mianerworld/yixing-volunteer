@@ -5,6 +5,8 @@ import cn.yixing.participation.controller.ParticipationController;
 import cn.yixing.participation.service.Problem;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -22,10 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class ActivityController {
     private final ActivityService service;
     private final ObjectMapper json;
+    private final ActivityBrowseService browse;
 
-    public ActivityController(ActivityService service, ObjectMapper json) {
+    public ActivityController(ActivityService service, ObjectMapper json, ActivityBrowseService browse) {
         this.service = service;
         this.json = json;
+        this.browse = browse;
     }
 
     private static long valid(long id) {
@@ -89,8 +93,20 @@ public class ActivityController {
     }
 
     @GetMapping("/activities/{id}")
-    public Api published(@PathVariable long id) {
-        return Api.ok(service.published(valid(id)));
+    public Api published(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
+        return Api.ok(browse.detail(jwt == null ? null : ParticipationController.identity(jwt), valid(id)));
+    }
+
+    @GetMapping("/activities")
+    public Api list(@AuthenticationPrincipal Jwt jwt,
+                    @RequestParam(required = false) String keyword,
+                    @RequestParam(required = false) String category,
+                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+                    @RequestParam(defaultValue = "1") int page,
+                    @RequestParam(defaultValue = "20") int pageSize) {
+        return Api.ok(browse.list(jwt == null ? null : ParticipationController.identity(jwt),
+                keyword, category, startDate, endDate, page, pageSize));
     }
 
     @GetMapping("/organization/activities/{id}")

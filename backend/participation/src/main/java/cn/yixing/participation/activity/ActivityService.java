@@ -16,8 +16,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,8 +97,7 @@ public class ActivityService {
         if (deadline.isAfter(start) || Duration.between(start, end).toMinutes() < 1) {
             throw Problem.invalid();
         }
-        String clean = Jsoup.clean(input.descriptionHtml(), new Safelist()
-                .addTags("p", "br", "strong", "b", "ul", "ol", "li"));
+        String clean = ActivityMarkup.clean(input.descriptionHtml());
         return new Values(input.title().strip(), input.category().strip(), input.location().strip(), clean,
                 input.capacity(), deadline, start, end);
     }

@@ -26,7 +26,7 @@ export const pages = {
       icon: Calendar,
       hint: '寻找适合自己的公益活动',
       issue: 20,
-      component: () => import('./views/ParticipationView.vue'),
+      component: () => import('./views/ActivityBrowseView.vue'),
     },
     {
       path: 'registrations',

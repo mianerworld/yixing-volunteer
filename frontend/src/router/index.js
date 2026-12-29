@@ -29,6 +29,15 @@ const routes = [
     redirect: homePath(role),
     children: [
       { path: 'home', redirect: homePath(role) },
+      ...(role === 'volunteer'
+        ? [
+            {
+              path: 'activities/:id',
+              component: () => import('../views/ActivityBrowseView.vue'),
+              meta: { title: '活动详情', issue: 21, role },
+            },
+          ]
+        : []),
       ...pages[role].map((page) => ({
         path: page.path,
         component: page.component || ModuleView,

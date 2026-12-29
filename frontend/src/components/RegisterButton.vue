@@ -5,7 +5,7 @@ import { ElButton, ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 import { register } from '../api/participation'
 
-const props = defineProps({ activity: { type: Object, required: true } })
+const props = defineProps({ activity: { type: Object, required: true }, stay: Boolean })
 const emit = defineEmits(['refresh'])
 const user = useUserStore()
 const router = useRouter()
@@ -16,7 +16,8 @@ async function submit() {
   try {
     await register(props.activity.id)
     ElMessage.success('报名成功')
-    await router.push('/volunteer/registrations')
+    if (props.stay) emit('refresh')
+    else await router.push('/volunteer/registrations')
   } catch {
     emit('refresh')
   } finally {
