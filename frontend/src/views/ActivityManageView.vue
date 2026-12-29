@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { demo } from '../stores/user'
 import * as api from '../api/activity'
+const RichTextEditor = defineAsyncComponent(() => import('../components/RichTextEditor.vue'))
 
 const activities = ref([])
 const selectedId = ref(null)
@@ -10,6 +11,8 @@ const detail = ref(null)
 const history = ref([])
 const busy = ref(false)
 const notice = ref('')
+const uploading = ref(false)
+const summaryHtml = ref('')
 const empty = () => ({
   title: '',
   category: '',
@@ -71,6 +74,7 @@ async function refresh(id = createdId.value ?? selectedId.value) {
   const nextHistory = nextId ? (await api.activityHistory(nextId)).items : []
   activities.value = nextActivities
   selectedId.value = nextId
+  summaryHtml.value = nextDetail?.summaryHtml || ''
   detail.value = nextDetail
   history.value = nextHistory
   fill(nextDetail?.draftVersion || nextDetail?.effectiveVersion)
@@ -97,7 +101,7 @@ async function changeSelection(event) {
 }
 
 async function run(action) {
-  if (busy.value) return
+  if (busy.value || uploading.value) return
   busy.value = true
   notice.value = ''
   try {
@@ -192,7 +196,7 @@ onMounted(() => {
           <select
             :key="selectedId"
             :value="selectedId || ''"
-            :disabled="busy || !!createdId"
+            :disabled="busy || uploading || !!createdId"
             @change="changeSelection"
           >
             <option value="">新建活动</option>
@@ -201,7 +205,9 @@ onMounted(() => {
             </option>
           </select>
         </label>
-        <button type="button" :disabled="busy" @click="run(() => refresh())">刷新</button>
+        <button type="button" :disabled="busy || uploading" @click="run(() => refresh())">
+          刷新
+        </button>
       </div>
       <p v-if="notice" role="status">{{ notice }}</p>
       <p v-if="detail" class="panel">
@@ -224,20 +230,47 @@ onMounted(() => {
         <label
           >名额<input v-model.number="form.capacity" type="number" min="1" step="1" required
         /></label>
-        <label class="wide"
-          >活动介绍<textarea v-model="form.descriptionHtml" maxlength="20000" />
-        </label>
+        <div class="wide">
+          <p>活动介绍</p>
+          <RichTextEditor
+            v-model="form.descriptionHtml"
+            :disabled="busy"
+            @uploading="uploading = $event"
+          />
+        </div>
         <div class="actions wide">
-          <button :disabled="busy" type="submit">保存草稿</button>
-          <button v-if="draft" :disabled="busy" type="button" @click="submit">提交审核</button>
+          <button :disabled="busy || uploading" type="submit">保存草稿</button>
+          <button v-if="draft" :disabled="busy || uploading" type="button" @click="submit">
+            提交审核
+          </button>
         </div>
       </form>
-      <div v-else-if="!createdId && !pending" class="panel">
+      <div v-else-if="!createdId && !pending && !detail?.summaryAllowed" class="panel">
         <p>
           当前没有可编辑草稿。普通修改从当前公开版复制；尚未发布时从最近驳回或失效版本重提。也可在审核历史中明确选择旧候选作为来源。
         </p>
-        <button :disabled="busy" type="button" @click="copy()">建立修改草稿</button>
+        <button :disabled="busy || uploading" type="button" @click="copy()">建立修改草稿</button>
       </div>
+      <form
+        v-if="detail?.summaryAllowed"
+        class="panel"
+        @submit.prevent="
+          run(async () => {
+            await api.saveSummary(selectedId, { contentHtml: summaryHtml })
+            await refresh(selectedId)
+            notice = '活动总结已发布。'
+          })
+        "
+      >
+        <h2>活动总结</h2>
+        <RichTextEditor
+          v-model="summaryHtml"
+          purpose="SUMMARY"
+          :disabled="busy"
+          @uploading="uploading = $event"
+        />
+        <button type="submit" :disabled="busy || uploading">发布总结</button>
+      </form>
       <section v-if="history.length" class="panel">
         <h2>审核历史</h2>
         <p v-for="item in history" :key="item.applicationId">
@@ -247,7 +280,7 @@ onMounted(() => {
           <span v-if="item.reason"> · {{ item.reason }}</span>
           <button
             v-if="!draft && !pending && ['REJECTED', 'EXPIRED'].includes(item.status)"
-            :disabled="busy"
+            :disabled="busy || uploading"
             type="button"
             @click="copy(item.candidateVersion.id)"
           >
