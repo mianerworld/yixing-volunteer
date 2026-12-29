@@ -11,7 +11,9 @@ const detail = ref(null)
 const history = ref([])
 const busy = ref(false)
 const notice = ref('')
-const uploading = ref(false)
+const descriptionUploading = ref(false)
+const summaryUploading = ref(false)
+const uploading = computed(() => descriptionUploading.value || summaryUploading.value)
 const summaryHtml = ref('')
 const empty = () => ({
   title: '',
@@ -66,15 +68,15 @@ function body() {
   }
 }
 
-async function refresh(id = createdId.value ?? selectedId.value) {
+async function refresh(id = createdId.value ?? selectedId.value, { keepSummary = false } = {}) {
   const nextActivities = (await api.myActivities({ pageSize: 100 })).items
   const nextId =
     createdId.value ?? (id && nextActivities.some((item) => item.id === id) ? id : null)
   const nextDetail = nextId ? await api.myActivity(nextId) : null
   const nextHistory = nextId ? (await api.activityHistory(nextId)).items : []
   activities.value = nextActivities
+  if (!keepSummary || selectedId.value !== nextId) summaryHtml.value = nextDetail?.summaryHtml || ''
   selectedId.value = nextId
-  summaryHtml.value = nextDetail?.summaryHtml || ''
   detail.value = nextDetail
   history.value = nextHistory
   fill(nextDetail?.draftVersion || nextDetail?.effectiveVersion)
@@ -111,7 +113,7 @@ async function run(action) {
     notice.value = error.response?.data?.message || '操作未完成，请刷新后重试。'
     if (error.response?.status === 409 && selectedId.value) {
       try {
-        await refresh(selectedId.value)
+        await refresh(selectedId.value, { keepSummary: true })
       } catch {
         notice.value += ' 刷新失败，当前保留原活动表单，请重试。'
       }
@@ -142,7 +144,7 @@ function save() {
         draftRevision: draft.value.draftRevision,
         baseVersionId: draft.value.baseVersionId,
       })
-      await refresh(selectedId.value)
+      await refresh(selectedId.value, { keepSummary: true })
     }
     notice.value = '草稿已保存。'
   })
@@ -155,7 +157,7 @@ function copy(sourceVersionId = effective.value?.id) {
       sourceVersionId: sourceVersionId ?? prior?.candidateVersion?.id,
       baseVersionId: effective.value?.id ?? null,
     })
-    await refresh(selectedId.value)
+    await refresh(selectedId.value, { keepSummary: true })
     notice.value = '已建立可编辑草稿。'
   })
 }
@@ -176,7 +178,7 @@ function submit() {
       baseVersionId: draft.value.baseVersionId,
       draftRevision: saved.draftRevision,
     })
-    await refresh(selectedId.value)
+    await refresh(selectedId.value, { keepSummary: true })
     notice.value = '已提交审核；通过前继续展示原公开版本。'
   })
 }
@@ -263,7 +265,7 @@ onMounted(() => {
           <RichTextEditor
             v-model="form.descriptionHtml"
             :disabled="busy"
-            @uploading="uploading = $event"
+            @uploading="descriptionUploading = $event"
           />
         </div>
         <div class="actions wide">
@@ -297,7 +299,7 @@ onMounted(() => {
           v-model="summaryHtml"
           purpose="SUMMARY"
           :disabled="busy"
-          @uploading="uploading = $event"
+          @uploading="summaryUploading = $event"
         />
         <button type="submit" :disabled="busy || uploading">
           {{ detail.summaryHtml ? '保存总结修改' : '发布总结' }}

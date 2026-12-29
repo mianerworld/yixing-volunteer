@@ -300,9 +300,143 @@ it('未结束或图片上传期间不能提交总结', async () => {
     await view.select(1)
     await view.publishSummary()
     view.detail.value.summaryAllowed = true
-    view.uploading.value = true
+    view.descriptionUploading.value = true
     await view.publishSummary()
     expect(api.saveSummary).not.toHaveBeenCalled()
+  } finally {
+    unmount()
+  }
+})
+
+it.each(['description', 'summary'])(
+  '两编辑器同时上传，%s先完成仍禁止保存、刷新和切换',
+  async (first) => {
+    api.myActivity.mockImplementation(async (id) => ({
+      id,
+      draftVersion: draft(id),
+      summaryAllowed: true,
+      summaryHtml: '<p>原总结</p>',
+    }))
+    const { view, unmount } = mountScript()
+    try {
+      await vi.waitFor(() => expect(view.busy.value).toBe(false))
+      await view.select(1)
+      view.descriptionUploading.value = true
+      view.summaryUploading.value = true
+      const finished = first === 'description' ? view.descriptionUploading : view.summaryUploading
+      const outstanding =
+        first === 'description' ? view.summaryUploading : view.descriptionUploading
+      finished.value = false
+      expect(view.uploading.value).toBe(true)
+      const action = vi.fn()
+      await view.run(action)
+      view.save()
+      await view.publishSummary()
+      const control = { value: '2' }
+      await view.changeSelection({ target: control })
+      expect(action).not.toHaveBeenCalled()
+      expect(api.saveDraft).not.toHaveBeenCalled()
+      expect(api.saveSummary).not.toHaveBeenCalled()
+      expect(view.selectedId.value).toBe(1)
+      expect(control.value).toBe(1)
+      outstanding.value = false // The final upload has either succeeded or failed and completed cleanup.
+      expect(view.uploading.value).toBe(false)
+      await view.run(action)
+      expect(action).toHaveBeenCalledOnce()
+      await view.changeSelection({ target: { value: '2' } })
+      expect(view.selectedId.value).toBe(2)
+    } finally {
+      unmount()
+    }
+  },
+)
+
+it('保存总结只更新总结，不覆盖同时编辑中的介绍或读取其他表单', async () => {
+  api.myActivity.mockResolvedValue({
+    id: 1,
+    draftVersion: draft(1),
+    summaryAllowed: true,
+    summaryHtml: '<p>原总结</p>',
+  })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    view.form.title = '介绍未保存的新标题'
+    view.form.descriptionHtml = '<p>介绍未保存的正文</p>'
+    const input = { ...view.form }
+    view.summaryHtml.value = '<p>新成果</p>'
+    api.myActivity.mockClear()
+    api.myActivities.mockClear()
+    api.activityHistory.mockClear()
+    api.saveSummary.mockResolvedValue({
+      activityId: 1,
+      contentHtml: '<p>新成果</p>',
+      updatedAt: '2030-01-10T12:00:00+08:00',
+    })
+    await view.publishSummary()
+    expect(api.saveSummary).toHaveBeenCalledWith(1, { contentHtml: '<p>新成果</p>' })
+    expect(view.form).toEqual(input)
+    expect(view.summaryHtml.value).toBe('<p>新成果</p>')
+    expect(view.detail.value.summaryHtml).toBe('<p>新成果</p>')
+    expect(api.myActivity).not.toHaveBeenCalled()
+    expect(api.myActivities).not.toHaveBeenCalled()
+    expect(api.activityHistory).not.toHaveBeenCalled()
+  } finally {
+    unmount()
+  }
+})
+
+it('保存介绍刷新同一活动时保留未保存总结，切换另一活动仍回填其总结', async () => {
+  api.myActivity.mockImplementation(async (id) => ({
+    id,
+    draftVersion: draft(id),
+    summaryAllowed: true,
+    summaryHtml: `<p>活动${id}原总结</p>`,
+  }))
+  api.saveDraft.mockResolvedValue({ draftRevision: 2 })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    view.summaryHtml.value = '<p>总结尚未保存的修改</p>'
+    view.form.descriptionHtml = '<p>已编辑介绍</p>'
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.saveDraft).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ descriptionHtml: '<p>已编辑介绍</p>' }),
+    )
+    expect(view.summaryHtml.value).toBe('<p>总结尚未保存的修改</p>')
+    expect(api.saveSummary).not.toHaveBeenCalled()
+    await view.select(2)
+    expect(view.summaryHtml.value).toBe('<p>活动2原总结</p>')
+  } finally {
+    unmount()
+  }
+})
+
+it('总结保存失败时，两块编辑器的未保存内容都保留', async () => {
+  api.myActivity.mockResolvedValue({
+    id: 1,
+    draftVersion: draft(1),
+    summaryAllowed: true,
+    summaryHtml: '<p>原总结</p>',
+  })
+  api.saveSummary.mockRejectedValue({ response: { status: 500 } })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    view.form.descriptionHtml = '<p>介绍未保存</p>'
+    view.summaryHtml.value = '<p>总结未保存</p>'
+    api.myActivity.mockClear()
+    await view.publishSummary()
+    expect(view.form.descriptionHtml).toBe('<p>介绍未保存</p>')
+    expect(view.summaryHtml.value).toBe('<p>总结未保存</p>')
+    expect(view.detail.value.summaryHtml).toBe('<p>原总结</p>')
+    expect(view.busy.value).toBe(false)
+    expect(api.myActivity).not.toHaveBeenCalled()
   } finally {
     unmount()
   }
