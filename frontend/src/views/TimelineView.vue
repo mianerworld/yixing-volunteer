@@ -6,18 +6,18 @@ import { demoTimeline, fetchTimeline, duration, endDate } from '../api/timeline'
 
 const result = ref(null)
 const loading = ref(false)
-const failed = ref(false)
+const failedPage = ref(null)
 async function load(page = 1) {
   if (loading.value) return
   loading.value = true
-  failed.value = false
+  failedPage.value = null
   try {
     const data = demo ? demoTimeline(page) : await fetchTimeline(page)
     if (!Array.isArray(data?.records?.items)) throw new Error('无效的时间轴数据')
     result.value = data
   } catch {
     result.value = null
-    failed.value = true
+    failedPage.value = page
   } finally {
     loading.value = false
   }
@@ -36,9 +36,9 @@ onMounted(() => load())
         <Refresh />{{ loading ? '加载中' : '刷新' }}
       </button>
     </div>
-    <div v-if="failed" class="notice panel" role="alert">
+    <div v-if="failedPage" class="notice panel" role="alert">
       <h2>服务记录加载失败</h2>
-      <button class="btn" @click="load()">重新加载</button>
+      <button class="btn" @click="load(failedPage)">重新加载</button>
     </div>
     <template v-else-if="result">
       <div class="summary">
