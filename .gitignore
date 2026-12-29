@@ -10,6 +10,7 @@ node_modules/
 dist/
 
 # Local configuration and logs
+/other/runtime/
 .env
 .env.*
 !.env.example
