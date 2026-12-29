@@ -314,3 +314,9 @@
 实际命令、结果及证据位置见 [Issue #9 验证记录](Issue9-验证记录.md)，本轮不提交真实凭据或二进制依赖
 
 **A-011 提交前补充**：验证使用的 JAR、Vite 及本地配置测试进程已停止，MySQL 继续运行；89 个 Git 可见文件未发现实际生成的数据库密码；文档链接、标题、空白和新增前端文件格式检查通过，准备以草稿 PR 提交可复核结果，不将草稿发布代替学生理解或团队验收
+
+**A-011 实际发布结果**
+
+- 基础工程和验证记录已提交为 628dfb4 并推送到 origin/feature/issue-9-backend，原有 .gitignore 暂存与未暂存改动保持原样
+- GitHub 插件创建 PR 返回 403 Resource not accessible by integration，未创建成功；随后通过本人已登录的 Chrome 正常创建表单选择草稿发布，未修改权限或保护规则
+- [PR #43](https://github.com/mianerworld/yixing-volunteer/pull/43)经插件回读确认：作者 wuzifa、draft=true、state=open、初始 head=628dfb4；固定主审 D 和专项核对重点写入正文，等待本人理解核验后转为可评审，未合并或关闭 #9
