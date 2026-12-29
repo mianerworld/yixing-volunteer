@@ -24,3 +24,7 @@
 ## 2026-12-29 · PR #41 评审修订
 
 使用 OpenAI Codex（GPT-6）根据[名单重试意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080666462)和[草稿持久化意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080691909)调整活动选择、版本约束、演示数据和数据字典，补充 Vue 回归用例与 MySQL 双会话测试。隔离环境运行 local.sh test，前端 24 项、后端 8 项及 HTTP 并发检查通过。#18 的草稿创建、冻结和驳回重提按 SQL 事务验证，尚未联调正式草稿接口。本人复核与采纳情况待补。
+
+## 2026-12-29 · M2 数据库复验
+
+使用 OpenAI Codex 辅助核对 #25、#26 与已合并的 [#41](https://github.com/mianerworld/yixing-volunteer/pull/41)，补充只读核查 SQL 和[数据库设计 §3.4](数据库设计-成员C.md#34-m2-空库复验与分工记录)。Codex 在禁用网络的临时 MySQL 8.4.4 实例中执行建表、演示数据、查询和回滚测试，核对字段类型、唯一约束、统计与换版。未接入真实账号，未执行页面联调。本轮本人操作及 A 的评审意见待实际核验后补充。
