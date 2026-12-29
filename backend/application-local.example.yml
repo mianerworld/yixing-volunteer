@@ -1,0 +1,6 @@
+# Copy to application-local.yml in backend/; the local file is ignored by Git
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/yixing_volunteer?connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED
+    username: yixing_app
+    password: ${DB_PASSWORD}
