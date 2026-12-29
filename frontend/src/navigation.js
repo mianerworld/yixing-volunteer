@@ -34,7 +34,14 @@ export const pages = {
       hint: '查看报名和出勤状态',
       issue: 28,
     },
-    { path: 'timeline', title: '公益足迹', icon: Location, hint: '回顾已确认的服务经历', issue: 4 },
+    {
+      path: 'timeline',
+      component: () => import('./views/TimelineView.vue'),
+      title: '公益足迹',
+      icon: Location,
+      hint: '回顾已确认的服务经历',
+      issue: 4,
+    },
     {
       path: 'stars',
       title: '公益之星',
