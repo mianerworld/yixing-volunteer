@@ -1,0 +1,56 @@
+# 益行志愿服务平台 · 文件评审分工
+# 与 cross-review.yml 的主审邀请配合使用。多条匹配时以最后一条为准。
+
+# 组长 D：项目文档、前端公共框架、时间轴、榜单及统计
+* @mianerworld
+
+# 成员 A：后端基础、认证、账号、安全与架构
+/backend/ @wuzifa
+/docs/adr/ @wuzifa
+/docs/*架构* @wuzifa
+/docs/接口约定.md @wuzifa
+/frontend/src/api/auth.js @wuzifa
+/frontend/src/stores/user.js @wuzifa
+/frontend/src/views/LoginView.vue @wuzifa @jiaxinwei39-a11y
+/frontend/src/views/Register*.vue @wuzifa
+/frontend/src/views/*Profile*.vue @wuzifa
+/frontend/src/views/*Verification*.vue @wuzifa
+/frontend/src/views/*UserManagement*.vue @wuzifa
+
+# 成员 B：界面原型、活动、活动审核及公共视觉
+/docs/界面原型/ @jiaxinwei39-a11y
+/frontend/public/ @jiaxinwei39-a11y
+/frontend/src/style.css @mianerworld @jiaxinwei39-a11y
+/frontend/src/layouts/ @mianerworld @jiaxinwei39-a11y
+/frontend/src/components/BrandLogo.vue @jiaxinwei39-a11y
+/frontend/src/navigation.js @mianerworld @jiaxinwei39-a11y
+/frontend/src/**/activit* @jiaxinwei39-a11y
+/frontend/src/**/Activit* @jiaxinwei39-a11y
+/frontend/tests/activit* @jiaxinwei39-a11y
+/backend/**/activity/ @jiaxinwei39-a11y
+/backend/**/Activity*.java @jiaxinwei39-a11y
+
+# 成员 C：数据库、报名与服务确认
+/database/ @OrangeTrees-Code
+/docs/数据库* @OrangeTrees-Code
+/docs/系统测试报告* @OrangeTrees-Code
+/backend/**/participation/ @OrangeTrees-Code
+/backend/**/registration/ @OrangeTrees-Code
+/backend/**/Registration*.java @OrangeTrees-Code
+/backend/**/ServiceRecord*.java @OrangeTrees-Code
+/frontend/src/api/participation.js @OrangeTrees-Code
+/frontend/src/views/ParticipationView.vue @OrangeTrees-Code
+/frontend/src/components/RegisterButton.vue @OrangeTrees-Code
+/frontend/tests/participation.test.js @OrangeTrees-Code
+
+# 统计接口与数据展示：组长 D 负责，相关成员交叉核对
+/backend/**/statistics/ @mianerworld @OrangeTrees-Code
+/backend/**/Statistics*.java @mianerworld @OrangeTrees-Code
+/frontend/src/views/TimelineView.vue @mianerworld @jiaxinwei39-a11y @OrangeTrees-Code
+/frontend/src/api/timeline.js @mianerworld @OrangeTrees-Code
+/frontend/tests/timeline.test.js @mianerworld @OrangeTrees-Code
+/frontend/src/views/*Ranking*.vue @mianerworld @jiaxinwei39-a11y @OrangeTrees-Code
+/frontend/src/views/*Dashboard*.vue @mianerworld @jiaxinwei39-a11y @OrangeTrees-Code
+
+# 评审机制本身
+/.github/ @mianerworld @wuzifa
