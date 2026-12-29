@@ -15,6 +15,8 @@ erDiagram
   organization_profile ||--o{ activity : "主办"
   activity ||--o{ activity_version : "保存版本"
   activity o|--o| activity_version : "指向生效版"
+  activity o|--o| activity_version : "指向当前草稿"
+  activity_version o|--o{ activity_version : "复制来源"
   activity_version o|--o{ activity_version : "基准版本"
   activity_version ||--o| activity_review_application : "送审"
   user_account o|--o{ activity_review_application : "审批"
@@ -32,7 +34,9 @@ erDiagram
 
 ### 活动版本与 T02-2
 
-- 场内版本号唯一。每份候选快照最多送审一次，无申请为草稿。基线放在版本，决定、审核人和原因放在对应申请。驳回或失效后保留历史，新建版本再送审。草稿更新需比较修订号。送审后禁止原地改快照。
+- 场内版本号唯一。首次创建显式写入 DRAFT，来源和基线均为空。后续创建在事务中先锁活动，校验组织、当前基线、时间、无待审申请和无草稿。复制同场生效版或允许重提的驳回、失效版本及合法图片引用，记录来源和当前生效基线，修订号从 1 开始，设置草稿指针。驳回重提时来源可不同于基线。
+- 仅 DRAFT 的 draft_activity_id 非空且唯一。冻结版的 frozen_activity_id 用于约束来源、基线、生效和送审引用。草稿指针只能指向同场 DRAFT。默认 FROZEN，避免漏填状态导致历史版本可编辑。
+- #18 服务在活动锁内执行 PATCH，限定主办方、当前草稿指针、DRAFT、版本 ID、修订号及基线（与请求和当前生效版均用空值安全比较），成功递增修订号，冲突返回 409。送审复核同组条件，同事务先清指针，再冻结快照并插入申请，失败整体回滚。禁止解冻或直接改写历史内容。外键约束版本引用，内容更新必须通过上述条件写入。
 - 单个活动只有一个生效指针，复合外键排除跨活动引用。由生成列和唯一索引限制同场仅一份 PENDING，其余值为 NULL。服务端须在同一事务内先锁活动、后锁申请，检查版本、人数、时间和权限，通过才同时写决定并切换指针。任何已报名场次都不得改变起止时间。名额小于锁后人数时保留待审，返回 409。首次到报名截止、复审到原版结束则提交失效记录后返回 409。
 - 演示活动 103 的 1003 版为“校园公益集市 / 图书馆”，1004 版为“校园公益义卖 / 体育馆”。列表和详情都按生效指针读取。待审及驳回展示前者，通过后同时展示后者。报名始终引用 103，已报人数不变。系统脚本用保存点独立验证两种决定，回滚模拟数据。B 的真实审核接口仍待联调。
 - 报名与审批共用活动行锁。确认的固定顺序为用户共享锁、活动排他锁、报名排他锁。服务记录唯一键防止重复计时，缺席仅更新报名。组织、志愿者和管理员的角色互斥、服务分钟数不超过实际活动时长等跨表规则由业务层校验。
@@ -114,12 +118,14 @@ MySQL 8.4、InnoDB、utf8mb4。时间统一保存北京时间，连接会话设�
 | 2 | 主办方 | `organization_id` | `BIGINT` | NOT NULL |
 | 3 | 已报人数 | `registered_count` | `INT` | NOT NULL DEFAULT 0 |
 | 4 | 生效版本，空为未发布 | `effective_version_id` | `BIGINT` | 可空 |
-| 5 | 活动总结 | `summary_html` | `TEXT` | 可空 |
-| 6 | 总结更新时间 | `summary_updated_at` | `DATETIME(6)` | 可空 |
+| 5 | 当前可编辑草稿 | `draft_version_id` | `BIGINT` | 可空 |
+| 6 | 活动总结 | `summary_html` | `TEXT` | 可空 |
+| 7 | 总结更新时间 | `summary_updated_at` | `DATETIME(6)` | 可空 |
 
 - `CHECK (registered_count >= 0)`
 - `FOREIGN KEY (organization_id) REFERENCES organization_profile(user_id)`
-- `FOREIGN KEY (id,effective_version_id) REFERENCES activity_version(activity_id,id)`
+- `FOREIGN KEY (id,effective_version_id) REFERENCES activity_version(frozen_activity_id,id)`
+- `FOREIGN KEY (id,draft_version_id) REFERENCES activity_version(draft_activity_id,id)`
 
 ### 6. `activity_version`
 
@@ -130,23 +136,30 @@ MySQL 8.4、InnoDB、utf8mb4。时间统一保存北京时间，连接会话设�
 | 3 | 场内版本号 | `version_no` | `INT` | NOT NULL |
 | 4 | 送审基线 | `base_version_id` | `BIGINT` | 可空 |
 | 5 | 草稿修订号 | `draft_revision` | `INT` | NOT NULL DEFAULT 1 |
-| 6 | 标题 | `title` | `VARCHAR(100)` | NOT NULL |
-| 7 | 集合点 | `location` | `VARCHAR(200)` | NOT NULL |
-| 8 | 类别 | `category` | `VARCHAR(50)` | NOT NULL |
-| 9 | 受限图文 | `description_html` | `MEDIUMTEXT` | NOT NULL |
-| 10 | 名额 | `capacity` | `INT` | NOT NULL |
-| 11 | 报名截止 | `registration_deadline` | `DATETIME(6)` | NOT NULL |
-| 12 | 开始时间 | `start_time` | `DATETIME(6)` | NOT NULL |
-| 13 | 结束时间 | `end_time` | `DATETIME(6)` | NOT NULL |
+| 6 | 复制来源 | `source_version_id` | `BIGINT` | 首次创建为空 |
+| 7 | 编辑状态 | `edit_state` | `ENUM('DRAFT','FROZEN')` | NOT NULL DEFAULT 'FROZEN' |
+| 8 | 同场唯一草稿 | `draft_activity_id` | `BIGINT` | GENERATED ALWAYS AS (IF(edit_state='DRAFT',activity_id,NULL)) STORED UNIQUE |
+| 9 | 同场冻结版本引用 | `frozen_activity_id` | `BIGINT` | GENERATED ALWAYS AS (IF(edit_state='FROZEN',activity_id,NULL)) STORED |
+| 10 | 标题 | `title` | `VARCHAR(100)` | NOT NULL |
+| 11 | 集合点 | `location` | `VARCHAR(200)` | NOT NULL |
+| 12 | 类别 | `category` | `VARCHAR(50)` | NOT NULL |
+| 13 | 受限图文 | `description_html` | `MEDIUMTEXT` | NOT NULL |
+| 14 | 名额 | `capacity` | `INT` | NOT NULL |
+| 15 | 报名截止 | `registration_deadline` | `DATETIME(6)` | NOT NULL |
+| 16 | 开始时间 | `start_time` | `DATETIME(6)` | NOT NULL |
+| 17 | 结束时间 | `end_time` | `DATETIME(6)` | NOT NULL |
 
 - `UNIQUE (activity_id,version_no)`
 - `UNIQUE (activity_id,id)`
+- `UNIQUE (draft_activity_id,id)`
+- `UNIQUE (frozen_activity_id,id)`
 - `KEY idx_end_category (end_time,category)`
 - `KEY idx_start (start_time)`
 - `CHECK (capacity > 0 AND version_no > 0 AND draft_revision > 0)`
 - `CHECK (registration_deadline <= start_time AND end_time >= start_time + INTERVAL 1 MINUTE)`
 - `FOREIGN KEY (activity_id) REFERENCES activity(id)`
-- `FOREIGN KEY (activity_id,base_version_id) REFERENCES activity_version(activity_id,id)`
+- `FOREIGN KEY (activity_id,source_version_id) REFERENCES activity_version(frozen_activity_id,id)`
+- `FOREIGN KEY (activity_id,base_version_id) REFERENCES activity_version(frozen_activity_id,id)`
 
 ### 7. `activity_review_application`
 
@@ -164,7 +177,7 @@ MySQL 8.4、InnoDB、utf8mb4。时间统一保存北京时间，连接会话设�
 
 - `CHECK (status <> 'REJECTED' OR COALESCE(CHAR_LENGTH(TRIM(reason)),0) > 0)`
 - `KEY idx_pending (status,expires_at)`
-- `FOREIGN KEY (activity_id,candidate_version_id) REFERENCES activity_version(activity_id,id)`
+- `FOREIGN KEY (activity_id,candidate_version_id) REFERENCES activity_version(frozen_activity_id,id)`
 - `FOREIGN KEY (reviewer_id) REFERENCES user_account(id)`
 
 ### 8. `activity_image`

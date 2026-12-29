@@ -47,6 +47,7 @@ CREATE TABLE activity (
   organization_id BIGINT NOT NULL COMMENT '主办方',
   registered_count INT NOT NULL DEFAULT 0 COMMENT '已报人数',
   effective_version_id BIGINT COMMENT '生效版本，空为未发布',
+  draft_version_id BIGINT COMMENT '当前可编辑草稿',
   summary_html TEXT COMMENT '活动总结',
   summary_updated_at DATETIME(6) COMMENT '总结更新时间',
   CHECK (registered_count >= 0),
@@ -59,6 +60,10 @@ CREATE TABLE activity_version (
   version_no INT NOT NULL COMMENT '场内版本号',
   base_version_id BIGINT COMMENT '送审基线',
   draft_revision INT NOT NULL DEFAULT 1 COMMENT '草稿修订号',
+  source_version_id BIGINT COMMENT '复制来源，首次创建为空',
+  edit_state ENUM('DRAFT','FROZEN') NOT NULL DEFAULT 'FROZEN' COMMENT '仅草稿允许编辑',
+  draft_activity_id BIGINT GENERATED ALWAYS AS (IF(edit_state='DRAFT',activity_id,NULL)) STORED UNIQUE COMMENT '同场唯一草稿',
+  frozen_activity_id BIGINT GENERATED ALWAYS AS (IF(edit_state='FROZEN',activity_id,NULL)) STORED COMMENT '同场冻结版本引用',
   title VARCHAR(100) NOT NULL COMMENT '标题',
   location VARCHAR(200) NOT NULL COMMENT '集合点',
   category VARCHAR(50) NOT NULL COMMENT '类别',
@@ -69,16 +74,20 @@ CREATE TABLE activity_version (
   end_time DATETIME(6) NOT NULL COMMENT '结束时间',
   UNIQUE (activity_id,version_no),
   UNIQUE (activity_id,id),
+  UNIQUE (draft_activity_id,id),
+  UNIQUE (frozen_activity_id,id),
   KEY idx_end_category (end_time,category),
   KEY idx_start (start_time),
   CHECK (capacity > 0 AND version_no > 0 AND draft_revision > 0),
   CHECK (registration_deadline <= start_time AND end_time >= start_time + INTERVAL 1 MINUTE),
   FOREIGN KEY (activity_id) REFERENCES activity(id),
-  FOREIGN KEY (activity_id,base_version_id) REFERENCES activity_version(activity_id,id)
+  FOREIGN KEY (activity_id,source_version_id) REFERENCES activity_version(frozen_activity_id,id),
+  FOREIGN KEY (activity_id,base_version_id) REFERENCES activity_version(frozen_activity_id,id)
 ) DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE activity ADD FOREIGN KEY (id,effective_version_id)
-  REFERENCES activity_version(activity_id,id);
+  REFERENCES activity_version(frozen_activity_id,id),
+  ADD FOREIGN KEY (id,draft_version_id) REFERENCES activity_version(draft_activity_id,id);
 
 CREATE TABLE activity_review_application (
   id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '申请编号',
@@ -92,7 +101,7 @@ CREATE TABLE activity_review_application (
   reason VARCHAR(500) COMMENT '决定原因',
   CHECK (status <> 'REJECTED' OR COALESCE(CHAR_LENGTH(TRIM(reason)),0) > 0),
   KEY idx_pending (status,expires_at),
-  FOREIGN KEY (activity_id,candidate_version_id) REFERENCES activity_version(activity_id,id),
+  FOREIGN KEY (activity_id,candidate_version_id) REFERENCES activity_version(frozen_activity_id,id),
   FOREIGN KEY (reviewer_id) REFERENCES user_account(id)
 ) DEFAULT CHARSET=utf8mb4;
 

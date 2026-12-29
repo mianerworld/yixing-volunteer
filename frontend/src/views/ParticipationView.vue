@@ -25,7 +25,9 @@ const availability = {
   ENDED: '已结束',
 }
 const events = ref([])
-const activity = ref(null)
+// undefined 表示首次加载可默认选场，null 表示原场次已不可选。
+const activity = ref()
+const missingActivity = computed(() => !hall.value && !mine.value && activity.value === null)
 const keyword = ref('')
 const status = ref('')
 const page = ref(1)
@@ -58,13 +60,14 @@ async function load(next = 1, refreshEvents = false) {
       events.value = data.sort(
         (a, b) => Number(b.availability === 'OPEN') - Number(a.availability === 'OPEN'),
       )
-      const match = data.find((e) => e.id === Number(route.query.activity))
-      if (hall.value) activity.value = match?.id
-      else
+      if (hall.value) {
+        activity.value = data.find((e) => e.id === Number(route.query.activity))?.id
+      } else if (activity.value === undefined) {
         activity.value =
-          match?.id ??
-          data.find((e) => !service.value || e.availability === 'ENDED')?.id ??
-          data[0]?.id
+          data.find((e) => !service.value || e.availability === 'ENDED')?.id ?? data[0]?.id
+      } else if (!data.some((e) => e.id === activity.value)) {
+        activity.value = null
+      }
     }
     if (hall.value || (!mine.value && !activity.value)) return
     const data = await api.registrations(mine.value ? null : activity.value, {
@@ -87,7 +90,7 @@ watch(
   () => route.fullPath,
   () => {
     keyword.value = status.value = ''
-    activity.value = null
+    activity.value = route.query.activity == null ? undefined : Number(route.query.activity)
     events.value = []
     total.value = 0
     if (!demo && [20, 28, 29, 30].includes(route.meta.issue)) load(1, true)
@@ -146,6 +149,7 @@ async function save(row) {
     <template v-else>
       <form v-if="!hall" class="filters" @submit.prevent="load()">
         <select v-if="!mine" aria-label="选择活动" v-model="activity" @change="load()">
+          <option v-if="missingActivity" :value="null" disabled>请重新选择活动</option>
           <option v-for="e in events" :key="e.id" :value="e.id">
             {{ e.title }} · {{ date(e.startTime) }} · {{ availability[e.availability] }}
           </option>
@@ -166,6 +170,7 @@ async function save(row) {
       <RouterLink v-else-if="activity" to="/volunteer/activities">← 全部活动</RouterLink>
       <p v-if="busy">正在读取…</p>
       <p v-else-if="failed">暂时无法读取，请刷新重试。</p>
+      <p v-else-if="missingActivity" role="alert">原活动已不可选，请重新选择活动。</p>
       <p class="card" v-else-if="!shown.length">
         {{ hall ? '暂无公开活动' : '暂无符合条件的报名记录' }}
       </p>

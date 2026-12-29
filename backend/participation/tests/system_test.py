@@ -17,9 +17,15 @@ import pymysql
 env = os.environ
 if not __debug__ or not env["DB_NAME"].endswith("_test"):
     raise SystemExit("需要启用断言并配置独立的 *_test 数据库")
-db = pymysql.connect(host="127.0.0.1", port=int(env.get("DB_PORT", 3306)),
-                     user=env["DB_USER"], password=env["DB_PASSWORD"],
-                     database=env["DB_NAME"], autocommit=True, ssl={"check_hostname": False})
+
+
+def connect():
+    return pymysql.connect(host="127.0.0.1", port=int(env.get("DB_PORT", 3306)),
+                           user=env["DB_USER"], password=env["DB_PASSWORD"],
+                           database=env["DB_NAME"], autocommit=True, ssl={"check_hostname": False})
+
+
+db = connect()
 cur = db.cursor()
 
 
@@ -147,6 +153,84 @@ def constraints_and_versions():
     print("T02-2 SQL: original -> rejected / approved, stable registration; 3 unique keys PASS")
 
 
+def draft_lifecycle():
+    # SQL contract for #18. Two sessions compete for the first edit after approval.
+    copy_version = """INSERT INTO activity_version
+        (activity_id,version_no,base_version_id,source_version_id,edit_state,title,
+         location,category,description_html,capacity,registration_deadline,start_time,end_time)
+        SELECT activity_id,%s,2201,id,'DRAFT',title,location,category,description_html,
+               capacity,registration_deadline,start_time,end_time
+        FROM activity_version WHERE id=%s AND activity_id=201 AND edit_state='FROZEN'"""
+    lock = "SELECT effective_version_id,draft_version_id FROM activity WHERE id=201 FOR UPDATE"
+    point = "UPDATE activity SET draft_version_id=%s WHERE id=201"
+    barrier = threading.Barrier(2, timeout=10)
+
+    def create():
+        with connect() as session, session.cursor() as c:
+            barrier.wait()
+            session.begin()
+            c.execute(lock)
+            if c.fetchone() != (2201, None):
+                session.rollback()
+                return None
+            c.execute(copy_version, (2, 2201))
+            version = c.lastrowid
+            c.execute(point, (version,))
+            session.commit()
+            return version
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: create(), range(2)))
+    assert results.count(None) == 1
+    draft = next(v for v in results if v is not None)
+    patch = """UPDATE activity_version v JOIN activity a ON a.id=v.activity_id
+               SET v.title='修订标题',v.draft_revision=v.draft_revision+1
+               WHERE a.id=201 AND a.draft_version_id=v.id AND v.id=%s
+               AND v.edit_state='DRAFT' AND v.draft_revision=%s
+               AND v.base_version_id <=> a.effective_version_id AND v.base_version_id=2201"""
+
+    def submit(version):
+        assert cur.execute("UPDATE activity SET draft_version_id=NULL WHERE id=201 AND draft_version_id=%s",
+                           (version,)) == 1
+        assert cur.execute("""UPDATE activity_version SET edit_state='FROZEN'
+                              WHERE id=%s AND draft_revision=2 AND edit_state='DRAFT'""", (version,)) == 1
+        sql("""INSERT INTO activity_review_application(activity_id,candidate_version_id,expires_at)
+               SELECT activity_id,id,end_time FROM activity_version WHERE id=%s""", (version,))
+
+    db.begin()
+    try:
+        assert sql(lock) == (2201, draft)
+        try:
+            sql(copy_version, (3, 2201))
+        except pymysql.IntegrityError as error:
+            assert error.args[0] == 1062
+        else:
+            raise AssertionError("duplicate draft")
+        assert cur.execute(patch, (draft, 1)) == 1
+        assert cur.execute(patch, (draft, 1)) == 0
+        submit(draft)
+        assert cur.execute(patch, (draft, 2)) == 0
+        sql("""UPDATE activity_review_application SET status='REJECTED',reason='需修订',
+               reviewer_id=1,decided_at=NOW() WHERE candidate_version_id=%s""", (draft,))
+        sql(copy_version, (3, draft))
+        retry = cur.lastrowid
+        sql(point, (retry,))
+        assert sql(lock) == (2201, retry)
+        assert sql("""SELECT source_version_id,base_version_id,draft_revision,title
+                      FROM activity_version WHERE id=%s""", (retry,)) == (draft, 2201, 1, "修订标题")
+        assert cur.execute(patch, (retry, 1)) == 1
+        submit(retry)
+        assert sql(lock) == (2201, None)
+        assert sql("""SELECT status FROM activity_review_application
+                      WHERE candidate_version_id=%s""", (retry,)) == ("PENDING",)
+        assert sql("SELECT title FROM activity_version WHERE id=2201") == ("测试场",)
+        assert sql("SELECT edit_state,draft_revision FROM activity_version WHERE id=%s",
+                   (draft,)) == ("FROZEN", 2)
+    finally:
+        db.rollback()
+    print("I10 SQL: concurrent draft, unique draft, stale PATCH, freeze and rejected copy PASS")
+
+
 def functional():
     path = "registrations/501/confirmation"
     present = dict(attendance="PRESENT", minutes=60, content="绘本导读")
@@ -227,6 +311,7 @@ if __name__ == "__main__":
     sql("SET time_zone='+08:00'")
     prepare()
     constraints_and_versions()
+    draft_lifecycle()
     functional()
     booking_test(201, list(range(1001, 1101)), 20, "FULL")
     booking_test(202, [1001] * 50, 1, "ALREADY_REGISTERED")

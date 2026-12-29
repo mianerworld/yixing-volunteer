@@ -14,11 +14,11 @@ INSERT INTO organization_profile VALUES (21,'青协','演示负责人甲',NULL),
 INSERT INTO activity(id,organization_id,registered_count) VALUES (101,21,3),(102,22,1),(103,21,0);
 SET @past = TIMESTAMP(DATE_FORMAT(CURRENT_DATE - INTERVAL 1 MONTH,'%Y-%m-10'),'09:00:00');
 SET @next = TIMESTAMP(CURRENT_DATE + INTERVAL 7 DAY,'09:00:00');
-INSERT INTO activity_version(id,activity_id,version_no,base_version_id,title,location,category,description_html,capacity,registration_deadline,start_time,end_time) VALUES
-(1001,101,1,NULL,'图书整理','图书馆','公益阅读','<p>整理图书</p>',10,@past,@past,@past + INTERVAL 2 HOUR),
-(1002,102,1,NULL,'陪伴阅读','阅览室','公益阅读','<p>绘本导读</p>',8,@past + INTERVAL 1 DAY,@past + INTERVAL 1 DAY,@past + INTERVAL 26 HOUR),
-(1003,103,1,NULL,'校园公益集市','图书馆','社区服务','<p>协助布展和引导</p>',20,@next - INTERVAL 1 DAY,@next,@next + INTERVAL 2 HOUR),
-(1004,103,2,1003,'校园公益义卖','体育馆','社区服务','<p>协助布展和引导</p>',20,@next - INTERVAL 1 DAY,@next,@next + INTERVAL 2 HOUR);
+INSERT INTO activity_version(id,activity_id,version_no,base_version_id,source_version_id,title,location,category,description_html,capacity,registration_deadline,start_time,end_time) VALUES
+(1001,101,1,NULL,NULL,'图书整理','图书馆','公益阅读','<p>整理图书</p>',10,@past,@past,@past + INTERVAL 2 HOUR),
+(1002,102,1,NULL,NULL,'陪伴阅读','阅览室','公益阅读','<p>绘本导读</p>',8,@past + INTERVAL 1 DAY,@past + INTERVAL 1 DAY,@past + INTERVAL 26 HOUR),
+(1003,103,1,NULL,NULL,'校园公益集市','图书馆','社区服务','<p>协助布展和引导</p>',20,@next - INTERVAL 1 DAY,@next,@next + INTERVAL 2 HOUR),
+(1004,103,2,1003,1003,'校园公益义卖','体育馆','社区服务','<p>协助布展和引导</p>',20,@next - INTERVAL 1 DAY,@next,@next + INTERVAL 2 HOUR);
 INSERT INTO activity_review_application(activity_id,candidate_version_id,status,expires_at,reviewer_id,decided_at)
 SELECT activity_id,id,'APPROVED',registration_deadline,1,registration_deadline - INTERVAL 8 DAY
 FROM activity_version WHERE id IN (1001,1002,1003);

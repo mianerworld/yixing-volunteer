@@ -20,3 +20,7 @@
 ## 已有协作依据
 
 [架构评审 #38](https://github.com/mianerworld/yixing-volunteer/pull/38#pullrequestreview-6527181392) 讨论了活动换版、报名行锁、缺席和样例编号。[后续评审](https://github.com/mianerworld/yixing-volunteer/pull/38#pullrequestreview-6527582210) 指出了创建后续草稿的接口缺口。这些记录属于架构讨论，不代表本分支已经过同伴审核。
+
+## 2026-12-29 · PR #41 评审修订
+
+使用 OpenAI Codex（GPT-6）根据[名单重试意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080666462)和[草稿持久化意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080691909)调整活动选择、版本约束、演示数据和数据字典，补充 Vue 回归用例与 MySQL 双会话测试。隔离环境运行 local.sh test，前端 24 项、后端 8 项及 HTTP 并发检查通过。#18 的草稿创建、冻结和驳回重提按 SQL 事务验证，尚未联调正式草稿接口。本人复核与采纳情况待补。
