@@ -44,19 +44,19 @@ printf '\n'
 export DB_PASSWORD
 ```
 
-先用应用账号验证连接：--protocol=TCP 避免误走 socket；--host/--port/--user 取上面的配置，双引号保留变量值；--password 交互输入同一应用密码；--ssl-mode=REQUIRED 要求加密；位置参数选择库；--execute 读取实际库名及 probe=1 后退出。返回库名应为 yixing_volunteer
+先用应用账号验证连接：--protocol=TCP 避免误走 socket；--host/--port/--user 取上面的配置，双引号保留变量值；--password 交互输入同一应用密码；--ssl-mode=REQUIRED 要求加密；位置参数选择库；--execute 读取实际库名、命中的授权账号及 probe=1 后退出。DATABASE() 返回当前库，CURRENT_USER() 返回 MySQL 实际用于授权的账号。新建示例应分别为 yixing_volunteer、yixing_app@127.0.0.1 和 1；这些信息仅在本地核对，不加入公开诊断 API
 
 ```sh
-mysql --protocol=TCP --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USERNAME" --password --ssl-mode=REQUIRED "$DB_NAME" --execute="SELECT DATABASE() AS db_name, 1 AS probe;"
+mysql --protocol=TCP --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USERNAME" --password --ssl-mode=REQUIRED "$DB_NAME" --execute="SELECT DATABASE() AS db_name, CURRENT_USER() AS db_account, 1 AS probe;"
 ```
 
-默认构建不依赖真实库：mvn -f 选择 backend/pom.xml；clean 清理该工程 target，不改数据库；verify 执行 Checkstyle、编译、测试、打包与 JaCoCo 检查。首次需联网，使用自己的 Maven settings 或默认 Central，不复制作者的绝对路径。RUN_MYSQL_TESTS=false 仅对该次命令生效，默认结果为 18 项通过、2 项跳过
+默认构建不依赖真实库：mvn -f 选择 backend/pom.xml；clean 清理该工程 target，不改数据库；verify 执行 Checkstyle、编译、测试、打包、JaCoCo 检查及覆盖率产物存在检查。首次需联网，使用自己的 Maven settings 或默认 Central，不复制作者的绝对路径。RUN_MYSQL_TESTS=false 仅对该次命令生效，默认结果为 19 项通过、2 项跳过
 
 ```sh
 RUN_MYSQL_TESTS=false mvn -f backend/pom.xml clean verify
 ```
 
-开启真实 MySQL 专项测试时，使用当前终端配置连接空库；应为 20 项通过、无失败、无跳过，其中包括 SQL 错误返回 500 的新增回归测试
+开启真实 MySQL 专项测试时，使用当前终端配置连接空库；应为 21 项通过、无失败、无跳过，其中包括 SQL 错误返回 500 和复制本地示例后环境变量仍生效的回归测试；覆盖率检查方法见[核验说明](Issue9-覆盖率核验.md)
 
 ```sh
 RUN_MYSQL_TESTS=true mvn -f backend/pom.xml clean verify
@@ -108,6 +108,8 @@ git ls-files -- other/runtime/
 | 前端代理 | API_TARGET 指向 C 的实际端口 | API_TARGET 指向 #9 的实际端口 |
 
 若当前终端已经为 C 设置了 DB_USER、DB_PASSWORD、DB_HOST 和 DB_PORT，以下 export 明确选择 C 的 yixing 库，并把其账号映射到 #9 的变量；unset DB_URL 避免旧 URL 覆盖。若 C 实际库名不是 yixing，必须把示例值改成那个库名
+
+**已有本地文件时先核对**：新版 application-local.example.yml 使用 DB_URL、DB_HOST、DB_PORT、DB_NAME、DB_USERNAME 占位符，不再写死 URL/用户名。若使用旧版复制的 application-local.yml，先将 datasource.url 与 username 更新为新版占位符，或暂时移走旧文件；仅设置 DB_NAME/DB_USERNAME 不能改变旧文件里写死的值。切库后用上面的 SELECT DATABASE(), CURRENT_USER() 核对实际库与授权账号；客户端查询只证明该客户端连接，JAR 的导入配置也必须按上述规则核对，不能只看 SELECT 1 成功就判断联调目标正确
 
 ```sh
 export DB_NAME=yixing

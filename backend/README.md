@@ -36,7 +36,7 @@ java -jar target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar
 | DB_PASSWORD | 必须由环境或本地配置提供，无默认密码 |
 | DB_URL | 可覆盖完整 JDBC URL；默认 connectionTimeZone=%2B08:00 表示 +08:00，并强制同步 JDBC 会话时区，不依赖 MySQL 时区表；应用层使用 Asia/Shanghai；默认 sslMode=REQUIRED，MySQL 需支持 TLS |
 
-可将 [application-local.example.yml](application-local.example.yml) 复制为 backend/application-local.yml，再填写本机配置；真实文件已由仓库忽略。代码中不使用 root，不导入真实凭据。更换机器时由部署环境提供凭据，不复制作者的本地数据库目录
+可将 [application-local.example.yml](application-local.example.yml) 复制为 backend/application-local.yml；示例的 URL、用户名和密码保留与主配置相同的环境变量占位符，复制后仍可通过 DB_* 切库。若已有旧版私有文件，其固定 URL/用户名不会自动更新：先将对应项改为新版占位符，或暂时移走旧文件后再按环境变量启动；不要覆盖、提交或公开自己的凭据。代码中不使用 root，更换机器时由部署环境提供凭据，不复制作者的本地数据库目录
 
 **当前作者机器的用法**：从仓库根目录执行 source other/dev-env.sh，可载入工具路径和本地应用账号变量；该脚本仅作用于当前终端。详情见[环境记录](../docs/Issue9-环境准备.md)
 
@@ -74,6 +74,9 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 - 设置 RUN_MYSQL_TESTS=true 后额外运行真实 MySQL Mapper 与会话时区测试；需提供 DB_PASSWORD，普通构建默认跳过这两项
 - 实际 MySQL、前端 Vite 代理和故障恢复验证另记在本轮记录中
 - Checkstyle 在 validate 阶段检查生产和测试代码；JaCoCo 在 verify 生成 target/site/jacoco/index.html，并检查当前基础工程整体行覆盖率至少 50%
+- Surefire 显式使用 JaCoCo 生成的代理参数；verify 最后还要求 jacoco.exec、jacoco.xml 和 HTML 报告存在，覆盖率步骤缺失时构建必须失败，不能仅以测试通过判断质量检查已执行
+- 当前默认构建 19 项通过、2 项 MySQL 专项跳过，启用真实 MySQL 时 21 项全部通过；新增配置回归测试确认复制本地示例后仍能按环境变量切库及覆盖完整 URL
+- Windows 中文路径缺少执行数据的反馈、实际验证边界和跨平台核验命令见[覆盖率核验说明](../docs/Issue9-覆盖率核验.md)；本轮未在 Windows 上复测，不将本机中文路径通过等同 Windows 问题已复现或解决
 - 四个业务核心模块尚未全部实现；当前整体阈值不代表 #15 要求的四个核心模块分别达到 50%，后续须按模块记录真实结果
 
 本次使用 Codex 辅助实现、核对官方文档、运行检查并记录结果，学生理解、人工核验及修改见 [AI 记录 A-011](../docs/AI交互记录-成员A.md)；未完成的团队设计复核仍由 #10 跟踪

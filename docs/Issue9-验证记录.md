@@ -118,3 +118,26 @@ npm run build
 **本地证据**：other/runtime/issue9-pr43-review/run-20261229-110142/evidence.json，及同目录 default-verify.log、mysql-verify.log、frontend-lint.log、frontend-test.log、frontend-build.log、backend.log、vite.log；源码副本的 backend/target 下有 Surefire、Checkstyle 和 JaCoCo 报告。首次失败记录在 run-20261229-110115/default-verify.log，均为已忽略的本地过程资料，不提交私有配置、运行产物或测试进程信息中的凭据
 
 **复核边界**：修订已落实不代表评审人已确认解决，不自行解决行内讨论或宣称正式批准；保持 #9 及草稿 PR 状态，待本人理解和组员复核。本轮 AI 使用见 A-015
+
+#### PR #43 后续配置与覆盖率修订
+
+**日期及范围**：2026-12-29；处理成员 C 的[本地示例覆盖问题](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5082631517)及组长的[Windows 覆盖率补充](https://github.com/mianerworld/yixing-volunteer/pull/43#pullrequestreview-6541065236)。组长对 e44d619 的批准与原三条讨论解决是历史事实，本轮新修订仍不代填评审人确认
+
+**实际修改**：本地配置示例保留 DB_URL、DB_HOST、DB_PORT、DB_NAME、DB_USERNAME 占位符；新增 LocalConfigurationTest，以实际复制的示例和 Spring 配置加载验证环境变量切库及完整 URL 覆盖；Surefire 显式延迟读取专用 JaCoCo 参数，保留附加 argLine；verify 末尾增加 Enforcer 3.6.2 文件存在检查。新增[覆盖率核验说明](Issue9-覆盖率核验.md)，说明旧私有文件处理、标准运行条件及 Windows 尚未复测的边界
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 默认构建 | 21 项测试，19 项通过、2 项 MySQL 专项跳过，0 失败、0 错误；Checkstyle、JaCoCo 门槛及产物检查通过 |
+| 真实 MySQL 构建 | 21 项全部通过，0 失败、0 错误、0 跳过；应用账号只连接本次临时空库，业务表数 0 |
+| 中文与空格路径 | macOS 独立源码副本位于 other/runtime/issue9-pr43-final/run-20261229-145219/中文 路径/source，完成 clean verify；未在 Windows 执行 |
+| 覆盖率门槛 | 日志实际出现 All coverage checks have been met. 与 RequireFilesExist passed；行 117/121=96.69%，分支 24/24=100% |
+| 覆盖率文件 | jacoco.exec 435,976 字节，jacoco.xml 34,167 字节，index.html 5,781 字节，均本轮生成；未借用原 target 文件 |
+| 缺少代理负例 | 在另一独立副本执行 -Djacoco.skip=true clean verify，测试运行后因缺少覆盖率产物返回 BUILD FAILURE，明确提示 Coverage data and reports are required；该失败是预期验证，不是正常构建失败 |
+| 复制本地示例后实际读库 | 将新版示例复制为新副本 backend/application-local.yml，从 backend/ 启动 JAR 并用 DB_* 指定随机新库和账号；通过 MySQL 会话信息确认 JAR 的实际库/用户与指定目标一致；另以 SELECT DATABASE(), CURRENT_USER() 核对临时连接，一致 |
+| 真实前端代理 | Vite 15174 → JAR 18081 → MySQL，database 返回 HTTP 200、databaseReachable=true、probe=1；正文 requestId 与 X-Request-Id 一致 |
+| 前端检查 | 独立副本 npm ci、lint、14 项测试及生产构建均通过，lockfile 未修改 |
+| 清理及边界 | 本轮临时 JAR、Vite、库、账号及复制的本地文件均清理，用户原服务未停止；复用已安装工具和缓存，新增插件依赖经已有联网授权下载 |
+
+**Windows 结论**：组长报告的缺少执行数据尚未在 Windows 重现，不能确认中文路径就是根因；本轮确保标准 clean verify 缺少执行数据/报告时不会继续成功，并提供 ASCII 路径对照与 PowerShell 文件/XML 核验方法。仍需在组长的 Windows 环境按新版命令复测，不写成 Windows 已通过
+
+**本地证据**：other/runtime/issue9-pr43-final/run-20261229-145219/evidence.json，以及同目录 default-verify.log、mysql-verify.log、negative-no-agent.log、frontend-lint.log、frontend-test.log、frontend-build.log、backend.log、vite.log；不提交实际凭据、依赖、target 或临时数据库目录。本轮 AI 工作见 A-018，由本人手动合并 PR，AI 不代为合并

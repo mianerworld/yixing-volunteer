@@ -403,3 +403,34 @@
 - [凭据忽略规则修订与四个路径验证](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081438338)
 - [空库启动、变量映射与真实 Vite 代理读库](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081440132)
 - [503/500/409 分类与 MockMvc 回归结果](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081441777)
+
+#### A-017 查看 PR #43 最新复核意见
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 日期与成员 | 2026-12-29，成员 A，wuzifa |
+| 阶段或 Issue | #9，PR #43 复核反馈查看 |
+| 工具及版本 | OpenAI Codex，GPT-6，精确快照和客户端版本未提供；GitHub 插件、本地终端与文件补丁工具 |
+| 用户任务及 AI 操作 | 本人要求查看 #43 相关评论；AI 读取最新评论、正式评审、行内讨论及 PR 状态，整理新增事项，不开始修订代码 |
+| 已确认状态 | head=e44d619，PR 非草稿、open、未合并；组长 mianerworld 已 APPROVED 并解决原三条讨论；成员 C 提交 COMMENTED，新增本地配置覆盖问题的行内讨论尚未解决 |
+| 新增反馈 | 组长建议更新 PR 正文中的草稿、19 项测试及忽略规则旧描述；C 指出示例本地文件的固定 URL/用户名会使 DB_NAME、DB_USERNAME 切库设置失效，建议变量占位符或明确移走文件并核对实际库/账号；组长补充 Windows 独立副本构建 18 项通过、2 项跳过，但 jacoco.exec 未生成、report/check 被跳过，要求排查或注明可复现运行条件及覆盖率核验方法 |
+| 证据与边界 | 上述 Windows 结果来自组长评论，AI 本轮未复现、未确定中文路径为根因；组长明确维持原功能批准，C 未作正式批准；不把 BUILD SUCCESS 当作覆盖率门槛已执行 |
+| 人工验证与修改 | 本人尚未对新增事项提供验证或修改结果；本轮仅整理反馈，待后续实际修订及复核 |
+| 范围与责任 | 仅本地追加本条 AI 记录，保留原有 .gitignore 改动；未提交推送、回复评论、修改代码或 PR 正文、解决讨论、合并或关闭 Issue |
+
+#### A-018 本地配置与覆盖率修订，准备本人手动合并
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 日期与成员 | 2026-12-29，成员 A，wuzifa |
+| 阶段或 Issue | #9，PR #43 剩余评审意见修订 |
+| 工具及版本 | OpenAI Codex，GPT-6，精确快照和客户端版本未提供；GitHub/网页工具、终端、Python 与文件补丁；Corretto 21.0.12.1、Maven 3.9.16、MySQL 8.4.13、Node 24.22.2；Surefire 3.5.6、JaCoCo 0.8.16、新增 Enforcer 3.6.2 |
+| 用户任务与边界 | 本人要求完成评审要求的修改并提交到 GitHub，由本人手动 merge；AI 完成修改、验证、记录及推送，不代为合并或关闭 PR/Issue |
+| 核对依据 | 回读最新评论和 PR head=e44d619；核对示例、本地导入、POM 和测试；查阅 Spring Boot 配置导入、JaCoCo prepare-agent/check、Surefire 延迟参数及 Enforcer 3.6.2 官方规则 |
+| AI 代码与文档修改 | 示例 URL/用户名改用与主配置相同的环境变量占位符，新增真实示例配置加载回归；显式传递专用 JaCoCo 代理参数，verify 增加执行数据及 XML/HTML 存在检查；更新切库方法、实际库/授权账号本地核对、21/19 项测试数量，新增跨平台覆盖率核验说明；PR 正文更新情况以发布结果回读为准 |
+| AI 验证方法 | Git 已提交源码导出后叠加明确修改，在含中文和空格的独立路径构建；新建随机空库与最小权限应用账号；分别执行默认/真实库 clean verify；复制新版示例并从 backend/ 启动 JAR，核对实际会话库与账号、经 Vite 读库；另一个新副本故意停用代理验证缺数据会失败 |
+| 实际结果 | 默认 19 项通过、2 项跳过，真实 MySQL 21 项全部通过；Checkstyle 0，行 117/121、分支 24/24，JaCoCo 门槛及文件规则实际通过；exec/XML/HTML 均非空；停用代理时因缺文件按预期构建失败；新示例下 JAR 连接目标与指定新库/账号一致；Vite 代理 HTTP 200、probe=1；前端 lint、14 项测试、构建通过 |
+| 提交前检查 | 6 份 Markdown 的链接、标题、空白、代码块和表格列数通过；33 段 Shell 经 zsh -n 只解析语法检查通过，未执行 PowerShell；93 个候选文件未发现本机 root/应用密码，未输出真实值；git diff --check 通过 |
+| Windows 结论与限制 | 本轮没有 Windows 执行环境，未确认中文路径为组长问题根因，不声称 Windows 已修复或覆盖率已通过；提供标准命令、缺产物即失败的约束、ASCII 路径对照及 PowerShell 文件/XML 核验步骤，待 Windows 本机复测 |
+| 人工验证及本人修改 | 原版人工反馈仍保留为 A-014；本轮代码和说明由 AI 根据实际测试修订，待本人理解及成员 C/组长复核，Windows 结果待实际执行；不代填批准、独立编码或新增人工验收通过 |
+| 清理与责任 | 临时进程、库、账号和复制的私有文件已清理，已有服务未停止；保留用户 .gitignore 暂存和未暂存改动；新增依赖按此前明确联网授权下载，不公开真实密码；测试日志留在 other/runtime/issue9-pr43-final/ |

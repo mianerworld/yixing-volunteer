@@ -39,7 +39,7 @@ mysql --defaults-file=../other/runtime/mysql/app.cnf --execute="SELECT 1 AS db_o
 RUN_MYSQL_TESTS=true mvn clean verify
 ```
 
-**通过**：本次评审修订后 BUILD SUCCESS，Tests run: 20，Failures: 0、Errors: 0、Skipped: 0，Checkstyle 问题数 0，覆盖率检查通过。不要只看到 JAR 生成就判断所有检查通过
+**通过**：本次评审修订后 BUILD SUCCESS，Tests run: 21，Failures: 0、Errors: 0、Skipped: 0，Checkstyle 问题数 0，覆盖率检查及产物存在检查通过，jacoco.exec、XML 和 HTML 均已生成；核验命令见[覆盖率说明](Issue9-覆盖率核验.md)。不要只看到 JAR 生成就判断所有检查通过
 
 java -jar 启动刚生成的可执行后端；保持这个终端运行。该进程使用 source 载入的应用账号，不使用 root
 
@@ -91,7 +91,7 @@ MAVEN_ARGS='' RUN_MYSQL_TESTS=false mvn --settings other/runtime/maven/settings-
 
 这组命令应在首次启动 JAR 前执行，或先 Ctrl+C 停止后端再执行，完成后重新启动。使用新 Maven 仓库仅验证无旧依赖缓存的构建，不等于已经在另一台空机器安装并运行；严格的换机复现仍须另一位组员按 backend/README 安装工具、创建空库并配置账号，不能把本机结果代填为换机成功
 
-**通过**：本次评审修订后的默认测试为 18 项通过、2 项 MySQL 专项测试按设计跳过，最终 BUILD SUCCESS，生成 backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar；若执行的是前面的 RUN_MYSQL_TESTS=true 命令，则为全部 20 项通过，不能把两种测试方式的结果混填；新增一项 SQL 错误分类回归，原先 19/17 项的记录保留为修订前历史
+**通过**：本次评审修订后的默认测试为 19 项通过、2 项 MySQL 专项测试按设计跳过，最终 BUILD SUCCESS，生成 backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar；若执行的是前面的 RUN_MYSQL_TESTS=true 命令，则为全部 21 项通过，不能把两种测试方式的结果混填；先后新增 SQL 错误分类和本地配置示例回归，原先 19/17、20/18 项的记录保留为各次修订历史
 
 实际读库时，在终端 C 用 curl 发起以下 GET 请求；health 只检查进程，database 才经过 Controller → Service → MyBatis Mapper → JDBC → MySQL
 
