@@ -98,8 +98,9 @@ public class StatisticsService {
             if (index == 0 || value[0] != sums.get(ids.get(index - 1))[0]
                     || value[1] != sums.get(ids.get(index - 1))[1]) rank = index + 1;
             String name = names.get(id);
-            result.add(new RankingRow(rank, name == null || name.isEmpty() ? "***"
-                    : name.substring(0, name.offsetByCodePoints(0, 1)) + "**", value[0], value[1]));
+            String clean = name == null ? "" : name.strip();
+            result.add(new RankingRow(rank, clean.codePointCount(0, clean.length()) <= 1 ? "***"
+                    : clean.substring(0, clean.offsetByCodePoints(0, 1)) + "**", value[0], value[1]));
         }
         return new Ranking(period, month, result);
     }
@@ -112,6 +113,11 @@ public class StatisticsService {
         if (!"ADMIN".equals(user.role()) && !"ORGANIZATION".equals(user.role())) throw Problem.forbidden();
         if ("ORGANIZATION".equals(user.role()) && organizationId != null
                 && organizationId != user.id()) throw Problem.forbidden();
+        if ("ORGANIZATION".equals(user.role()) && activityId != null) {
+            Long activityOwner = store.owner(activityId);
+            if (activityOwner == null) throw Problem.missing();
+            if (activityOwner != user.id()) throw Problem.forbidden();
+        }
         Long owner = "ORGANIZATION".equals(user.role()) ? Long.valueOf(user.id()) : organizationId;
         List<ServiceRow> rows = store.rows(null, owner).stream().filter(row ->
                 (activityId == null || row.activityId() == activityId)

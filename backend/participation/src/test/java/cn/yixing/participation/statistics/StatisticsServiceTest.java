@@ -37,6 +37,8 @@ class StatisticsServiceTest {
         when(store.rows(null, null)).thenReturn(all);
         when(store.rows(11L, null)).thenReturn(all.subList(0, 2));
         when(store.rows(null, 21L)).thenReturn(all.subList(1, 3));
+        when(store.owner(101L)).thenReturn(21L);
+        when(store.owner(102L)).thenReturn(22L);
         when(accounts.require(volunteer, "VOLUNTEER", false))
                 .thenReturn(new Account(11, "a", "甲", "VOLUNTEER", "ACTIVE", "APPROVED", 0));
         when(accounts.require(organization, null, false))
@@ -70,6 +72,17 @@ class StatisticsServiceTest {
     }
 
     @Test
+    void rankingHidesSingleCharacterAndEmojiNames() {
+        when(store.rows(null, null)).thenReturn(List.of(
+                new ServiceRow(11, " 甲 ", 101, "活动", "青协", 21, "公益阅读",
+                        LocalDateTime.parse("2027-02-20T11:00:00"), 90, "内容"),
+                new ServiceRow(12, "😀", 101, "活动", "青协", 21, "公益阅读",
+                        LocalDateTime.parse("2027-02-20T11:00:00"), 60, "内容")));
+        assertThat(service.ranking("ALL", null).items()).extracting(StatisticsService.RankingRow::displayName)
+                .containsExactly("***", "***");
+    }
+
+    @Test
     void dashboardScopesOrganizationAndCountsPeopleVisitsAndActivities() {
         var all = service.dashboard(admin, null, null, null, null, null, 1, 20);
         assertThat(all.totalMinutes()).isEqualTo(270);
@@ -82,6 +95,10 @@ class StatisticsServiceTest {
         assertThat(own.activityCount()).isEqualTo(1);
         assertThatThrownBy(() -> service.dashboard(organization, null, null, null, null, 22L, 1, 20))
                 .isInstanceOf(Problem.class);
+        assertThatThrownBy(() -> service.dashboard(organization, null, null, null, 102L, null, 1, 20))
+                .isInstanceOf(Problem.class);
+        assertThat(service.dashboard(organization, null, null, null, 101L, null, 1, 20)
+                .totalMinutes()).isEqualTo(210);
         assertThat(service.dashboard(admin, LocalDate.parse("2027-04-01"), null, null,
                 null, null, 1, 20).totalMinutes()).isZero();
     }

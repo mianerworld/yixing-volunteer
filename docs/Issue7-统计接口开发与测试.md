@@ -14,9 +14,13 @@
 
 ## 验证记录
 
-在 Windows 11、Temurin JDK 21.0.13.1、Maven 3.9.16 上执行 `mvn -B -f backend/participation/pom.xml clean verify`。原中文路径下 JaCoCo 未生成数据文件。随后将工作区和 Maven 缓存临时映射为英文盘符，重新运行同一命令，11 项后端测试全部通过，Checkstyle 通过，JaCoCo 报告正常生成。统计包行覆盖 89/110，即 80.9%。临时盘符已移除。
+在 Windows 11、Temurin JDK 21.0.13.1、Maven 3.9.16 上执行 `mvn -B -f backend/participation/pom.xml clean verify`。原中文路径下 JaCoCo 未生成数据文件。随后将工作区和 Maven 缓存临时映射为英文盘符，重新运行同一命令，13 项后端测试、Checkstyle 和构建均通过。JaCoCo 统计包行覆盖 101/117，即 86.3%。临时盘符已移除。
 
-JUnit/Mockito 覆盖本人时间轴及分页、跨月榜单、同分并列、组织看板范围、人数/人次/场次区分、空筛选和跨组织拒绝。既有服务确认测试覆盖重复确认及缺席不产生有效记录。需与成员 C 在真实 MySQL 服务记录上联调，并用公开响应原文复核脱敏；本次没有独立启动 MySQL。
+JUnit/Mockito 覆盖本人时间轴及分页、跨月榜单、同分并列、组织看板范围、人数/人次/场次区分、空筛选和跨组织拒绝。既有服务确认测试覆盖重复确认及缺席不产生有效记录。
+
+成员 C 评审后修订了三处问题。MySQL `DATETIME` 使用 `getObject(..., LocalDateTime.class)` 读取，避免经 JVM 默认时区转换；组织按活动编号筛选时先校验活动归属；单个 Unicode 字符（包括表情）显示名统一返回 `***`。补充了 UTC、跨组织活动与单字脱敏的回归用例。
+
+尝试在本机 Windows MySQL 8.0.29 的隔离空库复测月末 HTTP 场景，但临时实例在 InnoDB 初始化后的启动阶段失败，未执行 HTTP 请求，临时目录和日志已清理，现有数据库实例未连接或修改。需要成员 C 在可运行的 MySQL 8.4 环境中复测该场景。本轮的 UTC 测试只验证 Java 映射调用，不代替真实数据库联调。
 
 ## 协作与限制
 
