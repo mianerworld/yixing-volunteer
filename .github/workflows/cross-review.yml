@@ -1,0 +1,61 @@
+name: 四人交叉评审
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: cross-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  request-review:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # 只读取元数据，不检出或执行 PR 分支的代码。
+      - name: 邀请主审或请求复核
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const primary = new Map([
+              ['mianerworld', 'jiaxinwei39-a11y'],
+              ['wuzifa', 'mianerworld'],
+              ['jiaxinwei39-a11y', 'OrangeTrees-Code'],
+              ['orangetrees-code', 'wuzifa'],
+            ])
+            const author = context.payload.pull_request.user.login.toLowerCase()
+            if (!primary.has(author)) return
+            const pulls = github.rest.pulls
+            const params = { ...context.repo, pull_number: context.payload.number }
+            const { data: pr } = await pulls.get(params)
+            if (pr.draft || pr.state !== 'open') return
+
+            const pending = new Set(pr.requested_reviewers.map(u => u.login.toLowerCase()))
+            const decisions = new Map()
+            const reviews = await github.paginate(pulls.listReviews, { ...params, per_page: 100 })
+            for (const review of reviews) {
+              if (!review.user || !['CHANGES_REQUESTED', 'APPROVED', 'DISMISSED'].includes(review.state)) continue
+              decisions.set(review.user.login.toLowerCase(), review)
+            }
+
+            const reviewers = new Map()
+            const main = primary.get(author)
+            if (context.payload.action !== 'synchronize' && decisions.get(main.toLowerCase())?.state !== 'APPROVED') {
+              reviewers.set(main.toLowerCase(), main)
+            }
+            for (const [login, review] of decisions) {
+              if (primary.has(login) && review.state === 'CHANGES_REQUESTED' && review.commit_id !== pr.head.sha) {
+                reviewers.set(login, review.user.login)
+              }
+            }
+            const needed = [...reviewers.keys()]
+              .filter(login => login !== author && !pending.has(login))
+              .map(login => reviewers.get(login))
+            if (!needed.length) return
+            await pulls.requestReviewers({ ...params, reviewers: needed })
+            core.info('已邀请 ' + needed.join(', '))

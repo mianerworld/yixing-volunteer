@@ -1,0 +1,128 @@
+package cn.yixing.participation;
+
+import cn.yixing.participation.mapper.ParticipationMapper;
+import cn.yixing.participation.mapper.ParticipationMapper.Account;
+import cn.yixing.participation.mapper.ParticipationMapper.Booking;
+import cn.yixing.participation.mapper.ParticipationMapper.Event;
+import cn.yixing.participation.mapper.ParticipationMapper.Version;
+import cn.yixing.participation.service.ParticipationService;
+import cn.yixing.participation.service.ParticipationService.Confirmation;
+import cn.yixing.participation.service.ParticipationService.Identity;
+import cn.yixing.participation.service.Problem;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
+import org.springframework.dao.DuplicateKeyException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class ParticipationServiceTest {
+    final ParticipationMapper db = mock(ParticipationMapper.class);
+    final ParticipationService service = new ParticipationService(db);
+    final Identity volunteer = new Identity(11, 0);
+    final Identity host = new Identity(22, 0);
+    final LocalDateTime start = LocalDateTime.of(2026, 12, 1, 9, 0);
+    final Confirmation present = new Confirmation("PRESENT", 60, "绘本导读");
+
+    @BeforeEach
+    void setup() {
+        when(db.account(11)).thenReturn(new Account(11, "a", "甲", "VOLUNTEER", "ACTIVE", "APPROVED", 0));
+        when(db.account(22)).thenReturn(new Account(22, "b", "乙", "ORGANIZATION", "ACTIVE", "APPROVED", 0));
+        when(db.lockActivity(102)).thenReturn(new Event(102, 22, 19, 1002L));
+        when(db.activityOf(501)).thenReturn(102L);
+        when(db.lockRegistration(501)).thenReturn(new Booking(501, 102, "REGISTERED"));
+        when(db.insertedId()).thenReturn(701L);
+        time(7200);
+    }
+
+    void time(long seconds) {
+        when(db.version(1002)).thenReturn(new Version(20, start, start, start.plusHours(2), start.plusSeconds(seconds)));
+    }
+
+    void rejected(int status, Runnable operation) {
+        assertEquals(status, assertThrows(Problem.class, operation::run).status);
+    }
+
+    @Test
+    void lastSeatBeforeDeadline() {
+        time(-1);
+        when(db.reserve(102, 20)).thenReturn(1);
+        assertEquals(701, service.register(volunteer, 102).id());
+        InOrder order = inOrder(db);
+        order.verify(db).lockActivity(102);
+        order.verify(db).version(1002);
+        order.verify(db).reserve(102, 20);
+        order.verify(db).register(102, 11);
+    }
+
+    @Test
+    void closedFullDuplicateAndUnpublished() {
+        time(0);
+        rejected(409, () -> service.register(volunteer, 102));
+        time(-1);
+        rejected(409, () -> service.register(volunteer, 102));
+        when(db.reserve(102, 20)).thenReturn(1);
+        when(db.register(102, 11)).thenThrow(new DuplicateKeyException("unique"));
+        rejected(409, () -> service.register(volunteer, 102));
+        when(db.lockActivity(102)).thenReturn(new Event(102, 22, 0, null));
+        rejected(404, () -> service.register(volunteer, 102));
+    }
+
+    @Test
+    void authorization() {
+        rejected(401, () -> service.register(new Identity(11, 1), 102));
+        rejected(401, () -> service.register(new Identity(99, 1), 102));
+        rejected(403, () -> service.register(host, 102));
+        rejected(403, () -> service.confirm(volunteer, 501, present));
+        when(db.account(11)).thenReturn(new Account(11, "a", "甲", "VOLUNTEER", "ACTIVE", "PENDING", 0));
+        rejected(403, () -> service.register(volunteer, 102));
+        when(db.account(11)).thenReturn(new Account(11, "a", "甲", "VOLUNTEER", "DISABLED", "APPROVED", 0));
+        rejected(403, () -> service.register(volunteer, 102));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 120})
+    void acceptsEndpointsAtEnd(int minutes) {
+        when(db.finish(501, "CONFIRMED", 22)).thenReturn(1);
+        var result = service.confirm(host, 501, new Confirmation("PRESENT", minutes, " 导读 "));
+        assertEquals(701L, result.serviceRecordId());
+        InOrder order = inOrder(db);
+        order.verify(db).finish(501, "CONFIRMED", 22);
+        order.verify(db).recordService(501, minutes, "导读", 22);
+    }
+
+    @Test
+    void invalidInputs() {
+        for (var input : new Confirmation[]{new Confirmation("PRESENT", 0, "导读"),
+                new Confirmation("PRESENT", 121, "导读"), new Confirmation("PRESENT", 60, " "),
+                new Confirmation("ABSENT", 1, null), new Confirmation("OTHER", null, null)}) {
+            rejected(400, () -> service.confirm(host, 501, input));
+        }
+    }
+
+    @Test
+    void absentHasNoService() {
+        when(db.finish(501, "ABSENT", 22)).thenReturn(1);
+        assertNull(service.confirm(host, 501, new Confirmation("ABSENT", null, null)).serviceRecordId());
+        when(db.lockRegistration(501)).thenReturn(new Booking(501, 102, "ABSENT"));
+        rejected(409, () -> service.confirm(host, 501, present));
+    }
+
+    @Test
+    void earlyMissingOtherOwnerAndRace() {
+        when(db.activityOf(999)).thenReturn(null);
+        rejected(404, () -> service.confirm(host, 999, present));
+        rejected(409, () -> service.confirm(host, 501, present));
+        time(7199);
+        rejected(409, () -> service.confirm(host, 501, present));
+        when(db.lockActivity(102)).thenReturn(new Event(102, 21, 19, 1002L));
+        rejected(403, () -> service.confirm(host, 501, present));
+    }
+}

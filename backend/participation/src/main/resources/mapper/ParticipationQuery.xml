@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.yixing.participation.mapper.ParticipationQuery">
+  <sql id="state">
+    CASE WHEN r.status != 'REGISTERED' THEN r.status
+         WHEN NOW(6) &lt; v.start_time THEN 'UPCOMING'
+         WHEN NOW(6) &lt; v.end_time THEN 'ONGOING'
+         ELSE 'PENDING' END
+  </sql>
+  <sql id="scope">
+    FROM registration r JOIN activity a ON a.id=r.activity_id
+    JOIN activity_version v ON v.id=a.effective_version_id
+    JOIN volunteer_profile p ON p.user_id=r.volunteer_id
+    LEFT JOIN service_record s ON s.registration_id=r.id AND r.status='CONFIRMED'
+    <choose>
+      <when test="volunteer != null">WHERE r.volunteer_id=#{volunteer}</when>
+      <otherwise>WHERE a.id=#{activity} AND a.organization_id=#{owner}</otherwise>
+    </choose>
+    <if test="registration != null">AND r.id=#{registration}</if>
+    <if test="keyword != null">AND LOCATE(#{keyword},p.real_name)>0</if>
+    <if test="status != null">AND (<include refid="state"/>)=#{status}</if>
+  </sql>
+  <select id="count" resultType="long">
+    SELECT COUNT(*) <include refid="scope"/>
+  </select>
+  <select id="rows" resultType="map">
+    SELECT r.id,r.activity_id AS activityId,v.title,v.location,
+      <if test="owner != null">p.real_name AS name,</if>
+      CONCAT(DATE_FORMAT(v.start_time,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS startTime,
+      CONCAT(DATE_FORMAT(v.end_time,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS endTime,
+      CONCAT(DATE_FORMAT(r.registered_at,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS registeredAt,
+      TIMESTAMPDIFF(MINUTE,v.start_time,v.end_time) AS maxMinutes,
+      <include refid="state"/> AS status,s.minutes,s.content
+    <include refid="scope"/>
+    ORDER BY r.registered_at DESC,r.id DESC LIMIT #{size} OFFSET #{offset}
+  </select>
+</mapper>

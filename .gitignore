@@ -24,3 +24,10 @@ application-local.properties
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 本地课程指导书
+/《软件系统开发实践》项目实践指导书（2026版）(1).docx
+
+# 成员 C 本地便携工具链
+/.yixing-tools/
+/PR草稿-成员C.md
