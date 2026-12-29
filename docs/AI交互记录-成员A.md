@@ -383,3 +383,23 @@
 | 人工验证与本人修改 | 本人此前确认的验证保留为 A-014 对原版的反馈；本轮新修订由 AI 实现并测试，待本人理解核验及组长、成员 C 复核；不追记为本人已复测或组员已批准 |
 | 边界及清理 | 新源码副本复用已安装工具及依赖缓存，不冒充第二台空机器；只清理本次临时进程、库和账号，用户已有服务保持运行；不导入 C 的业务模块，不自行合并、关闭 #9 或解决评审讨论 |
 | 可追溯材料 | 详见 Issue9-验证记录.md 的 PR #43 修订段、新副本空库启动指南及 other/runtime/issue9-pr43-review/ 下实际日志；保留 A-013、A-014 文档修改，提交推送结果以 Git 历史为准 |
+
+#### A-016 逐项回复 PR #43 并邀请正式复核
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 日期与成员 | 2026-12-29，成员 A，wuzifa |
+| 阶段或 Issue | #9，PR #43 由草稿转为可评审 |
+| 工具及版本 | OpenAI Codex，GPT-6，精确快照和客户端版本未提供；GitHub 插件、Chrome 浏览器及 chrome:control-chrome 技能（26.1218.51550）、本地 Git 与文件补丁工具 |
+| 用户授权 | 明确要求在 PR #43 中逐项回复评审意见，附修订提交和验证结果，然后转为可评审并邀请组长、成员 C 复核 |
+| AI 实际操作 | 回读 PR head=e591b97、草稿状态与三条未解决讨论；分别在原行内讨论回复凭据忽略规则、独立空库启动、数据访问异常分类，附修订提交及文件链接、对应验证结果和实测边界；通过正常页面转为 Ready for review，邀请 C 并向组长重新请求评审 |
+| 插件限制与处理 | 插件回复和邀请分别返回 403 Resource not accessible by integration，转为可评审调用返回 Action failed；这些调用未确认成功，改用本人已登录的 Chrome 正常 UI；未修改仓库权限、令牌或保护规则，未读取登录凭据 |
+| 结果回读 | GitHub 插件确认三条回复作者均为 wuzifa；PR draft=false、state=open、merged=false，requested_reviewers 同时包含 mianerworld、OrangeTrees-Code；三条讨论保持未解决，等待评审人核对 |
+| 验证材料及责任 | 回复引用 e591b97 的实际独立副本检查、后端 MySQL 20 项通过、默认 18 项通过加 2 项跳过、前端 14 项测试/lint/构建及代理读库结果；明确工具缓存复用，不声称换机部署；本轮没有重新执行构建或人工验收，不代填组员批准 |
+| 修改范围 | 新增本条过程记录并提交到同名分支，保留用户 .gitignore 暂存与未暂存改动；不自行解决讨论、合并 PR 或关闭 #9；提交推送结果以 Git 历史为准 |
+
+**实际回复链接**
+
+- [凭据忽略规则修订与四个路径验证](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081438338)
+- [空库启动、变量映射与真实 Vite 代理读库](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081440132)
+- [503/500/409 分类与 MockMvc 回归结果](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081441777)
