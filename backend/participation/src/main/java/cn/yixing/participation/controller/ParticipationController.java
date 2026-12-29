@@ -32,7 +32,7 @@ public class ParticipationController {
         this.query = query;
     }
 
-    private Identity identity(Jwt jwt) {
+    public static Identity identity(Jwt jwt) {
         try {
             if (jwt == null || jwt.getExpiresAt() == null) {
                 throw Problem.unauthorized();

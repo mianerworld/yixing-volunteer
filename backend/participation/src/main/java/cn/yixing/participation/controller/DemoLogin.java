@@ -24,7 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class DemoLogin {
     private static final Map<String, Long> USERS = Map.of(
-            "vol_a", 11L, "vol_b", 12L, "vol_c", 13L, "org_a", 21L, "org_b", 22L);
+            "vol_a", 11L, "vol_b", 12L, "vol_c", 13L, "org_a", 21L, "org_b", 22L,
+            "admin_demo", 1L);
     private final ParticipationMapper mapper;
     private final NimbusJwtEncoder encoder;
     private final byte[] secret;
@@ -47,8 +48,7 @@ class DemoLogin {
             throw Problem.unauthorized();
         }
         var user = mapper.account(USERS.get(input.username()));
-        if (user == null || !user.username().equals(input.username()) || !"ACTIVE".equals(user.status())
-                || "ADMIN".equals(user.role())) {
+        if (user == null || !user.username().equals(input.username()) || !"ACTIVE".equals(user.status())) {
             throw Problem.forbidden();
         }
         Instant now = Instant.now();
