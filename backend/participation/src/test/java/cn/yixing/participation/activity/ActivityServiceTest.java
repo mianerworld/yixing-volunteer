@@ -200,4 +200,92 @@ class ActivityServiceTest {
                 org.mockito.ArgumentMatchers.eq(1), org.mockito.ArgumentMatchers.eq(1001L), patchValues.capture());
         assertEquals(createValues.getValue().descriptionHtml(), patchValues.getValue().descriptionHtml());
     }
+
+    @Test
+    void approvedActivityCreatesOneNewDraftWithoutPublishing() {
+        when(db.event(101, true)).thenReturn(new Event(101, 21, 3, 1001L, null));
+        when(db.versionOwner(1001)).thenReturn(21L);
+        when(db.nextVersionNo(101)).thenReturn(3);
+        when(db.copyVersion(101, 3, 1001L, 1001)).thenReturn(1003L);
+        when(db.pointDraft(101, 1003)).thenReturn(1);
+        var source = new ActivityService.DraftSource(1001L, 1001L);
+        var result = service.newDraft(owner, 101, source, true);
+        assertEquals(1003, result.draftVersionId());
+        assertEquals(1001L, result.effectiveVersionId());
+        assertEquals(3, result.registeredCount());
+        verify(db).copyImages(101, 1001, 1003, 21);
+        verify(db, never()).publish(101, 1003);
+        when(db.event(101, true)).thenReturn(new Event(101, 21, 3, 1001L, 1003L));
+        assertEquals(409, assertThrows(Problem.class, () -> service.newDraft(owner, 101, source, true)).status);
+    }
+
+    @Test
+    void wrongBaselineAndForeignSourceCannotCreateDraft() {
+        when(db.event(101, true)).thenReturn(new Event(101, 21, 3, 1001L, null));
+        assertEquals(409, assertThrows(Problem.class, () -> service.newDraft(owner, 101,
+                new ActivityService.DraftSource(1001L, 999L), true)).status);
+        when(db.versionOwner(2001)).thenReturn(22L);
+        assertEquals(403, assertThrows(Problem.class, () -> service.newDraft(owner, 101,
+                new ActivityService.DraftSource(2001L, 1001L), true)).status);
+        when(db.versionOwner(999)).thenReturn(null);
+        assertEquals(404, assertThrows(Problem.class, () -> service.newDraft(owner, 101,
+                new ActivityService.DraftSource(999L, 1001L), true)).status);
+    }
+
+    @Test
+    void organizationDetailSeparatesDraftAndEffectiveCapacity() {
+        when(db.event(101, false)).thenReturn(new Event(101, 21, 3, 1001L, 1002L));
+        var result = service.organizationDetail(owner, 101);
+        assertEquals(50, result.capacity());
+        assertEquals(47, result.remainingCapacity());
+        assertEquals(35, result.draftVersion().capacity());
+        assertEquals(1001L, result.effectiveVersion().id());
+        assertEquals("DRAFT", result.draftVersion().editState());
+        when(db.event(101, false)).thenReturn(new Event(101, 22, 3, 1001L, 1002L));
+        assertEquals(403, assertThrows(Problem.class, () -> service.organizationDetail(owner, 101)).status);
+    }
+
+    @Test
+    void publicDetailOnlyUsesEffectiveVersionAndRejectsUnpublished() {
+        when(db.event(101, false)).thenReturn(new Event(101, 21, 3, 1001L, 1002L));
+        var result = service.published(101);
+        assertEquals(1001L, result.effectiveVersionId());
+        assertEquals(50, result.capacity());
+        assertEquals(47, result.remainingCapacity());
+        when(db.event(101, false)).thenReturn(new Event(101, 21, 0, null, 1002L));
+        assertEquals(404, assertThrows(Problem.class, () -> service.published(101)).status);
+    }
+
+    @Test
+    void reviewReturnsFrozenVersionsAndCapacityDiff() {
+        when(db.application(801, false)).thenReturn(new Application(801, 101, 1002,
+                "PENDING", end, null, null, null));
+        when(db.event(101, false)).thenReturn(new Event(101, 21, 3, 1001L, null));
+        var result = service.review(admin, 801);
+        assertEquals(50, result.baseVersion().capacity());
+        assertEquals(35, result.candidateVersion().capacity());
+        assertEquals(java.util.Map.of("before", 50, "after", 35), result.diff().get("capacity"));
+        assertEquals(3, result.registeredCount());
+        assertEquals(end.atOffset(BEIJING), result.expiresAt());
+        when(db.activityApplications(101, 20, 0)).thenReturn(java.util.List.of(
+                new Application(801, 101, 1002, "PENDING", end, null, null, null)));
+        when(db.activityApplicationCount(101)).thenReturn(1L);
+        assertEquals(1, service.history(owner, 101, 1, 20).total());
+    }
+
+    @Test
+    void rejectRequiresReasonAndNeverSwitchesPublicVersion() {
+        when(db.applicationActivity(801)).thenReturn(101L);
+        when(db.application(801, true)).thenReturn(new Application(801, 101, 1002,
+                "PENDING", end, null, null, null));
+        when(db.version(1002)).thenReturn(version(1002, 2, 1001L, "FROZEN", 35, start, end));
+        var empty = new ActivityService.Decision(1002L, 1001L, "REJECTED", " ");
+        assertEquals(400, assertThrows(Problem.class, () -> service.decide(admin, 801, empty, true)).status);
+        when(db.decide(801, "REJECTED", 1, "补充说明")).thenReturn(1);
+        var result = service.decide(admin, 801,
+                new ActivityService.Decision(1002L, 1001L, "REJECTED", " 补充说明 "), true);
+        assertEquals("REJECTED", result.status());
+        assertEquals(1001L, result.effectiveVersionId());
+        verify(db, never()).publish(101, 1002);
+    }
 }
