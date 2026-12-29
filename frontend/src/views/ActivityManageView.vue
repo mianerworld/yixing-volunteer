@@ -5,6 +5,7 @@ import * as api from '../api/activity'
 
 const activities = ref([])
 const selectedId = ref(null)
+const createdId = ref(null)
 const detail = ref(null)
 const history = ref([])
 const busy = ref(false)
@@ -62,9 +63,10 @@ function body() {
   }
 }
 
-async function refresh(id = selectedId.value) {
+async function refresh(id = createdId.value ?? selectedId.value) {
   const nextActivities = (await api.myActivities({ pageSize: 100 })).items
-  const nextId = id && nextActivities.some((item) => item.id === id) ? id : null
+  const nextId =
+    createdId.value ?? (id && nextActivities.some((item) => item.id === id) ? id : null)
   const nextDetail = nextId ? await api.myActivity(nextId) : null
   const nextHistory = nextId ? (await api.activityHistory(nextId)).items : []
   activities.value = nextActivities
@@ -72,9 +74,11 @@ async function refresh(id = selectedId.value) {
   detail.value = nextDetail
   history.value = nextHistory
   fill(nextDetail?.draftVersion || nextDetail?.effectiveVersion)
+  createdId.value = null
 }
 
 async function select(id) {
+  if (createdId.value) return refresh(createdId.value)
   notice.value = ''
   if (!id) {
     selectedId.value = null
@@ -113,12 +117,19 @@ async function run(action) {
 }
 
 function save() {
+  if (createdId.value) return run(() => refresh(createdId.value))
   const input = body()
   if (!input) return
   run(async () => {
     if (!selectedId.value) {
       const created = await api.createActivity(input)
-      await refresh(created.id)
+      createdId.value = created.id
+      try {
+        await refresh(created.id)
+      } catch {
+        notice.value = '草稿已创建，详情加载失败。请点击刷新重试，不会重复创建。'
+        return
+      }
     } else if (draft.value) {
       await api.saveDraft(selectedId.value, {
         ...input,
@@ -181,7 +192,7 @@ onMounted(() => {
           <select
             :key="selectedId"
             :value="selectedId || ''"
-            :disabled="busy"
+            :disabled="busy || !!createdId"
             @change="changeSelection"
           >
             <option value="">新建活动</option>
@@ -200,7 +211,8 @@ onMounted(() => {
         <span v-if="draft">· 草稿 #{{ draft.id }}，修订 {{ draft.draftRevision }}</span>
         <span v-if="pending">· 审核中，公开版继续展示</span>
       </p>
-      <form v-if="!selectedId || draft" class="panel fields" @submit.prevent="save">
+      <p v-if="createdId" class="panel">草稿 #{{ createdId }} 已创建，等待重新加载详情。</p>
+      <form v-if="!createdId && (!selectedId || draft)" class="panel fields" @submit.prevent="save">
         <label>标题<input v-model="form.title" required maxlength="100" /></label>
         <label>类别<input v-model="form.category" required maxlength="50" /></label>
         <label>地点<input v-model="form.location" required maxlength="200" /></label>
@@ -220,7 +232,7 @@ onMounted(() => {
           <button v-if="draft" :disabled="busy" type="button" @click="submit">提交审核</button>
         </div>
       </form>
-      <div v-else-if="!pending" class="panel">
+      <div v-else-if="!createdId && !pending" class="panel">
         <p>
           当前没有可编辑草稿。普通修改从当前公开版复制；尚未发布时从最近驳回或失效版本重提。也可在审核历史中明确选择旧候选作为来源。
         </p>

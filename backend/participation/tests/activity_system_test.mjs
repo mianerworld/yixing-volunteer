@@ -188,13 +188,14 @@ let retry = (
   })
 ).data;
 for (const field of ["startTime", "endTime"]) {
-  await call(
+  const failure = await call(
     21,
     `activities/${e.id}`,
     {
       versionId: retry.draftVersionId,
       draftRevision: 1,
       baseVersionId: e.base,
+      capacity: 50,
       [field]:
         field === "startTime"
           ? "2030-01-01T09:30:00+08:00"
@@ -203,6 +204,7 @@ for (const field of ["startTime", "endTime"]) {
     "PATCH",
     [409],
   );
+  assert.equal(failure.message, "已有报名，不能修改活动开始或结束时间");
 }
 log("驳回复制且独立修改起止均拒绝");
 for (const mode of ["先审批", "先报名", "同时竞争"]) {

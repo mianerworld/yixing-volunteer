@@ -96,6 +96,40 @@ const draft = (id) => ({
   registrationDeadline: '2030-01-09T09:00:00+08:00',
 })
 
+it('创建成功后历史加载失败，只重试原 ID，后续编辑不重复创建', async () => {
+  api.createActivity.mockResolvedValue({ id: 1, draftVersionId: 12 })
+  api.myActivity.mockResolvedValue({ id: 1, draftVersion: draft(1) })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    Object.assign(view.form, draft(1))
+    view.form.startTime = '2030-01-10T09:00'
+    view.form.endTime = '2030-01-10T11:00'
+    view.form.registrationDeadline = '2030-01-09T09:00'
+    api.activityHistory.mockRejectedValueOnce(new Error('timeout'))
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.createActivity).toHaveBeenCalledTimes(1)
+    expect(view.createdId.value).toBe(1)
+    expect(view.notice.value).toContain('草稿已创建，详情加载失败')
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.createActivity).toHaveBeenCalledTimes(1)
+    expect(view.createdId.value).toBeNull()
+    expect(view.selectedId.value).toBe(1)
+    view.form.title = '原草稿继续编辑'
+    view.save()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    expect(api.saveDraft).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ versionId: 12, title: '原草稿继续编辑' }),
+    )
+    expect(api.createActivity).toHaveBeenCalledTimes(1)
+  } finally {
+    unmount()
+  }
+})
+
 it('切换历史失败时保留原活动与表单，重试后只保存新活动内容', async () => {
   api.myActivity.mockImplementation(async (id) => ({ id, draftVersion: draft(id) }))
   const { view, unmount } = mountScript()

@@ -31,13 +31,12 @@ public class ActivityStore {
             rs.getInt("draft_revision"), nullableLong(rs, "source_version_id"), rs.getString("edit_state"),
             rs.getString("title"), rs.getString("category"), rs.getString("location"),
             rs.getString("description_html"), rs.getInt("capacity"),
-            rs.getTimestamp("registration_deadline").toLocalDateTime(),
-            rs.getTimestamp("start_time").toLocalDateTime(), rs.getTimestamp("end_time").toLocalDateTime());
+            rs.getObject("registration_deadline", LocalDateTime.class),
+            rs.getObject("start_time", LocalDateTime.class), rs.getObject("end_time", LocalDateTime.class));
     private static final RowMapper<Application> APPLICATION = (rs, row) -> new Application(
             rs.getLong("id"), rs.getLong("activity_id"), rs.getLong("candidate_version_id"),
-            rs.getString("status"), rs.getTimestamp("expires_at").toLocalDateTime(),
-            nullableLong(rs, "reviewer_id"), rs.getTimestamp("decided_at") == null ? null
-                    : rs.getTimestamp("decided_at").toLocalDateTime(), rs.getString("reason"));
+            rs.getString("status"), rs.getObject("expires_at", LocalDateTime.class),
+            nullableLong(rs, "reviewer_id"), rs.getObject("decided_at", LocalDateTime.class), rs.getString("reason"));
 
     private final JdbcTemplate jdbc;
 
@@ -51,7 +50,7 @@ public class ActivityStore {
     }
 
     public LocalDateTime now() {
-        return jdbc.queryForObject("SELECT NOW(6)", (rs, row) -> rs.getTimestamp(1).toLocalDateTime());
+        return jdbc.queryForObject("SELECT NOW(6)", (rs, row) -> rs.getObject(1, LocalDateTime.class));
     }
 
     public Event event(long id, boolean lock) {
