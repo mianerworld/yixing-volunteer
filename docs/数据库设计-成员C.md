@@ -263,7 +263,7 @@ SOURCE database/03_verify.sql
 
 | 成员 | 已有依据与待确认项 |
 |---|---|
-| A | [主审通过 #44](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541333783)。在 MySQL 8.4.13 独立复验空库、换版及账号状态变更，确认停用和恢复时递增会话版本，恢复时保留实名状态。JWT 撤销仍需接口验证。 |
+| A | [主审通过 #44](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541333783)。在 MySQL 8.4.13 独立复验空库、换版及账号状态变更，确认停用时递增会话版本，恢复时保留该版本和实名状态。JWT 撤销仍需接口验证。 |
 | B | 根据[草稿意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080691909)补齐草稿指针、复制来源、修订号和冻结约束。[复审通过](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538872169)。 |
 | C | 维护活动计数、报名及服务记录。本轮补充角色、服务归属和版本可见性查询。自动复验范围见上文。 |
 | D | [独立空库复核](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538608513)确认统计关联和唯一约束，[复审通过](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538878974)。正式统计接口仍由 #7 跟踪。 |
