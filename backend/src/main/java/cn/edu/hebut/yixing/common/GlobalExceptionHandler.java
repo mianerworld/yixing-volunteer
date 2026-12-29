@@ -4,7 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -55,7 +56,7 @@ public class GlobalExceptionHandler {
         return failure(ApiError.FORBIDDEN, request);
     }
 
-    @ExceptionHandler(DataAccessException.class)
+    @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessResourceException.class})
     public ResponseEntity<ApiResponse<Void>> database(Exception exception, HttpServletRequest request) {
         LOG.warn("Database request failed, requestId={}", RequestIdFilter.requestId(request));
         return failure(ApiError.DATABASE_UNAVAILABLE, request);

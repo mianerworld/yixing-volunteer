@@ -1,8 +1,8 @@
 ### Issue #9 后端基础工程验证记录
 
-**结果**：本机已完成基础工程实现、构建、测试、真实 MySQL 读取及前端代理联通；待本人理解核验及组员评审，不代填验收，不关闭 #9
+**结果**：本机已完成基础工程实现、构建、测试、真实 MySQL 读取及前端代理联通；原版人工结果由本人反馈通过，见 A-014；PR #43 评审修订后又完成一次独立源码副本和临时空库验证，见末尾。修订版待本人理解核验及组员复核，不关闭 #9
 
-本人复现时使用[人工验收指南](Issue9-人工验收指南.md)，其中的预期与填写模板不代表人工验收已完成
+本人复现时使用[人工验收指南](Issue9-人工验收指南.md)，其中明确区分本人反馈、AI 实测及修订前后测试数量；新成员使用[新副本空库启动指南](Issue9-新副本空库启动.md)
 
 **日期与环境**：2026-12-29，macOS 14.8.8 arm64；Corretto JDK 21.0.12.1、Maven 3.9.16；MySQL 安装包 8.4.13.1，程序输出 8.4.13；Node 24.22.2、npm 11.19.1
 
@@ -79,3 +79,42 @@ npm run build
 **人工与协作边界**：待成员 A 理解并核验，固定主审为 D；不得将本记录代替组员评审、换机部署、#10 正式冻结或 #15 四模块覆盖率验收。本次 AI 工具、任务、实际验证、修订和责任记录见 [A-011](AI交互记录-成员A.md)
 
 **验证结束状态**：验证用 JAR 和 Vite 服务已停止，原有本机 MySQL 开发实例保留运行；对 89 个 Git 可见文件检查未包含实际生成的 root/应用密码，other/ 及原有 .gitignore 改动均不纳入本次提交
+
+#### PR #43 预审修订及独立副本复测
+
+**日期与来源**：2026-12-29；组长 mianerworld 对 ad052b9 的三条行内意见，评审状态为 COMMENTED，未正式批准。下表记录 AI 实际修订及测试，不覆盖上面的原版历史结果，也不将本轮自动验证记为本人重新人工验收
+
+| 评审意见 | 修订 | 实际验证 |
+| --- | --- | --- |
+| [凭据忽略规则随仓库生效](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081241715) | 根 .gitignore 新增 /other/runtime/；指南增加 app.cnf 检查及规则来源验证，纠正此前本机已有未提交 other/ 规则带来的误判 | 在新建 Git 仓库、禁用个人全局忽略文件后，四个路径都命中仓库规则；git ls-files -- other/runtime/ 为空 |
+| [独立空库与启动路径](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081241721) | 新增建空库、创建应用账号、交互注入密码、构建及 Vite 代理的完整说明；核对最新 main 的 C 服务，明确 DB_USER/DB_USERNAME、库名与端口映射 | 独立源码副本加随机新空库、新应用账号，业务表数 0；实际 Vite 15174 → JAR 18081 → MySQL，HTTP 200、probe=1、requestId 一致 |
+| [数据访问异常分类](https://github.com/mianerworld/yixing-volunteer/pull/43#discussion_r5081241727) | 503 仅接收 DataAccessResourceFailureException 及其子类、TransientDataAccessResourceException；SQL 等其他未识别错误交由脱敏 500；业务冲突 409 不变 | 新增 BadSqlGrammarException 的 MockMvc 回归，验证 500、INTERNAL_ERROR、data=null、请求编号一致，响应无 SQL/异常原文；两类资源异常均验证 503，原有 409 测试通过 |
+
+**干净副本的实际范围**：以 HEAD 的 git archive 导出 Git 已提交源码，叠加明确列出的本轮代码与文档修改，创建全新 Git 仓库；不复制原工作区 other/、node_modules、target 或私有 application-local.yml。复用本机已安装的 Java/Maven/MySQL/Node 及依赖缓存，Maven 使用本机离线 settings；不是第二台机器或完全空工具环境。数据库管理员仅为本次创建随机命名的临时空库与新账号，应用通过显式 DB_* 连接，不载入作者的应用环境脚本
+
+**实测汇总**
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 无 DB_* 的默认 clean verify | 20 项中 18 项通过、2 项 MySQL 测试跳过，0 失败、0 错误，BUILD SUCCESS |
+| 临时空库的 MySQL clean verify | 20 项全部通过，0 失败、0 错误、0 跳过，BUILD SUCCESS |
+| Checkstyle / JaCoCo | 问题数 0；行 117/121=96.69%，分支 24/24=100% |
+| 新副本前端 | npm ci、ESLint、14 项 Vitest、Vite 生产构建全部通过，lockfile 未修改 |
+| 真实代理读库 | http://127.0.0.1:15174/api/system/database，HTTP 200，code=OK、databaseReachable=true、probe=1；对应 JAR 18081，正文与响应头 requestId 均为 8f0b9137-77c4-4d94-a8ff-f959404754be |
+| Git 检查 | 四个路径由仓库 .gitignore:13 的 /other/runtime/ 匹配，runtime 已跟踪文件数 0；独立副本暂存差异空白检查通过 |
+| 结束状态 | 本次临时 JAR、Vite、数据库及账号均清理；本人正在运行的前后端与原有 MySQL 未停止 |
+
+**规则命中证据**：使用 git -c core.excludesFile=/dev/null check-ignore -v --no-index，得到以下路径与规则；不公开任何凭据内容
+
+| 路径 | 规则来源 | 规则 |
+| --- | --- | --- |
+| other/runtime/mysql/app.env | .gitignore:13 | /other/runtime/ |
+| other/runtime/mysql/root.cnf | .gitignore:13 | /other/runtime/ |
+| other/runtime/mysql/app.cnf | .gitignore:13 | /other/runtime/ |
+| other/runtime/issue9-configcheck/application-local.yml | .gitignore:13 | /other/runtime/ |
+
+**本轮发现并修正**：首次扩展测试时，循环内重复使用 when 配置已会抛异常的 mock，第二次配置触发第一次异常，造成 1 项测试错误；改为一次配置连续两次异常后重新从新副本完整执行，以上为修正后的通过结果，失败记录未删除
+
+**本地证据**：other/runtime/issue9-pr43-review/run-20261229-110142/evidence.json，及同目录 default-verify.log、mysql-verify.log、frontend-lint.log、frontend-test.log、frontend-build.log、backend.log、vite.log；源码副本的 backend/target 下有 Surefire、Checkstyle 和 JaCoCo 报告。首次失败记录在 run-20261229-110115/default-verify.log，均为已忽略的本地过程资料，不提交私有配置、运行产物或测试进程信息中的凭据
+
+**复核边界**：修订已落实不代表评审人已确认解决，不自行解决行内讨论或宣称正式批准；保持 #9 及草稿 PR 状态，待本人理解和组员复核。本轮 AI 使用见 A-015

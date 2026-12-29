@@ -1,5 +1,6 @@
 package cn.edu.hebut.yixing.system;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.TransientDataAccessResourceException;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -101,15 +104,36 @@ class SystemWebTest {
     @Test
     void sanitizesDatabaseAndUnexpectedErrors() throws Exception {
         String sensitive = "SELECT password FROM mysql.user; local-secret";
-        when(service.databaseStatus()).thenThrow(new DataAccessResourceFailureException(sensitive));
-        MvcResult database = mvc.perform(get("/api/system/database"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.code").value("DATABASE_UNAVAILABLE")).andReturn();
-        assertThat(database.getResponse().getContentAsString()).doesNotContain("SELECT", "local-secret", "mysql.user");
+        when(service.databaseStatus()).thenThrow(new DataAccessResourceFailureException(sensitive),
+                new TransientDataAccessResourceException(sensitive));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            MvcResult database = mvc.perform(get("/api/system/database"))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.code").value("DATABASE_UNAVAILABLE"))
+                    .andExpect(jsonPath("$.data").isEmpty())
+                    .andExpect(jsonPath("$.requestId").isNotEmpty()).andReturn();
+            jsonPath("$.requestId").value(database.getResponse().getHeader("X-Request-Id")).match(database);
+            assertThat(database.getResponse().getContentAsString())
+                    .doesNotContain("SELECT", "local-secret", "mysql.user", "stackTrace");
+        }
         MvcResult unexpected = mvc.perform(get("/api/system/test/unexpected"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR")).andReturn();
         assertThat(unexpected.getResponse().getContentAsString()).doesNotContain("password", "stackTrace", "private");
+    }
+
+    @Test
+    void treatsSqlErrorsAsSanitizedInternalErrorsInsteadOfDatabaseOutages() throws Exception {
+        when(service.databaseStatus()).thenThrow(new BadSqlGrammarException("private-task",
+                "SELECT password FROM private_table", new SQLException("local-secret SQL syntax error")));
+        MvcResult result = mvc.perform(get("/api/system/database"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.data").isEmpty())
+                .andExpect(jsonPath("$.requestId").isNotEmpty()).andReturn();
+        jsonPath("$.requestId").value(result.getResponse().getHeader("X-Request-Id")).match(result);
+        assertThat(result.getResponse().getContentAsString()).doesNotContain("SELECT", "password",
+                "private", "local-secret", "SQL syntax error", "BadSqlGrammarException", "stackTrace");
     }
 
     @Test

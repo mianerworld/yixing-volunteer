@@ -18,7 +18,7 @@ verify 依次执行静态检查、编译、JUnit/Mockito/H2 测试、JAR 打包�
 mvn clean verify
 ```
 
-启动真实后端前设置 DB_PASSWORD；其余环境变量见下表。先按 C 的脚本创建业务库，#9 只需存在一个可连接的空库，Mapper 以 SELECT 1 验证数据库读取，不创建或修改业务表
+启动真实后端前先创建空库和应用账号，再明确设置 DB_NAME、DB_USERNAME、DB_PASSWORD；完整步骤见[新副本空库启动指南](../docs/Issue9-新副本空库启动.md)。#9 的 Mapper 以 SELECT 1 验证数据库读取，不创建或修改业务表；C 的 database/01_schema.sql 从建表开始，不负责创建库或账号，不能用它替代建空库步骤
 
 运行打包后的 JAR 会启动 8080 端口的后端；在 backend/ 工作目录中会自动读取可选的 application-local.yml，也可以通过环境变量覆盖
 
@@ -54,11 +54,17 @@ java -jar target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar
 
 业务层可抛出 BusinessException(ApiError.CONFLICT) 等固定业务错误；参数错误、数据库失败、404/405/415、安全层 401/403 和未预期 500 使用同一结构。新增业务提示应扩展受控错误类型，不能把 exception.getMessage() 直接返回
 
+数据库连接或资源不可用异常（DataAccessResourceFailureException 及其子类、TransientDataAccessResourceException）返回 503 DATABASE_UNAVAILABLE；SQL 语法等其他未识别的数据访问错误走脱敏 500 INTERNAL_ERROR，已识别业务冲突仍由 BusinessException 返回 409，不将所有 DataAccessException 当作数据库停机
+
+异常分类依据 Spring Framework 6.2 的 [DataAccessResourceFailureException](https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/dao/DataAccessResourceFailureException.html) 和 [TransientDataAccessResourceException](https://docs.spring.io/spring-framework/docs/6.2.x/javadoc-api/org/springframework/dao/TransientDataAccessResourceException.html) 定义；本次修订与独立副本实测见[预审修订记录](../docs/Issue9-验证记录.md#pr-43-预审修订及独立副本复测)
+
 CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, role, tokenVersion)；不接受 X-User-Id、X-Role 或客户端字段作为身份。requireRole 做角色检查，账号状态、实时实名状态、数据归属和 JWT 校验仍由后续 #11–#14 实现，不把角色检查当作完整授权
 
 当前除了诊断路径外均要求已认证；没有默认 HTTP Basic 或表单登录，不生成 Spring 默认临时密码；/api/users/me 等业务接口未实现，匿名请求返回 401，不能将其理解为 #11 已完成
 
 前端已有 Vite /api 代理，默认后端地址 http://localhost:8080；若后端端口变化，在 frontend/.env.local 设置 API_TARGET。新增 [system.js](../frontend/src/api/system.js) 使用相同 request 客户端与统一响应，不修改已有三角色页面
+
+成员 C 独立服务默认库名 yixing、账号变量 DB_USER；本工程默认库名 yixing_volunteer、账号变量 DB_USERNAME。复用 C 的库时显式设置 DB_NAME=yixing 和 DB_USERNAME="$DB_USER"，密码与地址使用同一库的配置，不依赖默认值。C 服务占用 8080 时，#9 用 SERVER_PORT=8081，前端用 API_TARGET=http://127.0.0.1:8081；一个代理目标只对应一个独立 JAR，#9 不因此提供 C 的业务路由，也不提前合并业务模块，具体命令见新副本指南
 
 #### 测试与质量边界
 
