@@ -45,7 +45,8 @@ public class ActivityService {
     public record OrganizationDetail(long id, String status, Long effectiveVersionId, Long draftVersionId,
                                      Integer capacity, int registeredCount, Integer remainingCapacity,
                                      VersionView effectiveVersion, VersionView draftVersion,
-                                     Long applicationId, String applicationStatus, String summaryHtml, boolean summaryAllowed) {}
+                                     Long applicationId, String applicationStatus, String summaryHtml, boolean summaryAllowed,
+                                     OffsetDateTime summaryUpdatedAt) {}
     public record PublishedDetail(long id, long organizationId, long effectiveVersionId, String title,
                                   String category, String location, String descriptionHtml, int capacity,
                                   int registeredCount, int remainingCapacity, OffsetDateTime registrationDeadline,
@@ -361,12 +362,14 @@ public class ActivityService {
         Version effective = event.effectiveVersionId() == null ? null : db.version(event.effectiveVersionId());
         Version draft = event.draftVersionId() == null ? null : db.version(event.draftVersionId());
         Application pending = db.currentApplication(activityId);
+        String summary = ActivityMarkup.summary(db.summary(activityId));
         return new OrganizationDetail(activityId, effective == null ? "DRAFT" : "PUBLISHED",
                 event.effectiveVersionId(), event.draftVersionId(), effective == null ? null : effective.capacity(),
                 event.registeredCount(), effective == null ? null : effective.capacity() - event.registeredCount(),
                 view(effective), view(draft), pending == null ? null : pending.id(),
-                pending == null ? null : pending.status(), db.summary(activityId),
-                effective != null && !db.now().isBefore(effective.endTime()));
+                pending == null ? null : pending.status(), summary,
+                effective != null && !db.now().isBefore(effective.endTime()),
+                summary == null ? null : offset(db.summaryUpdatedAt(activityId)));
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -394,7 +397,8 @@ public class ActivityService {
         }
         if (html == null || html.length() > 20000) throw Problem.invalid();
         ActivityMarkup.references(html);
-        String clean = ActivityMarkup.clean(html);
+        String clean = ActivityMarkup.summary(html);
+        if (clean == null) throw new Problem(400, "EMPTY_SUMMARY", "请填写服务内容或实际成果，不能发布空总结");
         images.replaceSummary(activityId, identity.id(), clean);
         db.saveSummary(activityId, clean);
         return new Summary(activityId, clean, offset(db.summaryUpdatedAt(activityId)));

@@ -88,6 +88,7 @@ async function select(id) {
     selectedId.value = null
     detail.value = null
     history.value = []
+    summaryHtml.value = ''
     fill(null)
     return
   }
@@ -180,6 +181,33 @@ function submit() {
   })
 }
 
+async function publishSummary() {
+  if (busy.value || uploading.value || !selectedId.value || !detail.value?.summaryAllowed) return
+  const id = selectedId.value
+  const published = !!detail.value.summaryHtml
+  busy.value = true
+  notice.value = ''
+  try {
+    const saved = await api.saveSummary(id, { contentHtml: summaryHtml.value })
+    summaryHtml.value = saved.contentHtml
+    detail.value = {
+      ...detail.value,
+      summaryHtml: saved.contentHtml,
+      summaryUpdatedAt: saved.updatedAt,
+    }
+    activities.value = activities.value.map((item) =>
+      item.id === id
+        ? { ...item, summaryHtml: saved.contentHtml, summaryUpdatedAt: saved.updatedAt }
+        : item,
+    )
+    notice.value = published ? '总结修改已保存并公开。' : '活动总结已发布。'
+  } catch (error) {
+    notice.value = error.response?.data?.message || '总结未能确认保存，请保留正文并重试。'
+  } finally {
+    busy.value = false
+  }
+}
+
 onMounted(() => {
   if (!demo) run(() => refresh())
 })
@@ -251,25 +279,29 @@ onMounted(() => {
         </p>
         <button :disabled="busy || uploading" type="button" @click="copy()">建立修改草稿</button>
       </div>
-      <form
-        v-if="detail?.summaryAllowed"
-        class="panel"
-        @submit.prevent="
-          run(async () => {
-            await api.saveSummary(selectedId, { contentHtml: summaryHtml })
-            await refresh(selectedId)
-            notice = '活动总结已发布。'
-          })
-        "
-      >
+      <p v-if="effective && !detail?.summaryAllowed" class="panel">
+        活动结束后可发布总结，结束时间：{{
+          localTime(effective.endTime).replace('T', ' ')
+        }}（北京时间）。
+      </p>
+      <form v-if="detail?.summaryAllowed" class="panel" @submit.prevent="publishSummary">
         <h2>活动总结</h2>
+        <p role="status">
+          {{ detail.summaryHtml ? '已发布总结' : '尚未发布总结' }}
+          <span v-if="detail.summaryUpdatedAt">
+            · 最近更新 {{ localTime(detail.summaryUpdatedAt).replace('T', ' ') }}（北京时间）</span
+          >
+        </p>
+        <p>请记录服务内容与实际成果，不填写身份证号或上传核验资料。发布后会在活动详情公开。</p>
         <RichTextEditor
           v-model="summaryHtml"
           purpose="SUMMARY"
           :disabled="busy"
           @uploading="uploading = $event"
         />
-        <button type="submit" :disabled="busy || uploading">发布总结</button>
+        <button type="submit" :disabled="busy || uploading">
+          {{ detail.summaryHtml ? '保存总结修改' : '发布总结' }}
+        </button>
       </form>
       <section v-if="history.length" class="panel">
         <h2>审核历史</h2>

@@ -312,4 +312,52 @@ class ActivityServiceTest {
         verify(images).replaceSummary(101, 21, result.contentHtml());
         verify(db).saveSummary(101, result.contentHtml());
     }
+
+    @Test
+    void emptyOrExcessiveSummaryNeverChangesStoredContentOrImageReferences() {
+        when(db.now()).thenReturn(end);
+        for (String html : java.util.Arrays.asList(null, "", "<p> &nbsp;\u200b<br></p>",
+                "<script>danger()</script>", "x".repeat(20001))) {
+            assertEquals(400, assertThrows(Problem.class, () -> service.saveSummary(owner, 101, html)).status);
+        }
+        verify(db, never()).saveSummary(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verifyNoInteractions(images);
+    }
+
+    @Test
+    void summaryBeforeExactEndAndByForeignOrganizationNeverChangesOriginal() {
+        when(db.now()).thenReturn(end.minusNanos(1));
+        assertEquals(409, assertThrows(Problem.class,
+                () -> service.saveSummary(owner, 101, "<p>服务成果</p>")).status);
+        when(db.now()).thenReturn(end);
+        when(db.event(101, true)).thenReturn(new Event(101, 22, 3, 1001L, null));
+        assertEquals(403, assertThrows(Problem.class,
+                () -> service.saveSummary(owner, 101, "<p>其他组织修改</p>")).status);
+        verify(db, never()).saveSummary(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verifyNoInteractions(images);
+    }
+
+    @Test
+    void unpublishedActivityCannotReceiveSummaryEvenWhenItsDraftEnded() {
+        when(db.now()).thenReturn(end.plusDays(1));
+        when(db.event(101, true)).thenReturn(new Event(101, 21, 0, null, 1002L));
+        assertEquals(409, assertThrows(Problem.class,
+                () -> service.saveSummary(owner, 101, "<p>未发布活动</p>")).status);
+        verify(db, never()).saveSummary(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void summaryReloadReturnsCanonicalContentAndBeijingUpdateTimeForOwnedActivity() {
+        when(db.now()).thenReturn(end.plusDays(1));
+        when(db.event(101, false)).thenReturn(new Event(101, 21, 3, 1001L, null));
+        when(db.summary(101)).thenReturn("<p>服务<strong>成果</strong></p><script>x()</script>");
+        when(db.summaryUpdatedAt(101)).thenReturn(end);
+        var result = service.organizationDetail(owner, 101);
+        assertEquals("<p>服务<strong>成果</strong></p>", result.summaryHtml());
+        assertEquals(true, result.summaryAllowed());
+        assertEquals(end.atOffset(BEIJING), result.summaryUpdatedAt());
+        when(db.summary(101)).thenReturn("<p>&nbsp;</p>");
+        assertNull(service.organizationDetail(owner, 101).summaryHtml());
+        assertNull(service.organizationDetail(owner, 101).summaryUpdatedAt());
+    }
 }

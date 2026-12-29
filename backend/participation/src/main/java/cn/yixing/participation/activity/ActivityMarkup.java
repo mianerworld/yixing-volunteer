@@ -29,4 +29,13 @@ final class ActivityMarkup {
             catch (NumberFormatException error) { throw Problem.invalid(); }
         }).distinct().toList();
     }
+
+    static String summary(String html) {
+        String clean = clean(html);
+        if (clean == null) return null;
+        var body = Jsoup.parseBodyFragment(clean).body();
+        boolean text = body.text().codePoints().anyMatch(value -> !Character.isWhitespace(value)
+                && !Character.isSpaceChar(value) && Character.getType(value) != Character.FORMAT);
+        return text || !body.select("img").isEmpty() ? clean : null;
+    }
 }

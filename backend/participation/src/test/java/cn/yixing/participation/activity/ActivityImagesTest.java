@@ -100,4 +100,13 @@ class ActivityImagesTest {
             verifyNoInteractions(jdbc);
         }
     }
+
+    @Test void emptyLegacySummaryIsNotPresentedAsPublishedButPlatformImageCountsAsContent() {
+        for (String html : List.of("<p>&nbsp;\u200b<br></p>", "<script>x()</script>",
+                "<img src='/api/files/proofs/1'>")) {
+            assertEquals(null, ActivityMarkup.summary(html));
+        }
+        assertEquals("<img src=\"/api/files/activity-images/17\">",
+                ActivityMarkup.summary("<img src='/api/files/activity-images/17'>"));
+    }
 }
