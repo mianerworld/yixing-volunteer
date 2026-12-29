@@ -4,3 +4,6 @@ spring:
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
+security:
+  jwt:
+    secret-base64: dGVzdC1vbmx5LXlpeGluZy1rZXktbmV2ZXItdXNlLWluLXByb2R1Y3Rpb24=
