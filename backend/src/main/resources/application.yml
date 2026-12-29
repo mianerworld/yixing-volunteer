@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: yixing-volunteer-backend
+  config:
+    import: optional:file:./application-local.yml
+  datasource:
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:yixing_volunteer}?connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED}
+    username: ${DB_USERNAME:yixing_app}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 3000
+  jackson:
+    time-zone: Asia/Shanghai
+  sql:
+    init:
+      mode: never
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+logging:
+  pattern:
+    level: "%5p [requestId:%X{requestId:-}]"
