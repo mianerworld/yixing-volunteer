@@ -2,6 +2,12 @@
 
 Vue 3、Vite、JavaScript、Vue Router、Pinia、Element Plus、Axios。已安装 ECharts，统计模块按需引入。当前包含登录入口、两类注册入口、三种角色的首页路由和公共导航。标有“功能开发中”的页面仅用于验证路由，业务实现由对应 Issue 负责。
 
+## 公益之星（#5）
+
+志愿者登录后打开「公益之星」或 `/#/volunteer/stars`。默认显示北京时间本月榜。演示数据本月有三位志愿者同为 180 分钟，参与两次者第 1，另两人并列第 2，90 分钟者第 4。切到总榜，方** 的上月 120 分钟与本月 90 分钟合计为 210 分钟。更早月份可查看空状态。
+
+API 模式按 #38 请求 `GET /api/rankings?period=MONTH&month=YYYY-MM` 或 `GET /api/rankings?period=ALL`。后端按活动结束时间归月，仅汇总已确认服务，按分钟、次数降序计算竞赛排名。公开榜单项只允许返回 rank、脱敏的 displayName、totalMinutes、participationCount。前端只展示这些字段，真实响应需在 #7 联调时检查。
+
 ## 启动与验证
 
 推荐使用 Node.js 24 和 npm 11。从仓库根目录执行以下命令。Windows PowerShell 若禁用 npm.ps1，请改用 npm.cmd。
@@ -44,6 +50,8 @@ npm run dev
 在 `src/views/` 按模块添加页面，在 `src/api/` 添加相应请求。在 `src/navigation.js` 对应角色的已有菜单项增加 `component: () => import('./views/volunteer/ActivityList.vue')` 即可替换占位页（先创建该文件）。导航和路由共用该配置。替换活动管理、活动审核占位页时保留指向当前路径下 `history` 的链接。复用组件放在 `src/components/`，页面布局由 `src/layouts/PortalLayout.vue` 统一处理。
 
 ## AI 交互记录
+
+#5 使用 OpenAI Codex 对照 #39 原型和 #38 接口约定开发月榜、总榜、脱敏及模拟数据，编写 Vitest 用例。前端 15 项测试、ESLint 和构建通过。Chrome 核对 1280、390、320 像素布局及模拟接口的重试、切榜和迟到响应。真实接口与人工验收待补。
 
 #3 使用 OpenAI Codex（GPT-6）辅助搭建 Vue 工程、编写样式、路由和请求封装，并生成测试与联调说明。自动化检查覆盖安装、构建、角色导航及本地模拟接口。成员人工核验和本人修改待评审后据实补充。
 
