@@ -504,3 +504,10 @@
 | 验证依据 | 沿用 A-021 的默认 26 通过加 2 跳过、开启 MySQL 时 28 全通过、前端 35 项及 lint/构建；本轮未改变认证代码，不冒充重新执行这些测试；新增文件暂存后发现 9 个文件末尾多余空行，删除后重新检查；此前未跟踪文件未被工作区 diff 检查覆盖 |
 | 评审与验收边界 | PR 关联 #11，不使用自动关闭关键词；正文列出 JWT 密钥与业务表前置要求、未整合 C 独立服务导致活动业务接口 404、Windows 未验证及本人核验待办；按团队分工由 D 主审、C 核对账号表与会话边界，不代填批准或关闭 Issue |
 | 发布状态 | 本条在首次提交前记录授权及准备，实际提交号、推送、PR 链接和邀请结果在远端回读后追加，不将计划写成已发布 |
+
+**A-022 实际发布结果**
+
+- 26 个代码、测试和文档文件提交为 1e0bdb1df599d37431d1fc011f0a51825c3a35ea，推送到 origin/feature/issue-11-auth 并设置同名跟踪分支；用户 .gitignore 的工作区与索引均与发布前备份逐字节一致，未进入提交
+- GitHub 插件创建 PR 与邀请评审均返回 403 Resource not accessible by integration；使用本人已登录 Chrome 的正常创建与评审人选择控件完成，不读取登录凭据或修改权限
+- [PR #48：实现用户注册登录与 JWT 认证 #11](https://github.com/mianerworld/yixing-volunteer/pull/48) 已创建；REST 回读确认目标 main、head=1e0bdb1、state=open、draft=false，正文与准备内容一致，包含实际验证、配置要求、未验证范围和 AI 使用说明
+- 评审邀请回读确认 mianerworld 与 OrangeTrees-Code 均在 requested_reviewers，尚无通过结论，不合并 PR 或关闭 #11；本补充单独提交并推送同名分支，后续文档提交不改变认证代码与测试结果
