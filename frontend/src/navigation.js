@@ -85,6 +85,7 @@ export const pages = {
       icon: DataAnalysis,
       hint: '了解本组织的服务成果',
       issue: 6,
+      component: () => import('./views/DashboardView.vue'),
     },
     {
       path: 'profile',
@@ -117,6 +118,7 @@ export const pages = {
       icon: DataAnalysis,
       hint: '查看各组织的公益贡献',
       issue: 6,
+      component: () => import('./views/DashboardView.vue'),
     },
   ],
 }
