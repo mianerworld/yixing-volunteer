@@ -2,7 +2,7 @@
   "issue": 14,
   "base": "b6a3323f3bd0d8e0ceddc16c956265006d41cc58",
   "branch": "feature/issue-14-profile",
-  "scope": "Branch pushed after latest-main integration; PR creation blocked by GitHub integration 403; student manual acceptance and team review pending",
+  "scope": "PR #63 created through logged-in Chrome, targeting main; student manual acceptance and team review pending",
   "tools": {
     "java": "Amazon Corretto 21.0.12.1",
     "maven": "3.9.16",
@@ -630,7 +630,7 @@
   "originalUncommittedFilesAndGitignoreIndexPreserved": true,
   "studentManualAcceptance": "pending",
   "teamReview": "pending",
-  "published": false,
+  "published": true,
   "initialFrontend": {
     "tests": 94,
     "passed": 94,
@@ -1219,8 +1219,24 @@
     "branchPushed": true,
     "firstPushedCommit": "cbef049f992dff6cc9d6dc9571e4858b09f15841",
     "implementationCommit": "af2c7180ec3678a90ede14ef75930d24d56e1f54",
-    "pullRequestCreated": false,
-    "blocker": "GitHub API 403 Resource not accessible by integration",
-    "gatewayConnectivityRestored": true
+    "pullRequestCreated": true,
+    "gatewayConnectivityRestored": true,
+    "previousBlocker": "GitHub API 403 Resource not accessible by integration",
+    "blocker": null,
+    "pullRequestNumber": 63,
+    "pullRequestUrl": "https://github.com/mianerworld/yixing-volunteer/pull/63",
+    "creationMethod": "Chrome GitHub web UI",
+    "base": "main",
+    "state": "open",
+    "draft": false,
+    "headAtCreation": "c40a02238d26a7b241ad505ee028b7a746c6ded7",
+    "requestedReviewers": [
+      "mianerworld",
+      "jiaxinwei39-a11y",
+      "OrangeTrees-Code"
+    ],
+    "approvalsVerified": false,
+    "studentManualAcceptance": "pending",
+    "issueClosed": false
   }
 }

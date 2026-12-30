@@ -70,3 +70,28 @@
 | 当前阻塞 | 分支已推送、PR正文已准备，插件PR写入仍被GitHub集成拒绝；已向用户请求恢复仓库PR写入授权或连接已登录浏览器，结果未确认前不声称PR创建成功 |
 
 网络依据：[GitHub官方SSH443说明](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)、[Mihomo本地控制接口](https://wiki.metacubex.one/api/)；项目实际验证与学生人工验收边界保持A-046/A-048记录
+
+#### A-050 重连回调报错与仓库安装授权核对
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 用户反馈 | 重新连接GitHub后截图显示“缺少OAuth回调数据”，要求处理实际报错 |
+| 客户端日志 | 本次重连对应missing_redirect_url，不能据此认定授权回调成功；未打印或复制OAuth code、state或令牌 |
+| 当前工具实测 | 仓库读取仍成功，返回账号push=true；目标为公开仓库，读取成功不证明本次重连完成或集成具备PR写入能力 |
+| 安装范围 | list_installations仅返回wuzifa账号下的一个ChatGPT Codex Connector安装；列出该安装全部6个仓库，目标mianerworld/yixing-volunteer不在其中；未公开其他仓库名称 |
+| 修正先前建议 | 仅重新连接账号不能补齐目标仓库GitHub App安装访问；不能把ChatGPT只读GitHub应用、Codex开发流程和GitHub App安装范围混为一谈，也不依据公开仓库读取成功推断PR写入授权 |
+| 下一步 | 让目标仓库所有者mianerworld核对ChatGPT Codex Connector安装并授予该仓库所需访问，完成后再复查安装范围和PR创建；当前未改变授权、未扩大权限、未重复撤销/重连、未声称PR创建成功 |
+
+依据：[OpenAI连接与账号管理说明](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt)、[GitHub连接说明](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt)；以上范围结论来自当前插件实际返回，不用第三方故障案例代替本机证据
+
+#### A-051 按用户要求使用Chrome创建PR #63
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 用户授权 | 明确要求使用Chrome中已登录GitHub的标签页提交PR |
+| 浏览器连接 | 首次Chrome连接不可用；只读检查Chrome正在运行、控制扩展已启用、本机连接程序配置正确，重试后连接成功；没有安装/修复扩展或主机程序、没有修改浏览器设置或读取凭据 |
+| 创建操作 | 接管用户指定范围内已打开的GitHub标签页，打开main...feature/issue-14-profile比较页；确认可自动合并且无重复PR，填入已准备的标题、正文后通过网页提交 |
+| 实际结果 | [PR #63](https://github.com/mianerworld/yixing-volunteer/pull/63)创建成功，目标main，非草稿，创建时head为c40a022；随后补充本条文档并推送同分支 |
+| 评审邀请 | CODEOWNERS自动邀请mianerworld和jiaxinwei39-a11y；通过网页Request补邀OrangeTrees-Code，页面显示三位均待审，未代任何组员批准 |
+| 验证披露 | PR正文如实区分合入main后的53/48/99项及106项HTTP验证与初版浏览器证据；本轮只改发布文档，不声称再次运行功能测试或学生人工验收 |
+| 收尾 | 更新实现说明及机器证据中的PR链接/状态，保留原.gitignore索引和工作区、两份原AI记录；#14不自动关闭，不进行合并；PR附加到当前对话并保留Chrome页面 |

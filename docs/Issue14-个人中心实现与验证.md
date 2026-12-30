@@ -95,4 +95,8 @@ AI使用说明见 [本轮交互记录](AI交互记录-成员A-Issue14.md)
 
 合并后重新执行主后端55项（53通过/2原有跳过）、业务后端48项、前端99项，Checkstyle/ESLint/覆盖率门禁及API构建均通过；Vite提示统计看板集成后的大于500kB分块，构建退出0。使用新构建的两JAR再跑106项真实MySQL HTTP检查通过，临时资源清理完成。日志为`other/runtime/issue14/publish-*.log`及`publish-http/evidence.json`
 
-浏览器验证仍为初版b6a3323基线的记录，本次未重复浏览器操作，不扩大其证据范围。分支已成功推送至origin/feature/issue-14-profile，cbef049为首次推送头；GitHub插件恢复联网后创建PR实际返回403 Resource not accessible by integration，当前等待写入授权恢复或登录浏览器连接，尚无PR链接，#14保持打开
+浏览器验证仍为初版b6a3323基线的记录，本次未重复浏览器操作，不扩大其证据范围。分支已成功推送至origin/feature/issue-14-profile，cbef049为首次推送头；GitHub插件恢复联网后创建PR曾返回403 Resource not accessible by integration，后按用户要求使用已登录Chrome成功创建[PR #63](https://github.com/mianerworld/yixing-volunteer/pull/63)，目标main，非草稿；组长D、成员B和成员C均已收到评审邀请，#14保持打开
+
+#### PR发布结果
+
+[PR #63](https://github.com/mianerworld/yixing-volunteer/pull/63)已通过Chrome网页创建，可评审；主审mianerworld及专项jiaxinwei39-a11y、OrangeTrees-Code均为待审，没有伪造批准。正文包含最终验证结果、实现与验收说明、AI记录和证据链接；本轮只补充发布文档，不重新认定学生人工验收通过。插件网络故障及其403写入限制保持独立记录，没有把网页创建成功写作插件权限已修复
