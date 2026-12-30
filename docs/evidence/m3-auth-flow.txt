@@ -1,0 +1,40 @@
+d553291 + C | local.sh test
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+      Tests  40 passed (40)
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 47.05, "p90_ms": 72.11, "requests_per_second": 595.64, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 190.99, "p90_ms": 292.34, "requests_per_second": 286.66, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 60.99, "p90_ms": 97.67, "requests_per_second": 434.54, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+
+d553291 + C + #49 6d5c8c3 | CHECK_BROWSE=1 local.sh auth-test
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+#27 activity list and detail: 19 seats left, REGISTERED PASS
+#27-29 registration, duplicate, private detail, owner roster PASS
+#30 ownership, confirmation, replay, volunteer readback PASS
+#11 issuer -> participation: role, disabled, stale and renewed sessions PASS
+
+d553291 + C + #47 74d9d2a | CHECK_STATS=1 local.sh auth-test
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+#27-29 registration, duplicate, private detail, owner roster PASS
+#30 statistics: 270 min, 2 volunteers, 3 visits, 2 activities PASS
+#30 ownership, confirmation, replay, volunteer readback PASS
+#11 issuer -> participation: role, disabled, stale and renewed sessions PASS

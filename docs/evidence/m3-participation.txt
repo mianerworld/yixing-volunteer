@@ -1,0 +1,95 @@
+--- main c35976b + M3 changes ---
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+      Tests  34 passed (34)
+✓ built in 3.02s
+2026-12-30T01:10:49.528874+00:00 MySQL 8.4.4
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 122.35, "p90_ms": 187.01, "requests_per_second": 243.26, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 84.89, "p90_ms": 120.03, "requests_per_second": 685.97, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 51.4, "p90_ms": 85.59, "requests_per_second": 492.48, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+
+--- stats a670f49 + M3 changes ---
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+      Tests  34 passed (34)
+✓ built in 2.73s
+2026-12-30T01:10:51.113494+00:00 MySQL 8.4.4
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+P04 HTTP: 210 min, 2 volunteers, 2 visits, 1 activities; timeline 120, rankings and scoped dashboards PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+P04 HTTP: 270 min, 2 volunteers, 3 visits, 2 activities; timeline 180, rankings and scoped dashboards PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 68.93, "p90_ms": 106.39, "requests_per_second": 422.2, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 72.36, "p90_ms": 115.33, "requests_per_second": 754.06, "http_201": 20, "http_409": 80, "codes": {"OK": 20, "FULL": 80}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 53.8, "p90_ms": 90.01, "requests_per_second": 482.49, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+
+--- browse 37a300c + M3 changes ---
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+      Tests  46 passed (46)
+✓ built in 3.14s
+2026-12-30T01:10:52.204696+00:00 MySQL 8.4.4
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+B1 HTTP: public list and detail reflect last seat PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 105.52, "p90_ms": 146.45, "requests_per_second": 300.05, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 98.85, "p90_ms": 162.36, "requests_per_second": 568.12, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 67.56, "p90_ms": 130.31, "requests_per_second": 336.17, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+
+--- combined 37a300c + 9a10e1f (temporary integration) + M3 changes ---
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+      Tests  48 passed (48)
+✓ built in 3.95s
+2026-12-30T01:12:20.147025+00:00 MySQL 8.4.4
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+P04 HTTP: 210 min, 2 volunteers, 2 visits, 1 activities; timeline 120, rankings and scoped dashboards PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+P04 HTTP: 270 min, 2 volunteers, 3 visits, 2 activities; timeline 180, rankings and scoped dashboards PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+B1 HTTP: public list and detail reflect last seat PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 60.22, "p90_ms": 98.71, "requests_per_second": 454.47, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 93.74, "p90_ms": 130.57, "requests_per_second": 615.95, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 57.42, "p90_ms": 95.79, "requests_per_second": 460.75, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+
+Chrome: org_a roster 3 -> 甲 -> refresh 甲 -> submit 乙 PASS

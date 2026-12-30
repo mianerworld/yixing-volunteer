@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { roles } from '../navigation'
 import * as auth from '../api/auth'
 
-export const demo = (import.meta.env.VITE_AUTH_MODE ?? 'demo') === 'demo'
+export const demo = (import.meta.env.VITE_AUTH_MODE ?? 'api') === 'demo'
 const key = demo ? 'yixing.demoRole' : 'yixing.token'
 function normalizeProfile(user) {
   const role = user?.role?.toLowerCase()
