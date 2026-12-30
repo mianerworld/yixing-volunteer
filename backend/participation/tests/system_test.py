@@ -231,7 +231,76 @@ def draft_lifecycle():
     print("I10 SQL: concurrent draft, unique draft, stale PATCH, freeze and rejected copy PASS")
 
 
+def get(user, path):
+    return call(user, path, (200,), method="GET")[1]["data"]
+
+
+def check_statistics(confirmed):
+    # #47 returns only months with service records. Both seed activities end last month.
+    total, visits, events = (270, 3, 2) if confirmed else (210, 2, 1)
+    month = sql("SELECT DATE_FORMAT(end_time,'%Y-%m') FROM activity_version WHERE id=1001")[0]
+    dashboard = get(1, "statistics/dashboard?pageSize=1")
+    assert (dashboard["totalMinutes"], dashboard["volunteerCount"], dashboard["participationCount"],
+            dashboard["activityCount"]) == (total, 2, visits, events)
+    assert dashboard["monthlyTrend"] == [{"month": month, "totalMinutes": total}]
+    assert dashboard["categories"] == [{"category": "公益阅读", "totalMinutes": total}]
+    assert dashboard["details"]["total"] == events and len(dashboard["details"]["items"]) == 1
+    assert get(21, "statistics/dashboard")["totalMinutes"] == 210
+    assert get(22, "statistics/dashboard")["totalMinutes"] == total - 210
+    timeline = get(11, "users/me/timeline")
+    assert (timeline["totalMinutes"], timeline["participationCount"]) == (total - 90, visits - 1)
+    expected = [(102, 60, "绘本导读"), (101, 120, "图书归架")]
+    assert [(r["activityId"], r["minutes"], r["content"])
+            for r in timeline["records"]["items"]] == expected[-events:]
+    assert get(13, "users/me/timeline")["records"]["total"] == 0
+    for period in ("ALL", "MONTH&month=" + month):
+        ranking = get(None, "rankings?period=" + period)["items"]
+        assert [(r["rank"], r["totalMinutes"], r["participationCount"]) for r in ranking] == [
+            (1, total - 90, visits - 1), (2, 90, 1)]
+    print(f"P04 HTTP: {total} min, 2 volunteers, {visits} visits, {events} activities; "
+          f"timeline {total - 90}, rankings and scoped dashboards PASS")
+
+
+def check_personal_and_roster(activity, rid, state, minutes=None):
+    mine = get(11, f"users/me/registrations/{rid}")
+    assert (mine["activityId"], mine["status"], mine.get("minutes")) == (activity, state, minutes)
+    assert mine["registeredAt"] and mine["startTime"] and mine["endTime"] and mine["location"]
+    if minutes is None:
+        assert mine.get("content") is None
+    else:
+        assert mine["content"] == "绘本导读"
+    page = get(11, "users/me/registrations?status=" + state)
+    assert [r for r in page["items"] if r["id"] == rid] == [mine]
+    owner = 22 if activity == 102 else 21
+    roster = get(owner, f"activities/{activity}/registrations?status={state}&keyword=" + quote("甲"))
+    assert roster["total"] == 1
+    assert [(r["id"], r["status"]) for r in roster["items"]] == [(rid, state)]
+    print(f"T04: activity {activity} personal detail, filtered list and roster {state} PASS")
+
+
+def check_booking_lifecycle(rid):
+    check_personal_and_roster(203, rid, "UPCOMING")
+    if env.get("CHECK_BROWSE") == "1":
+        for row in (get(11, "activities/203"), next(r for r in get(11, "activities")["items"]
+                                                    if r["id"] == 203)):
+            assert (row["remainingCapacity"], row["availability"], row["myRegistrationStatus"]) == (
+                0, "FULL", "REGISTERED")
+        print("B1 HTTP: public list and detail reflect last seat PASS")
+    # Advance only the disposable fixture without waiting for wall-clock time.
+    sql("""UPDATE activity_version SET registration_deadline=NOW()-INTERVAL 2 HOUR,
+           start_time=NOW()-INTERVAL 1 HOUR,end_time=NOW()+INTERVAL 1 HOUR WHERE id=2203""")
+    check_personal_and_roster(203, rid, "ONGOING")
+    sql("UPDATE activity_version SET end_time=NOW()-INTERVAL 1 MINUTE WHERE id=2203")
+    check_personal_and_roster(203, rid, "PENDING")
+    call(21, f"registrations/{rid}/confirmation", (200,), {"attendance": "ABSENT"})
+    check_personal_and_roster(203, rid, "ABSENT")
+    assert sql("SELECT COUNT(*) FROM service_record WHERE registration_id=%s", (rid,)) == (0,)
+
+
 def functional():
+    check_personal_and_roster(102, 501, "PENDING")
+    if env.get("CHECK_STATS") == "1":
+        check_statistics(False)
     path = "registrations/501/confirmation"
     present = dict(attendance="PRESENT", minutes=60, content="绘本导读")
     call(None, path, (401,), present)
@@ -248,10 +317,15 @@ def functional():
                   FROM service_record JOIN registration ON registration_id=registration.id""") == (270, 2, 3)
     print("T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS")
     call(12, "users/me/registrations/501", (404,), method="GET")
-    row = call(11, "users/me/registrations/501", (200,), method="GET")[1]["data"]
-    assert row["minutes"] == 60 and row["status"] == "CONFIRMED"
+    check_personal_and_roster(102, 501, "CONFIRMED", 60)
+    if env.get("CHECK_STATS") == "1":
+        check_statistics(True)
     roster = "activities/101/registrations"
     call(22, roster, (403,), method="GET")
+    all_rows = get(21, roster)
+    assert all_rows["total"] == counts(101)[1] == 3
+    assert sorted(r["id"] for r in all_rows["items"]) == [498, 499, 500]
+    assert get(21, "activities/203/registrations")["total"] == 0
     result = call(21, roster + "?status=ABSENT&keyword=" + quote("丙"), (200,), method="GET")[1]["data"]
     assert result["total"] == 1 and result["items"][0]["id"] == 500
     assert not {"studentNumber", "passwordHash", "proofId", "minutes"}.intersection(result["items"][0])
@@ -264,6 +338,7 @@ def functional():
     call(12, "activities/203/registrations", (409,))
     call(21, f"registrations/{row['id']}/confirmation", (409,), present)
     assert counts(203) == (1, 1, 1)
+    check_booking_lifecycle(row["id"])
     print("T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS")
 
     for uid, minutes in [(1001, 1), (1002, 120), (1003, None), (1004, 60)]:
