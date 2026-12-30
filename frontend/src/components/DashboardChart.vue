@@ -23,10 +23,15 @@ function render() {
     data: props.rows.map((row) => (bar ? row.category : row.month)),
     axisLabel: { overflow: 'truncate', width: 84 },
   }
-  const value = { type: 'value', name: '人时', min: 0 }
+  const value = {
+    type: 'value',
+    name: '人时',
+    min: 0,
+    ...(bar ? { nameLocation: 'middle', nameGap: 30 } : {}),
+  }
   chart?.setOption(
     {
-      grid: { left: 14, right: 20, top: 35, bottom: 18, containLabel: true },
+      grid: { left: 14, right: 20, top: 35, bottom: bar ? 42 : 18, containLabel: true },
       tooltip: { trigger: 'axis', valueFormatter: (value) => value.toFixed(2) + ' 人时' },
       xAxis: bar ? value : category,
       yAxis: bar ? category : value,

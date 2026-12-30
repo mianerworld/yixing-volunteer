@@ -8,6 +8,7 @@ import {
   demoDashboard,
   emptyFilters,
   fetchDashboard,
+  fillTrendMonths,
   hours,
 } from '../api/dashboard'
 
@@ -26,7 +27,9 @@ async function load(page = 1) {
   error.value = ''
   try {
     const result = demo ? demoDashboard(params, admin) : await fetchDashboard(params)
-    if (request === latest) data.value = result
+    if (request === latest) {
+      data.value = { ...result, monthlyTrend: fillTrendMonths(result.monthlyTrend, params) }
+    }
   } catch (failure) {
     if (request === latest) {
       data.value = null

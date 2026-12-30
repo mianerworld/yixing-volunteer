@@ -21,6 +21,26 @@ export async function fetchDashboard(params) {
   return (await request.get('/statistics/dashboard', { params })).data
 }
 
+function monthIndex(value) {
+  const [year, month] = value.split('-').map(Number)
+  return year * 12 + month - 1
+}
+
+export function fillTrendMonths(rows, { startDate, endDate }) {
+  if (!rows.length) return []
+  const totals = new Map(rows.map(({ month, totalMinutes }) => [monthIndex(month), totalMinutes]))
+  const months = [...totals.keys()]
+  const first = startDate ? monthIndex(startDate) : Math.min(...months)
+  const last = endDate ? monthIndex(endDate) : Math.max(...months)
+  const result = []
+  for (let index = first; index <= last; index++) {
+    const year = String(Math.floor(index / 12)).padStart(4, '0')
+    const month = String((index % 12) + 1).padStart(2, '0')
+    result.push({ month: year + '-' + month, totalMinutes: totals.get(index) ?? 0 })
+  }
+  return result
+}
+
 // Fictional fixtures match the #6 acceptance example.
 const sample = [
   { volunteer: 11, activityId: 101, organizationId: 21, date: '2026-12-10', minutes: 120 },
