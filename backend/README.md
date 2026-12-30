@@ -73,11 +73,11 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 - JUnit/Mockito：身份可信来源、角色拒绝、数据库探测的真实调用与异常传播
 - Spring MVC：响应、参数校验、401/403、404/405/415、冲突、数据库与未预期异常脱敏，以及 requestId 一致性和线程清理
 - H2：真实 Spring 上下文与 MyBatis Mapper 的数据库读取，不将 H2 兼容模式冒充 MySQL
-- 设置 RUN_MYSQL_TESTS=true 后额外运行真实 MySQL Mapper 与会话时区测试；需提供 DB_PASSWORD，普通构建默认跳过这两项
+- 设置 RUN_MYSQL_TESTS=true 后额外运行真实 MySQL Mapper 与会话时区测试；需提供 DB_PASSWORD 和 JWT_SECRET_BASE64，普通构建默认跳过这两项
 - 实际 MySQL、前端 Vite 代理和故障恢复验证另记在本轮记录中
 - Checkstyle 在 validate 阶段检查生产和测试代码；JaCoCo 在 verify 生成 target/site/jacoco/index.html，并检查当前基础工程整体行覆盖率至少 50%
 - Surefire 显式使用 JaCoCo 生成的代理参数；verify 最后还要求 jacoco.exec、jacoco.xml 和 HTML 报告存在，覆盖率步骤缺失时构建必须失败，不能仅以测试通过判断质量检查已执行
-- #9 最终修订为默认 19 项通过、2 项跳过；#11 新增认证集成测试后默认 26 项通过、2 项跳过，启用真实 MySQL 时 28 项全部通过，实际结果见 #11 说明
+- #9 最终修订为默认 19 项通过、2 项跳过；#11 初版默认 26 项通过、2 项跳过；PR #48 修订增加外部数据源隔离回归后默认 27 项通过、2 项跳过，启用真实 MySQL 时 29 项全部通过，实际结果见 #11 说明
 - Windows 中文路径缺少执行数据的反馈、实际验证边界和跨平台核验命令见[覆盖率核验说明](../docs/Issue9-覆盖率核验.md)；本轮未在 Windows 上复测，不将本机中文路径通过等同 Windows 问题已复现或解决
 - 四个业务核心模块尚未全部实现；当前整体阈值不代表 #15 要求的四个核心模块分别达到 50%，后续须按模块记录真实结果
 

@@ -8,7 +8,7 @@ import { demo } from '../stores/user'
 
 const route = useRoute()
 const router = useRouter()
-const organization = computed(() => route.path === '/register/organization')
+const organization = computed(() => route.meta.registrationRole === 'ORGANIZATION')
 const username = ref('')
 const password = ref('')
 const confirmation = ref('')

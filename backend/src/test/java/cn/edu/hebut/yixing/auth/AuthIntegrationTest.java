@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.crypto.spec.SecretKeySpec;
+import javax.sql.DataSource;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,10 +13,13 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -35,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY, connection = EmbeddedDatabaseConnection.H2)
 @ActiveProfiles("test")
 class AuthIntegrationTest {
     private static final String PASSWORD = " fictitious-password-11 ";
@@ -47,9 +52,17 @@ class AuthIntegrationTest {
     private JdbcTemplate db;
     @Autowired
     private PasswordEncoder passwords;
+    @Autowired
+    private DataSource dataSource;
 
     @BeforeEach
-    void schema() {
+    void schema() throws Exception {
+        // Check the actual connection before any DDL, DELETE or fixture updates.
+        assertThat(dataSource).isInstanceOf(EmbeddedDatabase.class);
+        try (var connection = dataSource.getConnection()) {
+            String url = connection.getMetaData().getURL();
+            assertThat(url).matches("jdbc:h2:mem:[0-9a-fA-F-]{36}(;.*)?");
+        }
         db.execute("CREATE TABLE IF NOT EXISTS user_account (id BIGINT AUTO_INCREMENT PRIMARY KEY,"
                 + "username VARCHAR(32) NOT NULL UNIQUE,password_hash VARCHAR(255) NOT NULL,"
                 + "display_name VARCHAR(50) NOT NULL,role VARCHAR(20) NOT NULL,"

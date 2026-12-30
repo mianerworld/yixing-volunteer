@@ -92,3 +92,18 @@ RUN_MYSQL_TESTS=true mvn -B -f backend/pom.xml clean verify
 **官方依据**：[PBKDF2 参数与 PasswordEncoder](https://docs.spring.io/spring-security/reference/6.5/features/integrations/cryptography.html)、[Nimbus 对称密钥解码器](https://docs.spring.io/spring-security/reference/6.5/api/java/org/springframework/security/oauth2/jwt/NimbusJwtDecoder.html)、[时间校验器](https://docs.spring.io/spring-security/reference/6.5/api/java/org/springframework/security/oauth2/jwt/JwtTimestampValidator.html)
 
 本轮 AI 工作及人工待办见 [A-021](AI交互记录-成员A.md)
+
+#### PR #48 评审修订
+
+2026-12-30 根据 C 的三条行内意见及 D 的复审修改，原始 A-021 结果保留，上表为初版历史结果，本轮以以下结果为准
+
+- **认证测试隔离**：AuthIntegrationTest 使用 AutoConfigureTestDatabase 的 ANY 替换策略，固定选择 H2；首次 DDL/DELETE 前检查数据源为 EmbeddedDatabase，实际 JDBC URL 为框架生成的 UUID 内存库，不接受文件库或外部 MySQL 作为认证夹具
+- **外部配置回归**：新增 AuthDataSourceIsolationTest，通过高优先级动态属性指向独立外部库，运行实际初始化、重复注册和状态/版本修改用例后，外部预置账号仍为唯一一行且 ACTIVE；另用 SPRING_DATASOURCE_* 环境变量指定一次性 H2 文件库运行原 7 项认证用例，预置记录前后均为 1 行且内容未变
+- **注册角色**：路由 meta.registrationRole 显式记录 VOLUNTEER/ORGANIZATION，注册页不再比较原始 path；新增四项组件回归，标准和尾斜杠路径均核对真实渲染标题、提交角色和成功返回登录页；测试使用服务端渲染加实际 submit，不冒充新增浏览器点击验收
+- **启动指南**：更新 #9 新副本指南的分支、测试数量、JWT_SECRET_BASE64 安全生成/加载、空库诊断与注册前建业务表的区别；C 的 JWT_SECRET 不替代本工程配置
+
+**本轮结果**：默认 clean verify 共 29 项，27 通过、2 项 MySQL 专项跳过；随机 MySQL 8.4.13 空库中 29 项全部通过，Checkstyle 0、JaCoCo 整体门槛与报告存在检查通过；配置随机 JWT 密钥后 JAR 的 /api/system/database 返回 200、databaseReachable=true、probe=1，检查前后仍无业务表；临时库、账号和进程清理，既有服务与数据保留
+
+前端 ESLint、39 项 Vitest 和 API 模式构建通过；文档相对链接和 Shell 语法检查通过；本轮未新增 Windows、完整业务模块联调或学生人工验收
+
+证据保存于本地 other/runtime/issue11/revision48/，包括 backend-default.log、backend-mysql.log、external-file-test.log、empty-database-startup.log、frontend-test/lint/build.log 及 evidence.json；过程与失败修订见 [A-025 AI 辅助记录](AI交互记录-成员A-PR48修订.md)，修订提交后的组员复核仍待完成

@@ -4,12 +4,14 @@
 
 **前提**：Git、Java 21、Maven 3.9.16、运行中的 MySQL 8.4（启用 TLS）、Node 满足 frontend/package.json 的 engines、npm。以下 Shell 示例适用于 Bash/zsh，从本机已安装工具所在 PATH 执行；数据库管理员具有建库、建账号和授权权限
 
-**源码副本**：git clone 下载 PR #43 对应分支到新的 yixing-volunteer-issue9 目录，--branch 选择分支；cd 进入新副本。该目录名应尚不存在，不复制原工作区的 other/ 或私有配置
+**源码副本**：git clone 下载包含 #9 基础工程和 #11 认证修订的 PR #48 分支到新的 yixing-volunteer-issue9 目录，--branch 选择分支；cd 进入新副本。该目录名应尚不存在，不复制原工作区的 other/ 或私有配置
 
 ```sh
-git clone --branch feature/issue-9-backend https://github.com/mianerworld/yixing-volunteer.git yixing-volunteer-issue9
+git clone --branch feature/issue-11-auth https://github.com/mianerworld/yixing-volunteer.git yixing-volunteer-issue9
 cd yixing-volunteer-issue9
 ```
+
+合并 #48 后新成员应将 --branch 的值改为 main；若要复现 #9 原始验收，使用 #43 的历史提交及其对应文档，不能将旧版测试数量当作本分支结果
 
 #### 建空库、测试及启动
 
@@ -50,17 +52,34 @@ export DB_PASSWORD
 mysql --protocol=TCP --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USERNAME" --password --ssl-mode=REQUIRED "$DB_NAME" --execute="SELECT DATABASE() AS db_name, CURRENT_USER() AS db_account, 1 AS probe;"
 ```
 
-默认构建不依赖真实库：mvn -f 选择 backend/pom.xml；clean 清理该工程 target，不改数据库；verify 执行 Checkstyle、编译、测试、打包、JaCoCo 检查及覆盖率产物存在检查。首次需联网，使用自己的 Maven settings 或默认 Central，不复制作者的绝对路径。RUN_MYSQL_TESTS=false 仅对该次命令生效，默认结果为 19 项通过、2 项跳过
+默认构建不依赖真实库：mvn -f 选择 backend/pom.xml；clean 清理该工程 target，不改数据库；verify 执行 Checkstyle、编译、测试、打包、JaCoCo 检查及覆盖率产物存在检查。首次需联网，使用自己的 Maven settings 或默认 Central，不复制作者的绝对路径。RUN_MYSQL_TESTS=false 仅对该次命令生效，当前 #11 修订分支默认结果为 27 项通过、2 项跳过，共 29 项；认证测试强制替换为独立 H2 内存库，写入前检查实际连接，不使用此处配置的 MySQL 账号表
 
 ```sh
 RUN_MYSQL_TESTS=false mvn -f backend/pom.xml clean verify
 ```
 
-开启真实 MySQL 专项测试时，使用当前终端配置连接空库；应为 21 项通过、无失败、无跳过，其中包括 SQL 错误返回 500 和复制本地示例后环境变量仍生效的回归测试；覆盖率检查方法见[核验说明](Issue9-覆盖率核验.md)
+**先配置 JWT 密钥**：从 #11 起，开启 MySQL 专项测试和启动 JAR 都必须提供 JWT_SECRET_BASE64；test profile 的已知测试密钥不会提供给 mysql profile 或运行中的 JAR。下面从新副本根目录生成独立的 32 字节随机密钥，Base64 编码后写入 Git 忽略目录；umask 077 限制新文件只允许本人访问，子 Shell 结束后不改变终端原 umask，已有密钥文件不覆盖，不输出密钥；source 将文件中的 export 加载到当前终端，后续 Maven/Java 子进程继承。不要复制作者密钥；详细规则见 [#11 安全配置与启动](Issue11-认证实现与验证.md#启动与复现)
+
+```sh
+(
+  umask 077
+  mkdir -p other/runtime/issue11
+  if [ ! -e other/runtime/issue11/jwt.env ]; then
+    printf 'export JWT_SECRET_BASE64=%s\n' "$(openssl rand -base64 32)" > other/runtime/issue11/jwt.env
+  fi
+)
+source other/runtime/issue11/jwt.env
+```
+
+mkdir -p 创建缺失目录；if 的 -e 检查文件是否存在，! 取反；openssl rand -base64 32 生成并编码 32 字节随机数，$(...) 将输出作为 printf 的参数，%s 插入字符串、\n 换行，> 写入新文件；私有文件仅本机使用，不进入 Git。新终端需要重新 source，普通离线构建使用 test 配置而不要求此运行密钥
+
+开启真实 MySQL 专项测试时，使用当前终端配置连接空库和刚加载的 JWT 密钥；应为 29 项通过、无失败、无跳过，其中包括 SQL 错误返回 500 和复制本地示例后环境变量仍生效的回归测试；覆盖率检查方法见[核验说明](Issue9-覆盖率核验.md)
 
 ```sh
 RUN_MYSQL_TESTS=true mvn -f backend/pom.xml clean verify
 ```
+
+**空库与业务表边界**：上述 MySQL 专项及 /api/system/database 仅做连接、SELECT 1 和会话配置检查，空库即可通过；注册、登录和 /api/users/me 使用 user_account，必须先由维护者在尚无业务表的目标库执行 [database/01_schema.sql](../database/01_schema.sql)，应用账号保持 CRUD 权限，不授予建表权限。已有业务库先核对结构，禁止重复导入建表或演示数据；表未准备不能将诊断通过写为认证通过
 
 SERVER_PORT=8081 仅覆盖本次进程的后端端口，避免与 C 的默认 8080 冲突；java -jar 启动本次构建的 JAR，保持终端运行。这里从仓库根目录运行，不要求任何 application-local.yml 文件
 
@@ -117,7 +136,7 @@ export DB_USERNAME="$DB_USER"
 unset DB_URL
 ```
 
-启动 #9 仍用上面的 SERVER_PORT=8081 命令；它不需要 C 的 JWT_SECRET，也不会代替 C 的认证服务。每个 Vite 实例的 /api 只指向一个 JAR；并行查看两套服务时，用两个前端进程、不同 Vite 端口和各自 API_TARGET，不将两套服务路由自动拼接。同机端口已被占用时选另一个空闲端口，并同步修改 SERVER_PORT、API_TARGET 和验收 URL
+启动 #9 仍用上面的 SERVER_PORT=8081 命令；当前 #11 分支必须加载上面的 JWT_SECRET_BASE64；C 独立服务的 JWT_SECRET 不是同一配置，不能直接替代，也不能据此认定两套认证已联调。每个 Vite 实例的 /api 只指向一个 JAR；并行查看两套服务时，用两个前端进程、不同 Vite 端口和各自 API_TARGET，不将两套服务路由自动拼接。同机端口已被占用时选另一个空闲端口，并同步修改 SERVER_PORT、API_TARGET 和验收 URL
 
 **退出与结果边界**：在本次 Vite 和 JAR 终端分别 Ctrl+C，仅停止对应进程；不关闭已有 MySQL、不删除数据库。新副本验证可以复用已安装工具及 Maven/npm 缓存，不等于在另一台完全空机器部署；本轮实测结果另记在[验证记录](Issue9-验证记录.md)，人工反馈仍与 AI 实测分开记录
 

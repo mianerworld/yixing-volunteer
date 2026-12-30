@@ -20,6 +20,7 @@ const routes = [
       issue: 11,
       hint: '注册账号后，登录并提交认证资料',
       guest: true,
+      registrationRole: role.toUpperCase(),
     },
   })),
   ...Object.keys(roles).map((role) => ({
