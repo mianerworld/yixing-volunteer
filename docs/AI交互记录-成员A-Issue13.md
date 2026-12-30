@@ -37,3 +37,7 @@
 - 暂存差异检查发现HTTP脚本末尾多余空行，删除后通过；脚本增加source_commit元数据以区分原开发基线与实际联调源码，没有修改管理业务实现
 - 最新main组合重新clean verify：主后端46项（44通过、2默认跳过），报名后端随#57增加为12项且全部通过，Checkstyle及覆盖率门槛通过；发布前90项真实HTTP检查再次通过，临时资源清理；前端59项及Chrome结果沿用前轮相同页面实现，未冒称本轮重跑
 - 发布前联调日志：other/runtime/issue13/publish-backend.log、publish-participation.log、publish-http-run.log及publish-http-20261230/evidence.json
+
+- 实际git push -u成功，远端同名分支建立跟踪；GitHub插件创建PR返回403 Resource not accessible by integration，改用已登录Chrome正常创建表单，不读取凭据或修改权限
+- 已创建[PR #60：管理员用户管理与权限控制](https://github.com/mianerworld/yixing-volunteer/pull/60)；REST回读确认open、draft=false、目标main、来源feature/issue-13-user-management，创建时head=eb54a6d，正文与准备内容一致；mianerworld、OrangeTrees-Code、jiaxinwei39-a11y均在requested_reviewers，邀请不代表批准
+- 实现提交f30cc3a、main整合56a92c6及验证补记eb54a6d均已推送；本次再单独提交PR链接和发布结果文档，不修改已验证业务代码，不合并PR或关闭#13；原三份未提交文件保持，人工理解与验收仍待本人完成

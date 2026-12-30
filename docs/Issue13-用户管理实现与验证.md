@@ -1,6 +1,6 @@
 ### Issue #13 用户管理实现与验证
 
-**状态**：从最新 main `1c483832143d0845279c9bf16345c23be296593e` 创建 `feature/issue-13-user-management`，本地实现与 AI 验证完成；用户已授权提交、推送及创建 PR，发布结果见AI记录A-043；人工验收和组员评审待完成，#13保持开放
+**状态**：从最新 main `1c483832143d0845279c9bf16345c23be296593e` 创建 `feature/issue-13-user-management`，本地实现与 AI 验证完成；已提交推送并创建[PR #60](https://github.com/mianerworld/yixing-volunteer/pull/60)，发布结果见AI记录A-043；人工验收和组员评审待完成，#13保持开放
 
 关联 [接口约定](接口约定.md)、[AI记录A-042](AI交互记录-成员A-Issue13.md)、[脱敏证据](evidence/issue13-user-management-a.json)
 

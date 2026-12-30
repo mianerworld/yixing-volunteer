@@ -2,7 +2,7 @@
   "issue": 13,
   "base": "1c483832143d0845279c9bf16345c23be296593e",
   "branch": "feature/issue-13-user-management",
-  "status": "validated local implementation; publication tracked in AI record A-043",
+  "status": "published for review; human acceptance pending",
   "actor": "AI-assisted, not student manual acceptance",
   "backend": {
     "tests": 46,
@@ -562,5 +562,6 @@
     "temporaryResourcesCleaned": true,
     "evidence": "other/runtime/issue13/publish-http-20261230/evidence.json",
     "frontendAndBrowser": "previous verified unchanged page implementation"
-  }
+  },
+  "pullRequest": "https://github.com/mianerworld/yixing-volunteer/pull/60"
 }
