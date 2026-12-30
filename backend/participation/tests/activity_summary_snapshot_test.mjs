@@ -10,6 +10,7 @@ assert.equal(env.DB_PORT, '23318')
 const mysql = process.env.YIXING_MYSQL_EXE || 'C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe'
 const args = ['--no-defaults', '--host=127.0.0.1', '--port=23318', '--user=root', '--database=yixing_b_test', '--default-character-set=utf8mb4', '-N', '-B']
 const sql = input => execFileSync(mysql, args, { input, encoding: 'utf8' })
+const mysqlVersion = sql('SELECT VERSION();').trim()
 async function call(path, token, method = 'GET', body, expected = 200) {
   const response = await fetch('http://127.0.0.1:23818/api/' + path, { method,
     headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), 'Content-Type': 'application/json' },
@@ -50,7 +51,7 @@ try {
 } finally { await finished }
 assert.equal(writerError, '')
 assert.ok(versions.size > 1, 'must observe multiple committed writer revisions')
-const evidence = { testedAt: new Date().toISOString(), activityId: id, mode: 'isolated MySQL 8.0.46 + participation-demo', writerUpdates: 200, detailReads: 100,
+const evidence = { testedAt: new Date().toISOString(), activityId: id, mode: `isolated MySQL ${mysqlVersion} + participation-demo`, writerUpdates: 200, detailReads: 100,
   observedVersions: versions.size, minVersion: Math.min(...versions), maxVersion: Math.max(...versions), result: 'PASS: every observed text/timestamp pair matched',
   scope: 'One MySQL writer session and HTTP reader, fictional fixture; not exhaustive concurrency schedules; not formal A authentication' }
 writeFileSync('docs/evidence/activity-summary-snapshot-b.json', JSON.stringify(evidence, null, 2) + '\n')

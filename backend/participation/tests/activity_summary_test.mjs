@@ -14,6 +14,7 @@ const checks = []
 const sql = command => execFileSync(process.env.YIXING_MYSQL_EXE || 'C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe',
   ['--no-defaults', '-h127.0.0.1', '-P23318', '-uroot', '--default-character-set=utf8mb4', '-N', '-B'],
   { input: 'USE yixing_b_test; ' + command, encoding: 'utf8' }).trim()
+const mysqlVersion = sql('SELECT VERSION();')
 
 async function call(path, token, method = 'GET', body, status = 200) {
   const response = await fetch(root + path, {
@@ -114,7 +115,7 @@ const final = await call(`activities/${a}`)
 for (const field of ['proof', 'storageKey', 'ownerUserId', 'certificate', 'credential']) assert.ok(!JSON.stringify(final).includes(field))
 await call(proofPath, null, 'GET', undefined, 404)
 checks.push('公开详情仅成果字段，无证明、磁盘路径等字段，PROOF图片入口对本人/管理员/匿名均404')
-const evidence = { testedAt: new Date().toISOString(), mode: 'isolated MySQL 8.0.46 + participation-demo',
+const evidence = { testedAt: new Date().toISOString(), mode: `isolated MySQL ${mysqlVersion} + participation-demo`,
   fixtures: { activityA: a, activityB: b, future, unpublished: draft, imageA: imageA.readPath, imageB: imageB.readPath },
   checks, passed: checks.length, formalAuth: '待A完成后联调，未验证' }
 writeFileSync('docs/evidence/activity-summary-b.json', JSON.stringify(evidence, null, 2) + '\n')
