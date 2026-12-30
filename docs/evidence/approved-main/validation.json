@@ -1,6 +1,6 @@
 {
-  "testedAt": "2026-12-30T15:30:50.103Z",
-  "baseMain": "73594a1",
+  "testedAt": "2026-12-30T15:35:02.259Z",
+  "baseMain": "4cbb3f4",
   "approvedSource": "cfc4fee",
   "inherited": [
     "#50 (#19)",
@@ -21,8 +21,8 @@
   },
   "backend": {
     "auth": {
-      "tests": 46,
-      "passed": 44,
+      "tests": 55,
+      "passed": 53,
       "skipped": 2,
       "cleanVerify": "PASS"
     },
@@ -35,8 +35,8 @@
     }
   },
   "frontend": {
-    "testFiles": 20,
-    "tests": 106,
+    "testFiles": 21,
+    "tests": 118,
     "failures": 0,
     "lint": "PASS, zero warnings",
     "build": "PASS",
@@ -44,11 +44,12 @@
   },
   "http": {
     "realVerificationRequests": 71,
-    "statisticsSummaryRequests": 28,
+    "statisticsSummaryRequests": 30,
     "result": "PASS",
     "mysqlVersion": "8.0.46",
     "formalLogin": true,
-    "participationDemo": false
+    "participationDemo": false,
+    "totalRequests": 101
   },
   "browser": "Not rerun; original screenshots keep their original evidence scope",
   "runtime": {
@@ -63,10 +64,43 @@
   },
   "jars": {
     "auth": {
-      "sha256": "4a1d0769baa6b833151cf0b619b1060f7495ffbdc71f51e27650fe794838189e"
+      "sha256": "314e431ae38a13960bfb523fed040d018a1bd0d812215bf57d7063a7afcd6bce"
     },
     "business": {
       "sha256": "4742c4e4a2bf5b501c0faa90b893632d7408abb49f6714621b34a0ef3fe5efb6"
     }
+  },
+  "previousValidatedBase": {
+    "main": "73594a1",
+    "auth": {
+      "tests": 46,
+      "passed": 44,
+      "skipped": 2,
+      "cleanVerify": "PASS"
+    },
+    "frontend": {
+      "testFiles": 20,
+      "tests": 106,
+      "failures": 0,
+      "lint": "PASS, zero warnings",
+      "build": "PASS",
+      "existingWarning": "Vite chunk size over 500kB; no size optimization claimed"
+    },
+    "http": {
+      "realVerificationRequests": 71,
+      "statisticsSummaryRequests": 30,
+      "result": "PASS",
+      "mysqlVersion": "8.0.46",
+      "formalLogin": true,
+      "participationDemo": false,
+      "totalRequests": 101
+    }
+  },
+  "scopeAfterLatestMain": "Merged #63 without conflicts; business sources unchanged from 62-test clean verify. Auth and frontend rerun, then both HTTP workflows fully rerun with latest auth JAR.",
+  "shutdown": {
+    "dataRetained": true,
+    "ownedPortsClosed": true,
+    "oldDatabasesUntouched": true,
+    "stoppedAt": "2026-12-30T15:34:57.7707437Z"
   }
 }

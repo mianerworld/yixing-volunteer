@@ -98,3 +98,8 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 已有#12库由维护者检查后执行一次`database/05_user_role_change.sql`，空库新版01已包含归档表，不重复执行05；原资料在角色变更事务中归档且不对外提供查询接口，已有业务账号拒绝互转
 
 [启动、迁移、权限矩阵与实际结果](../docs/Issue13-用户管理实现与验证.md) · [AI记录](../docs/AI交互记录-成员A-Issue13.md)
+#### Issue #14 本人普通资料
+
+`GET /api/users/me/profile` 为有效志愿者/组织本人读取显示名、联系方式和账号状态；`PATCH /api/users/me` 仅修改显示名和联系方式，不接收目标账号ID、角色或实名字段。既有登录和 `GET /api/users/me` 仍不包含联系方式
+
+复用现有 `user_account.display_name/contact`，本轮没有SQL迁移或新增依赖。实现、字段边界、106项真实HTTP检查及学生人工验收步骤见 [Issue14-个人中心实现与验证](../docs/Issue14-个人中心实现与验证.md)

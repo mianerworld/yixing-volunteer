@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-12-30T15:28:51.150Z",
+  "testedAt": "2026-12-30T15:33:41.152Z",
   "mysqlVersion": "8.0.46",
   "database": "yixing_rv_553d3dff_test",
   "requestCount": 71,
@@ -101,31 +101,31 @@
       "actual": 415
     },
     {
-      "path": "files/proofs/4",
+      "path": "files/proofs/7",
       "method": "GET",
       "expected": 401,
       "actual": 401
     },
     {
-      "path": "files/proofs/4",
+      "path": "files/proofs/7",
       "method": "GET",
       "expected": 403,
       "actual": 403
     },
     {
-      "path": "files/proofs/4",
+      "path": "files/proofs/7",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "files/proofs/4",
+      "path": "files/proofs/7",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "files/activity-images/4",
+      "path": "files/activity-images/7",
       "method": "GET",
       "expected": 404,
       "actual": 404
@@ -155,13 +155,13 @@
       "actual": 200
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
@@ -179,7 +179,7 @@
       "actual": 201
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 409,
       "actual": 409
@@ -191,13 +191,13 @@
       "actual": 200
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 409,
       "actual": 409
@@ -221,37 +221,37 @@
       "actual": 201
     },
     {
-      "path": "activities/4",
+      "path": "activities/7",
       "method": "GET",
       "expected": 404,
       "actual": 404
     },
     {
-      "path": "activities/4/review-applications",
+      "path": "activities/7/review-applications",
       "method": "POST",
       "expected": 201,
       "actual": 201
     },
     {
-      "path": "admin/activity-review-applications/3",
+      "path": "admin/activity-review-applications/5",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "admin/activity-review-applications/3/decision",
+      "path": "admin/activity-review-applications/5/decision",
       "method": "POST",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "files/activity-images/5",
+      "path": "files/activity-images/8",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "activities/4/registrations",
+      "path": "activities/7/registrations",
       "method": "POST",
       "expected": 403,
       "actual": 403
@@ -263,13 +263,13 @@
       "actual": 201
     },
     {
-      "path": "activities/4/registrations",
+      "path": "activities/7/registrations",
       "method": "POST",
       "expected": 403,
       "actual": 403
     },
     {
-      "path": "admin/users/9/verification",
+      "path": "admin/users/15/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
@@ -287,25 +287,25 @@
       "actual": 201
     },
     {
-      "path": "admin/users/9/verification",
+      "path": "admin/users/15/verification",
       "method": "PATCH",
       "expected": 409,
       "actual": 409
     },
     {
-      "path": "admin/users/9/verification",
+      "path": "admin/users/15/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "activities/4/registrations",
+      "path": "activities/7/registrations",
       "method": "POST",
       "expected": 201,
       "actual": 201
     },
     {
-      "path": "activities/4/registrations",
+      "path": "activities/7/registrations",
       "method": "POST",
       "expected": 409,
       "actual": 409
@@ -317,7 +317,7 @@
       "actual": 200
     },
     {
-      "path": "activities/4",
+      "path": "activities/7",
       "method": "GET",
       "expected": 200,
       "actual": 200
@@ -329,25 +329,25 @@
       "actual": 201
     },
     {
-      "path": "activities/5",
+      "path": "activities/8",
       "method": "GET",
       "expected": 404,
       "actual": 404
     },
     {
-      "path": "activities/5/review-applications",
+      "path": "activities/8/review-applications",
       "method": "POST",
       "expected": 201,
       "actual": 201
     },
     {
-      "path": "admin/activity-review-applications/4",
+      "path": "admin/activity-review-applications/6",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "admin/activity-review-applications/4/decision",
+      "path": "admin/activity-review-applications/6/decision",
       "method": "POST",
       "expected": 200,
       "actual": 200
@@ -377,7 +377,7 @@
       "actual": 403
     },
     {
-      "path": "activities/5/registrations",
+      "path": "activities/8/registrations",
       "method": "POST",
       "expected": 403,
       "actual": 403
@@ -389,13 +389,13 @@
       "actual": 200
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "admin/users/9/verification",
+      "path": "admin/users/15/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
@@ -407,7 +407,7 @@
       "actual": 201
     },
     {
-      "path": "activities/5/registrations",
+      "path": "activities/8/registrations",
       "method": "POST",
       "expected": 201,
       "actual": 201
@@ -442,16 +442,16 @@
   "bootstrap": "One newly registered account made ADMIN by isolated setup SQL only; not an admin-management implementation.",
   "fixtures": {
     "users": {
-      "admin": 7,
-      "org": 8,
-      "vol": 9,
-      "other": 10,
-      "ui_org": 11,
-      "ui_vol": 12
+      "admin": 13,
+      "org": 14,
+      "vol": 15,
+      "other": 16,
+      "ui_org": 17,
+      "ui_vol": 18
     },
     "activities": [
-      4,
-      5
+      7,
+      8
     ]
   },
   "scope": "A authentication/verification + C/B business JARs through actual Vite proxy; no participation-demo; not single-JAR deployment or MySQL8.4 validation."

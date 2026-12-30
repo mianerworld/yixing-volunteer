@@ -34,6 +34,8 @@ for (const name of ['admin', 'org', 'vol', 'ui_org']) {
   tokens[name] = result.accessToken
 }
 const { admin, org, vol, ui_org: unverified } = tokens
+await call('users/me/profile', org)
+await call('users/me/profile', vol)
 const activityId = fixture.firstActivityId
 assert.ok(Number.isSafeInteger(activityId) && activityId > 0)
 await call('users/me/timeline', null, 'GET', undefined, 401)
@@ -92,7 +94,7 @@ assert.equal((await call('users/me/timeline', vol)).totalMinutes, 60)
 mkdirSync('docs/evidence/approved-main', { recursive: true })
 const evidence = { testedAt: new Date().toISOString(), result: 'PASS', requestCount: checks.length,
   mysqlVersion: sql('SELECT VERSION();'), checks, expectedMinutes: 60,
-  verified: ['真实登录令牌仅签发ver，无tokenVersion；时间轴和组织/管理员看板均200',
+  verified: ['同步个人中心后普通资料接口和实名接口均经认证服务正常读取', '真实登录令牌仅签发ver，无tokenVersion；时间轴和组织/管理员看板均200',
     '匿名统计401、错误角色/未实名组织/跨组织403，公开排行榜200',
     '新隔离库历史活动经真实组织服务确认形成60分钟数据，时间轴和看板一致且组织隔离',
     '真实图文总结保存与匿名回读正文、更新时间一致，成果图可公开读取',

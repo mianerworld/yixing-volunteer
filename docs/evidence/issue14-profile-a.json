@@ -1,0 +1,1242 @@
+{
+  "issue": 14,
+  "base": "b6a3323f3bd0d8e0ceddc16c956265006d41cc58",
+  "branch": "feature/issue-14-profile",
+  "scope": "PR #63 created through logged-in Chrome, targeting main; student manual acceptance and team review pending",
+  "tools": {
+    "java": "Amazon Corretto 21.0.12.1",
+    "maven": "3.9.16",
+    "node": "24.22.2",
+    "npm": "11.19.1",
+    "mysqlClient": "8.4.13",
+    "git": "2.39.5",
+    "python": "3.15.0",
+    "vue": "3.x existing lockfile",
+    "ai": "Codex, session model GPT-6; client build not exposed"
+  },
+  "backend": {
+    "tests": 55,
+    "passed": 53,
+    "skipped": 2,
+    "failed": 0,
+    "checkstyle": 0,
+    "coverage": {
+      "yixing-volunteer-backend": {
+        "BRANCH": {
+          "covered": 288,
+          "missed": 60
+        },
+        "LINE": {
+          "covered": 633,
+          "missed": 38
+        }
+      },
+      "cn/edu/hebut/yixing/profile": {
+        "BRANCH": {
+          "covered": 24,
+          "missed": 2
+        },
+        "LINE": {
+          "covered": 41,
+          "missed": 0
+        }
+      }
+    }
+  },
+  "participation": {
+    "tests": 48,
+    "passed": 48,
+    "checkstyle": 0,
+    "coverageGatePassed": true,
+    "codeChanged": false
+  },
+  "frontend": {
+    "tests": 99,
+    "passed": 99,
+    "profileTests": 12,
+    "lintErrors": 0,
+    "lintWarnings": 0,
+    "apiBuildPassed": true
+  },
+  "mysqlHttp": {
+    "base": "b6a3323f3bd0d8e0ceddc16c956265006d41cc58",
+    "checks": [
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/25",
+        "status": 404,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/25/profile",
+        "status": 404,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile?userId=25",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/registrations",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "activities",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "activities/104/review-applications",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "activities/104/review-applications",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "PATCH"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "PATCH"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/profile",
+        "status": 200,
+        "method": "GET"
+      }
+    ],
+    "passed": true,
+    "both_roles_persistence_partial_update_and_no_reverification": true,
+    "invalid_and_cross_user_requests_preserve_sql_snapshot": true,
+    "concurrent_partial_patches_and_real_jar_restart_persistence": true,
+    "real_name_change_pending_blocks_registration_and_activity_publication_until_approved": true,
+    "disabled_and_revoked_sessions_cannot_read_or_write_profile": true,
+    "http_checks": 106,
+    "temporary_database_user_processes_cleaned": true
+  },
+  "browser": {
+    "executor": "AI browser automation",
+    "browser": "ChatGPT in-app browser",
+    "studentManualAcceptance": false,
+    "passed": true,
+    "checks": [
+      "volunteer ordinary profile saved and persisted after full reload",
+      "blank display name rejected and original data retained on reread",
+      "contact cleared and then editable while real-name review pending",
+      "avatar initial stale before fix; computed binding updates immediately after fix",
+      "volunteer real-name submission shows PENDING and disables form",
+      "organization ordinary profile saved, avatar updated and values survive reload",
+      "organization real-name submission shows PENDING and freezes fields",
+      "pending organization activity navigation stays at organization profile",
+      "temporary accounts logged out"
+    ],
+    "scope": "UI via Vite to two JARs and disposable MySQL; no student manual acceptance or team approval"
+  },
+  "initialFailuresAndCorrections": [
+    "Java Checkstyle: two lines 122 chars exceeded 120; wrapped",
+    "ESLint no-control-regex: replaced control regex with character code checks",
+    "Browser: avatar kept setup-time name; changed to computed with regression test",
+    "Regression test mock: plain top-level object did not model Pinia logout; made store mock reactive, final all passed"
+  ],
+  "noSchemaMigration": true,
+  "originalBusinessDatabaseChanged": false,
+  "originalUncommittedFilesAndGitignoreIndexPreserved": true,
+  "studentManualAcceptance": "pending",
+  "teamReview": "pending",
+  "published": true,
+  "initialFrontend": {
+    "tests": 94,
+    "passed": 94,
+    "profileTests": 12,
+    "lintErrors": 0,
+    "lintWarnings": 0,
+    "apiBuildPassed": true
+  },
+  "initialParticipation": {
+    "tests": 37,
+    "passed": 37,
+    "checkstyle": 0,
+    "coverageGatePassed": true,
+    "codeChanged": false
+  },
+  "publicationValidation": {
+    "implementationCommit": "af2c7180ec3678a90ede14ef75930d24d56e1f54",
+    "integratedMain": "73594a1d5587786ba17d20c474d10adfd16c7c6b",
+    "mergeCommit": "906f369f83c893c8d050548de7c8896d49a5a9e7",
+    "backend": {
+      "tests": 55,
+      "passed": 53,
+      "skipped": 2,
+      "checkstyle": 0
+    },
+    "participation": {
+      "tests": 48,
+      "passed": 48,
+      "checkstyle": 0,
+      "coverageGatePassed": true
+    },
+    "frontend": {
+      "tests": 99,
+      "passed": 99,
+      "lintErrors": 0,
+      "lintWarnings": 0,
+      "apiBuildPassed": true,
+      "buildNote": "Vite reports existing large chunk warning after dashboard integration; build exit 0"
+    },
+    "mysqlHttp": {
+      "base": "906f369f83c893c8d050548de7c8896d49a5a9e7",
+      "checks": [
+        {
+          "path": "auth/register",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "auth/login",
+          "status": 200,
+          "method": "POST"
+        },
+        {
+          "path": "auth/register",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "auth/register",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "auth/login",
+          "status": 200,
+          "method": "POST"
+        },
+        {
+          "path": "auth/login",
+          "status": 200,
+          "method": "POST"
+        },
+        {
+          "path": "files/proofs",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "admin/users/24/verification",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "admin/users/25/verification",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 400,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/25",
+          "status": 404,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/25/profile",
+          "status": 404,
+          "method": "GET"
+        },
+        {
+          "path": "admin/users/25",
+          "status": 403,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile?userId=25",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 401,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 401,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 403,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 403,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "activities",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/registrations",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 409,
+          "method": "POST"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/verification",
+          "status": 409,
+          "method": "POST"
+        },
+        {
+          "path": "users/me",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "activities/103/registrations",
+          "status": 403,
+          "method": "POST"
+        },
+        {
+          "path": "activities",
+          "status": 403,
+          "method": "POST"
+        },
+        {
+          "path": "activities/104/review-applications",
+          "status": 403,
+          "method": "POST"
+        },
+        {
+          "path": "admin/users/24/verification",
+          "status": 409,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users/24/verification",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users/25/verification",
+          "status": 409,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users/25/verification",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "activities/103/registrations",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "activities/104/review-applications",
+          "status": 201,
+          "method": "POST"
+        },
+        {
+          "path": "admin/users/24",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 403,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 403,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users/24",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 401,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 401,
+          "method": "PATCH"
+        },
+        {
+          "path": "auth/login",
+          "status": 200,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "admin/users/25",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 403,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 403,
+          "method": "PATCH"
+        },
+        {
+          "path": "admin/users/25",
+          "status": 200,
+          "method": "PATCH"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 401,
+          "method": "GET"
+        },
+        {
+          "path": "users/me",
+          "status": 401,
+          "method": "PATCH"
+        },
+        {
+          "path": "auth/login",
+          "status": 200,
+          "method": "POST"
+        },
+        {
+          "path": "users/me/profile",
+          "status": 200,
+          "method": "GET"
+        }
+      ],
+      "passed": true,
+      "both_roles_persistence_partial_update_and_no_reverification": true,
+      "invalid_and_cross_user_requests_preserve_sql_snapshot": true,
+      "concurrent_partial_patches_and_real_jar_restart_persistence": true,
+      "real_name_change_pending_blocks_registration_and_activity_publication_until_approved": true,
+      "disabled_and_revoked_sessions_cannot_read_or_write_profile": true,
+      "http_checks": 106,
+      "temporary_database_user_processes_cleaned": true
+    },
+    "browserRepeatedAfterMainIntegration": false
+  },
+  "publication": {
+    "branchPushed": true,
+    "firstPushedCommit": "cbef049f992dff6cc9d6dc9571e4858b09f15841",
+    "implementationCommit": "af2c7180ec3678a90ede14ef75930d24d56e1f54",
+    "pullRequestCreated": true,
+    "gatewayConnectivityRestored": true,
+    "previousBlocker": "GitHub API 403 Resource not accessible by integration",
+    "blocker": null,
+    "pullRequestNumber": 63,
+    "pullRequestUrl": "https://github.com/mianerworld/yixing-volunteer/pull/63",
+    "creationMethod": "Chrome GitHub web UI",
+    "base": "main",
+    "state": "open",
+    "draft": false,
+    "headAtCreation": "c40a02238d26a7b241ad505ee028b7a746c6ded7",
+    "requestedReviewers": [
+      "mianerworld",
+      "jiaxinwei39-a11y",
+      "OrangeTrees-Code"
+    ],
+    "approvalsVerified": false,
+    "studentManualAcceptance": "pending",
+    "issueClosed": false
+  }
+}

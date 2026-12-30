@@ -1,7 +1,7 @@
 {
-  "testedAt": "2026-12-30T15:28:51.842Z",
+  "testedAt": "2026-12-30T15:33:41.834Z",
   "result": "PASS",
-  "requestCount": 28,
+  "requestCount": 30,
   "mysqlVersion": "8.0.46",
   "checks": [
     {
@@ -25,6 +25,18 @@
     {
       "path": "auth/login",
       "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/profile",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/profile",
+      "method": "GET",
       "expected": 200,
       "actual": 200
     },
@@ -65,13 +77,13 @@
       "actual": 403
     },
     {
-      "path": "activities/4/summary",
+      "path": "activities/7/summary",
       "method": "PUT",
       "expected": 409,
       "actual": 409
     },
     {
-      "path": "registrations/4/confirmation",
+      "path": "registrations/7/confirmation",
       "method": "POST",
       "expected": 201,
       "actual": 201
@@ -83,19 +95,19 @@
       "actual": 201
     },
     {
-      "path": "activities/4/summary",
+      "path": "activities/7/summary",
       "method": "PUT",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "activities/4",
+      "path": "activities/7",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "files/activity-images/6",
+      "path": "files/activity-images/9",
       "method": "GET",
       "expected": 200,
       "actual": 200
@@ -113,19 +125,19 @@
       "actual": 200
     },
     {
-      "path": "statistics/dashboard?organizationId=8",
+      "path": "statistics/dashboard?organizationId=14",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "statistics/dashboard?organizationId=10",
+      "path": "statistics/dashboard?organizationId=16",
       "method": "GET",
       "expected": 200,
       "actual": 200
     },
     {
-      "path": "statistics/dashboard?organizationId=10",
+      "path": "statistics/dashboard?organizationId=16",
       "method": "GET",
       "expected": 403,
       "actual": 403
@@ -155,7 +167,7 @@
       "actual": 403
     },
     {
-      "path": "admin/users/8/verification",
+      "path": "admin/users/14/verification",
       "method": "PATCH",
       "expected": 200,
       "actual": 200
@@ -175,6 +187,7 @@
   ],
   "expectedMinutes": 60,
   "verified": [
+    "同步个人中心后普通资料接口和实名接口均经认证服务正常读取",
     "真实登录令牌仅签发ver，无tokenVersion；时间轴和组织/管理员看板均200",
     "匿名统计401、错误角色/未实名组织/跨组织403，公开排行榜200",
     "新隔离库历史活动经真实组织服务确认形成60分钟数据，时间轴和看板一致且组织隔离",

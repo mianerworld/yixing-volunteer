@@ -1,11 +1,13 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { computed } from 'vue'
 import BrandLogo from '../components/BrandLogo.vue'
 import { homePath, pages, roles } from '../navigation'
 import { useUserStore } from '../stores/user'
 const user = useUserStore()
 const router = useRouter()
-const { role, name } = user.profile
+const role = user.profile.role
+const name = computed(() => user.profile?.name || '')
 function exit() {
   user.logout()
   router.replace('/login')

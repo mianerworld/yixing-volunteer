@@ -58,7 +58,7 @@ export const pages = {
       icon: User,
       hint: '维护个人资料与实名认证',
       issue: 14,
-      component: () => import('./views/VerificationView.vue'),
+      component: () => import('./views/ProfileView.vue'),
     },
   ],
   organization: [
@@ -101,7 +101,7 @@ export const pages = {
       icon: OfficeBuilding,
       hint: '维护组织资料与认证材料',
       issue: 14,
-      component: () => import('./views/VerificationView.vue'),
+      component: () => import('./views/ProfileView.vue'),
     },
   ],
   admin: [
