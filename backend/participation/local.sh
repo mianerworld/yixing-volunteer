@@ -45,8 +45,9 @@ PY
 export DB_PORT API_PORT
 DB_PASSWORD=$(openssl rand -hex 24)
 JWT_SECRET=$(openssl rand -hex 32)
+JWT_SECRET_BASE64=$(printf %s "$JWT_SECRET" | openssl base64 -A)
 DEMO_PASSWORD=$(openssl rand -hex 8)
-export DB_PASSWORD JWT_SECRET DEMO_PASSWORD
+export DB_PASSWORD JWT_SECRET JWT_SECRET_BASE64 DEMO_PASSWORD
 cat >"$run/init.sql" <<SQL
 ALTER USER 'root'@'localhost' IDENTIFIED BY '$(openssl rand -hex 32)';
 CREATE DATABASE yixing_c_test;
@@ -101,7 +102,7 @@ else
   echo "志愿者 vol_a / vol_b / vol_c，青协 org_a，读书社 org_b"
   echo "仅本次有效的演示口令 $DEMO_PASSWORD"
   echo "按 Ctrl+C 退出，自动清除本次演示库。"
-  unset DB_PASSWORD JWT_SECRET DEMO_PASSWORD
+  unset DB_PASSWORD JWT_SECRET JWT_SECRET_BASE64 DEMO_PASSWORD
   (cd frontend && VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:$API_PORT \
     exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 15173 --strictPort) &
   web=$!

@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
+import cn.edu.hebut.yixing.auth.AccountMapper;
+import cn.edu.hebut.yixing.auth.JwtService;
 import cn.edu.hebut.yixing.common.ApiError;
 import cn.edu.hebut.yixing.common.BusinessException;
 import cn.edu.hebut.yixing.common.RequestIdFilter;
@@ -54,6 +56,12 @@ class SystemWebTest {
     @MockitoBean
     private SystemStatusService service;
 
+    @MockitoBean
+    private JwtService tokens;
+
+    @MockitoBean
+    private AccountMapper accounts;
+
     @Test
     void healthReturnsUnifiedJsonAndServerGeneratedRequestIds() throws Exception {
         MvcResult first = mvc.perform(get("/api/system/health").header("X-Request-Id", "untrusted-client-value"))
@@ -85,6 +93,8 @@ class SystemWebTest {
 
     @Test
     void ignoresForgedHeadersAndInvalidBearerTokens() throws Exception {
+        when(tokens.decode("invalid-token"))
+                .thenThrow(new org.springframework.security.oauth2.jwt.JwtException("invalid token"));
         mvc.perform(get("/api/users/me").header("X-User-Id", "1").header("X-Role", "ADMIN")
                         .header("Authorization", "Bearer invalid-token"))
                 .andExpect(status().isUnauthorized())

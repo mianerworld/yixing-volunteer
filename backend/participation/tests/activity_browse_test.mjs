@@ -206,7 +206,7 @@ function testToken(id) {
     "." +
     encode({
       sub: String(id),
-      tokenVersion: 0,
+      ver: 0,
       exp: Math.floor(Date.now() / 1000) + 600,
     });
   return (
