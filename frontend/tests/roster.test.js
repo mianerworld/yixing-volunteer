@@ -64,3 +64,45 @@ it.each([
     scope.stop()
   }
 })
+
+it('翻页、刷新和确认后沿用已查询的姓名，刷新同步活动状态和名单页码', async () => {
+  vi.clearAllMocks()
+  useRoute.mockReturnValue({ meta: { issue: 30 }, query: { activity: '101' }, fullPath: '/service' })
+  api.activities.mockResolvedValue([{ id: 101, availability: 'ONGOING' }])
+  const row = { id: 501, activityId: 101, name: '甲' }
+  api.registrations.mockResolvedValue({ items: [row], total: 31 })
+  const scope = effectScope()
+  try {
+    const app = createSSRApp(ParticipationView)
+    app.provide(ssrContextKey, {})
+    const view = scope.run(() =>
+      app.runWithContext(() => ParticipationView.setup({}, { expose: vi.fn() })),
+    )
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    view.keyword.value = ' 甲 '
+    await view.search()
+    view.keyword.value = '乙'
+    await view.load(4)
+    api.activities.mockResolvedValue([{ id: 101, availability: 'ENDED' }])
+    api.registrations.mockResolvedValueOnce({ items: [], total: 1 })
+    api.registrations.mockResolvedValue({ items: [row], total: 1 })
+    await view.refresh()
+    expect(view.events.value[0].availability).toBe('ENDED')
+    expect(view.page.value).toBe(1)
+    vi.stubGlobal('window', { confirm: () => true })
+    await view.save(row)
+    expect(api.confirm).toHaveBeenCalledWith(501, { attendance: 'ABSENT' })
+    expect(api.registrations.mock.calls.slice(1).map(([, p]) => [p.page, p.keyword])).toEqual([
+      [1, '甲'],
+      [4, '甲'],
+      [4, '甲'],
+      [1, '甲'],
+      [1, '甲'],
+    ])
+    await view.search()
+    expect(api.registrations).toHaveBeenLastCalledWith(101, expect.objectContaining({ keyword: '乙' }))
+  } finally {
+    vi.unstubAllGlobals()
+    scope.stop()
+  }
+})

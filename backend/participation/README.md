@@ -29,10 +29,10 @@ bash backend/participation/local.sh test
 ## 独立库与团队联调
 
 1. 在空 MySQL 库按顺序执行 [01_schema.sql](../../database/01_schema.sql)、[02_demo.sql](../../database/02_demo.sql)、[03_verify.sql](../../database/03_verify.sql)。第二步只用于虚构数据。脚本不清库，不可重复导入。开放场次以初始化日加 7 天计算，两场历史活动取上月同月。占位摘要 `!` 不可用于实际密码登录。
-2. 配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`。前三项默认 127.0.0.1、3306、yixing。密钥使用随机值，例如 `export JWT_SECRET=$(openssl rand -hex 32)`，仅通过环境注入。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar`。默认监听 127.0.0.1:8080。
-3. 正常模式依赖 A 签发 HS256 Bearer JWT，sub 为十进制用户 ID，含 exp 和 tokenVersion。每次重新读取账号状态、角色和实名。A 的 #9、#11 合入时，统一替换独立启动类、安全配置、当前用户和响应适配器，保留 Mapper、服务和业务路由。仅在隔离演示库可启用 participation-demo 和 DEMO_PASSWORD，禁止用于正式服务。
-4. 在 frontend 执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8080 npm run dev`。默认 demo 模式仅展示导航。B 的 #20 正式详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)，传入含 id、title、availability、myRegistrationStatus 的 activity，监听 refresh 重新请求。当前活动大厅提供报名所需的基础信息。D 的时间轴与看板应连接有效服务记录，示例见 03_verify.sql。
-5. 单独执行并发复测时，将 JAR 和测试脚本指向同一个新建的、仅加载演示数据的本机 `*_test` 库，并共享本次测试专用 JWT_SECRET。执行 `python3 backend/participation/tests/system_test.py`。API_PORT 默认 8080。脚本写入虚构账号、报名与确认，保留数据便于执行 SQL 核查。每次复测新建空测试库。请勿使用生产密钥。
+2. 正式账号联调配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`，以及与 A 服务相同的 `JWT_SECRET_BASE64`（至少 32 个随机字节的 Base64，参见 [A 的配置说明](../../docs/Issue11-认证实现与验证.md)）。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar --server.port=8081`。A 使用 `DB_USERNAME`，本服务使用 `DB_USER`，必须指向同一个已初始化业务库。密钥仅注入本地服务，不提交或交给前端。
+3. 正常模式接受 A 签发的 HS256 Bearer JWT：`sub` 为十进制用户 ID，会话版本统一读 `ver`，要求 `iss=yixing`、`aud` 包含 `yixing-web`、有效 `iat/exp`。每次业务调用仍重新读取账号状态、角色、实名和数据库 `token_version`。旧 `tokenVersion` 令牌需重新登录，不做双字段回退。当前采用两个现有 JAR 共享数据库与令牌；尚未把 C/B 的启动类、安全配置和业务代码迁入 A 的单体 JAR。
+4. 前端默认使用真实 API；执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8081 AUTH_TARGET=http://127.0.0.1:8080 npm run dev`。开发代理将 `/api/auth/*` 及精确 `/api/users/me` 转至 A，其余业务（含 `/api/users/me/registrations`）转至活动/报名服务。未设置 `AUTH_TARGET` 时保留单服务代理兼容行为。生产反向代理需配置同样的路由，Vite 配置不构成生产部署。B 的 #20 详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)；D 的统计代码合入时也须将独立身份适配器统一读取 `ver`。
+5. 原独立演示/并发脚本仅限隔离库，仍需显式启用 `participation-demo` 并注入 `JWT_SECRET`（随机 UTF-8 字符串）和 `DEMO_PASSWORD`；不能拿这些令牌替代 A 的正式登录。执行 `python3 backend/participation/tests/system_test.py` 时脚本与该演示进程共享同一专用 `JWT_SECRET`，API_PORT 默认 8080，会话版本字段也统一为 `ver`。脚本写入虚构账号、报名与确认，保留数据便于 SQL 核查；每次复测新建空测试库。完整交接说明见 [B 的正式认证联调记录](../../docs/正式认证与活动模块联调-成员B.md)。
 
 ## 接口及状态
 
@@ -75,3 +75,20 @@ WHERE id=#{id} AND registered_count < #{capacity}
 ## 移除本机工具
 
 停止脚本后，在仓库根目录删除 `.yixing-tools/` 即移除本次便携 JDK、Maven 和本地依赖缓存、MySQL、Node、Python 测试库。可另删 `frontend/node_modules/`、`frontend/dist/`、`backend/participation/target/` 清理依赖和构建产物。源码、数据库脚本、证据和指导书都在这些目录之外。另机自行创建的 Python 虚拟环境先 deactivate，再删除对应目录。
+
+## M3 跨模块回归
+
+默认的 `bash backend/participation/local.sh test` 只依赖报名与确认模块。它检查个人详情、按状态筛选的本人列表和主办方名单，并在临时库中调整测试场次 203 的时段，覆盖待参加、进行中、待确认和缺席。场次 102 的报名 501 另测待确认到已确认。
+
+在已集成相应接口的代码副本中，可显式启用以下检查。每次都由脚本创建新库。联调分支需要将本次更新的 `tests/system_test.py` 一同放入副本，使用仓库根目录运行。
+
+```bash
+# 含 #47 统计接口，核对确认前后两个时点
+CHECK_STATS=1 bash backend/participation/local.sh test
+# 含 #49 活动列表及详情，核对最后一个名额与本人状态
+CHECK_BROWSE=1 bash backend/participation/local.sh test
+# 同一后端同时提供两组接口
+CHECK_STATS=1 CHECK_BROWSE=1 bash backend/participation/local.sh test
+```
+
+开启后若接口缺失或返回错误，测试会失败。统计检查应输出两行 `P04 HTTP`，浏览检查应输出 `B1 HTTP`，整轮最后一行为 `PASS`。测试仅使用本轮临时密钥和虚构身份，未验证正式登录签发。

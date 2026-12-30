@@ -1,6 +1,6 @@
 # 益行数据库设计与数据字典
 
-选题七 · 成员 C · #25、#26 · 2026-12-29 · B、D 已复审 #41，待 A 核对账号和文件归属
+选题七 · 成员 C · #25、#26 · 2026-12-29 · 已汇总四人数据库设计评审，T02-2 公开列表与详情待联调
 
 依据仓库[需求规格说明书](需求规格说明书.pdf)第 4、7 页及 [#18](https://github.com/mianerworld/yixing-volunteer/issues/18)。以 [#38](https://github.com/mianerworld/yixing-volunteer/pull/38) 修订稿作为联调参考。原六张核心表保留，活动版本、审核申请、文件和引用四张表支撑新增需求。见[空库复验与分工记录](#34-m2-空库复验与分工记录)。
 
@@ -263,9 +263,23 @@ SOURCE database/03_verify.sql
 
 | 成员 | 已有依据与待确认项 |
 |---|---|
-| A | 待核对账号状态、实名状态、会话版本及组织证明。复合外键限制证明归属，文件用途为 PROOF、私有读取和每次鉴权须由服务层保证。 |
+| A | [主审通过 #44](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541333783)。在 MySQL 8.4.13 独立复验空库、换版及账号状态变更，确认停用时递增会话版本，恢复时保留该版本和实名状态。JWT 撤销仍需接口验证。 |
 | B | 根据[草稿意见](https://github.com/mianerworld/yixing-volunteer/pull/41#discussion_r5080691909)补齐草稿指针、复制来源、修订号和冻结约束。[复审通过](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538872169)。 |
 | C | 维护活动计数、报名及服务记录。本轮补充角色、服务归属和版本可见性查询。自动复验范围见上文。 |
 | D | [独立空库复核](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538608513)确认统计关联和唯一约束，[复审通过](https://github.com/mianerworld/yixing-volunteer/pull/41#pullrequestreview-6538878974)。正式统计接口仍由 #7 跟踪。 |
 
-收到 A 的实际反馈后再更新 #25 的四人评审结论。
+[D 复核 #44](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541238838)确认服务记录可追溯至报名、稳定活动及主办组织。C 根据 A、B、D 的反馈补齐上述记录，并将账号与文件的校验职责明确如下。
+
+A 实测组织 22 引用组织 21 的证明时触发外键错误 1452，组织 21 可引用自己的证明。用同组织的介绍图片（DESCRIPTION）也能通过外键检查，因此 #12 提交和重提认证时必须同时核对上传者与用途 PROOF。证明存入私有目录，读取时逐次鉴权，公开响应不得包含证明编号、路径或材料。
+
+### T02-2 公开列表与详情联调（2026-12-30）
+
+在 [#49 的 37a300c](https://github.com/mianerworld/yixing-volunteer/commit/37a300c77f0e80e477acb922c0a8292475c5c3c8) 上使用独立 MySQL 8.4.4 演示库，通过报名接口为活动 103 建立报名 502。每次核对均匿名请求 `GET /api/activities` 和 `GET /api/activities/103`，再用已报名志愿者会话打开列表与详情，回查数据库中的申请状态、生效指针和报名记录。
+
+| 申请状态 | 生效版 | 列表与详情共同显示 | 报名与人数 |
+|---|---|---|---|
+| 申请 4 待审 | 1003 | 校园公益集市 · 图书馆 | 502，1 人 |
+| 申请 4 驳回 | 1003 | 校园公益集市 · 图书馆 | 502，1 人 |
+| 申请 5 批准 | 1005 | 校园公益义卖 · 体育馆 | 502，1 人 |
+
+组织从驳回的 1004 复制新稿 1005 再次送审。批准后仅切换生效指针，原报名仍为 REGISTERED，剩余名额始终为 19。六组检查均通过，详见[复验步骤、接口字段与页面截图](evidence/T02-2/README.md)。本次验证范围是 #49 分支，正式认证及主分支集成另行验收。
