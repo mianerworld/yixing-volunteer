@@ -48,8 +48,8 @@ it('keeps one target when neither split-service option is configured', () => {
   ).toBe(true)
 })
 
-it.each(['PARTICIPATION_TARGET', 'AUTH_TARGET'])(
-  'real HTTP proxy preserves query boundaries and proof isolation: %s',
+it.each(['PARTICIPATION_TARGET', 'AUTH_TARGET', 'single'])(
+  'real HTTP proxy preserves activity and statistics routing, query boundaries, and proof isolation: %s',
   async (split) => {
     const servers = []
     let vite
@@ -90,6 +90,12 @@ it.each(['PARTICIPATION_TARGET', 'AUTH_TARGET'])(
         ['/api/organization/activities?page=2', 'participation'],
         ['/api/admin/activity-review-applications?status=PENDING', 'participation'],
         ['/api/files/activity-images/7', 'participation'],
+        ['/api/users/me/timeline', 'participation'],
+        ['/api/users/me/timeline?page=1&pageSize=10', 'participation'],
+        ['/api/rankings', 'participation'],
+        ['/api/rankings?month=2026-12', 'participation'],
+        ['/api/statistics/dashboard', 'participation'],
+        ['/api/statistics/dashboard?page=1&organizationId=21', 'participation'],
         ['/api/users/me/verification?revision=1', 'auth'],
         ['/api/admin/verifications?status=PENDING', 'auth'],
         ['/api/admin/users/21/verification', 'auth'],
@@ -99,10 +105,17 @@ it.each(['PARTICIPATION_TARGET', 'AUTH_TARGET'])(
         ['/api/users/me/registrations-extra?page=1', 'auth'],
         ['/api/activities-extra?page=1', 'auth'],
         ['/api/files/activity-images-extra/7', 'auth'],
+        ['/api/users/me/timeline-extra?page=1', 'auth'],
+        ['/api/rankings-extra?month=2026-12', 'auth'],
+        ['/api/statistics/dashboard-extra?page=1', 'auth'],
+        ['/api/auth/me', 'auth'],
       ]
       for (const [path, service] of cases) {
         const response = await globalThis.fetch(base + path)
-        expect(await response.json(), path).toEqual({ service, url: path })
+        expect(await response.json(), path).toEqual({
+          service: split === 'single' ? 'participation' : service,
+          url: path,
+        })
       }
     } finally {
       await vite?.close()

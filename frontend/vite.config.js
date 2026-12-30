@@ -14,6 +14,10 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '^/api/(?:participation|activities|registrations|organization/activities|admin/activity-review-applications|files/activity-images)(?:/|\\?|$)|^/api/users/me/registrations(?:/|\\?|$)':
           { target: businessTarget, changeOrigin: true },
+        '^/api/(?:users/me/timeline|rankings|statistics/dashboard)(?:\\?|$)': {
+          target: businessTarget,
+          changeOrigin: true,
+        },
         '/api': { target: authTarget, changeOrigin: true },
       },
     },
