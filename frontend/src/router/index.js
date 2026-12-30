@@ -39,13 +39,15 @@ const routes = [
         .filter((page) => page.history)
         .map((page) => ({
           path: page.path + '/history',
-          component: ModuleView,
+          component: page.component || ModuleView,
           meta: {
             title: '审核历史',
             icon: Tickets,
             issue: 18,
             hint: '查看活动审核结果与原因',
             parent: page.path,
+            role,
+            historyPage: true,
           },
         })),
     ],

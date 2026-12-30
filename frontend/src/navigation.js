@@ -69,6 +69,7 @@ export const pages = {
       icon: EditPen,
       hint: '创建、编辑和发布公益活动',
       issue: 18,
+      component: () => import('./views/ActivityManageView.vue'),
     },
     {
       path: 'registrations',
@@ -110,6 +111,7 @@ export const pages = {
       icon: Tickets,
       hint: '审核首次发布和活动修改',
       issue: 18,
+      component: () => import('./views/ActivityReviewView.vue'),
     },
     {
       path: 'verification',

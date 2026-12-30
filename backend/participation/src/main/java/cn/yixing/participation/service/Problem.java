@@ -3,11 +3,17 @@ package cn.yixing.participation.service;
 public class Problem extends RuntimeException {
     public final int status;
     public final String code;
+    public final Object data;
 
     public Problem(int status, String code, String message) {
+        this(status, code, message, null);
+    }
+
+    public Problem(int status, String code, String message, Object data) {
         super(message);
         this.status = status;
         this.code = code;
+        this.data = data;
     }
 
     public static Problem forbidden() {
