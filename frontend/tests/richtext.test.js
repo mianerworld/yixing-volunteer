@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import request from '../src/utils/request'
 import RichTextEditor from '../src/components/RichTextEditor.vue'
 
-const commands = vi.hoisted(() => ({ insert: vi.fn(), setContent: vi.fn() }))
+const commands = vi.hoisted(() => ({ insert: vi.fn(), setContent: vi.fn(), options: vi.fn() }))
 vi.mock('@tiptap/vue-3', async () => {
   const { ref } = await import('vue')
   return {
@@ -12,20 +12,22 @@ vi.mock('@tiptap/vue-3', async () => {
     NodeViewWrapper: {},
     EditorContent: {},
     VueNodeViewRenderer: vi.fn(),
-    useEditor: () =>
-      ref({
+    useEditor: (options) => {
+      commands.options(options)
+      return ref({
         commands: { setContent: commands.setContent },
         getHTML: () => '',
         destroy: vi.fn(),
         chain: () => ({ focus: () => ({ setImage: commands.insert }) }),
-      }),
+      })
+    },
   }
 })
 vi.mock('../src/utils/request', () => ({ default: { post: vi.fn() } }))
 
 const mounted = []
 afterEach(() => mounted.splice(0).forEach((app) => app.unmount()))
-function subject(purpose = 'DESCRIPTION') {
+function subject(purpose = 'DESCRIPTION', readonly = false) {
   const events = []
   let setup
   const renderer = createRenderer({
@@ -38,7 +40,7 @@ function subject(purpose = 'DESCRIPTION') {
   const app = renderer.createApp({
     setup() {
       setup = RichTextEditor.setup(
-        { modelValue: '', disabled: false, purpose },
+        { modelValue: '', disabled: false, purpose, readonly },
         {
           emit: (...event) => events.push(event),
           expose: () => {},
@@ -103,4 +105,15 @@ it('前端拒绝 SVG 和超限图片，后端仍执行独立检查', async () =>
   }
   expect(request.post).not.toHaveBeenCalled()
   expect(editor.message.value).toContain('5 MiB')
+})
+
+it('只读审核预览不可编辑，也不能调用上传', async () => {
+  request.post.mockClear()
+  const view = subject('DESCRIPTION', true)
+  expect(commands.options.mock.calls.at(-1)[0].editable).toBe(false)
+  await view.upload({
+    target: { files: [new File(['png'], 'x.png', { type: 'image/png' })], value: '' },
+  })
+  expect(request.post).not.toHaveBeenCalled()
+  expect(view.events).toEqual([])
 })

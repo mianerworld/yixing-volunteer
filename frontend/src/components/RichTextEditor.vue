@@ -10,6 +10,7 @@ const props = defineProps({
   modelValue: { type: String, default: '' },
   purpose: { type: String, default: 'DESCRIPTION' },
   disabled: Boolean,
+  readonly: Boolean,
 })
 const emit = defineEmits(['update:modelValue', 'uploading'])
 const uploading = ref(false)
@@ -35,7 +36,7 @@ const editor = useEditor({
     }),
   ],
   content: props.modelValue,
-  editable: !props.disabled,
+  editable: !(props.disabled || props.readonly),
   editorProps: {
     attributes: { 'aria-label': '富文本内容', role: 'textbox', 'aria-multiline': 'true' },
   },
@@ -49,7 +50,7 @@ watch(
   },
 )
 watch(
-  () => props.disabled,
+  () => props.disabled || props.readonly,
   (disabled) => editor.value?.setEditable(!disabled),
 )
 onBeforeUnmount(() => editor.value?.destroy())
@@ -57,7 +58,7 @@ onBeforeUnmount(() => editor.value?.destroy())
 async function upload(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
-  if (!file || props.disabled || uploading.value) return
+  if (!file || props.disabled || props.readonly || uploading.value) return
   message.value = ''
   if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) {
     message.value = '请选择不超过 5 MiB 的 JPEG 或 PNG 图片。'
@@ -82,7 +83,7 @@ async function upload(event) {
 
 <template>
   <div class="rich-editor">
-    <div class="tools" role="toolbar" aria-label="文字格式">
+    <div v-if="!readonly" class="tools" role="toolbar" aria-label="文字格式">
       <button
         type="button"
         :disabled="disabled"
@@ -113,7 +114,9 @@ async function upload(event) {
       <input ref="picker" type="file" accept="image/jpeg,image/png" hidden @change="upload" />
     </div>
     <EditorContent :editor="editor" />
-    <p class="hint">支持段落、加粗、列表和图片；图片仅支持 JPEG、PNG，单张最多 5 MiB。</p>
+    <p v-if="!readonly" class="hint">
+      支持段落、加粗、列表和图片；图片仅支持 JPEG、PNG，单张最多 5 MiB。
+    </p>
     <p v-if="message" role="alert">{{ message }}</p>
   </div>
 </template>
