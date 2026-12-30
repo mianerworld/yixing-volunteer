@@ -23,3 +23,10 @@
 原行内讨论：[测试数据源隔离](https://github.com/mianerworld/yixing-volunteer/pull/48#discussion_r5083448759)、[尾斜杠角色](https://github.com/mianerworld/yixing-volunteer/pull/48#discussion_r5083448765)、[新副本指南](https://github.com/mianerworld/yixing-volunteer/pull/48#discussion_r5083448768)
 
 官方依据：[AutoConfigureTestDatabase](https://docs.spring.io/spring-boot/3.5/api/java/org/springframework/boot/test/autoconfigure/jdbc/AutoConfigureTestDatabase.html)
+
+**A-025 实际发布结果**
+
+- 修订提交为 97981d9cfa46a77740a68c104e2390fb6b9c0058，9 个文件，已推送到 origin/feature/issue-11-auth；原 .gitignore 与尚未发布的 A-023/A-024 不在提交中
+- GitHub 插件回复原评论返回 403 Resource not accessible by integration，未成功；改用本人已登录 Chrome 的正常讨论表单，未读取凭据或改变权限，REST 回读确认三条回复均由 wuzifa 发表，分别为 5092939517→5083448759、5092942659→5083448765、5092944782→5083448768，均附修订号与实际结果
+- PR 正文已改为当前 29 项后端、39 项前端及本轮限制，回读与准备文本一致；Chrome 正常 Re-request review，REST 确认 requested_reviewers 同时包含 mianerworld 和 OrangeTrees-Code
+- PR 保持 open、未合并；原讨论留给评审人确认，不将重新邀请视为批准；#11 未关闭。本发布补记单独提交推送，不改变源码或测试结论
