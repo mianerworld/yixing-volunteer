@@ -45,7 +45,7 @@ class SecurityConfig {
     @Bean
     JwtDecoder decoder(SecretKey key, Environment environment) {
         if (!environment.acceptsProfiles(Profiles.of("participation-demo"))) {
-            // Reuse the main adapter: signed ver is canonical; tokenVersion is an internal mapping only.
+            // Reuse the main adapter: signed ver stays canonical through validation and business identity.
             return new FormalJwtDecoder(key);
         }
         NimbusJwtDecoder demo = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
@@ -64,7 +64,7 @@ class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/activities", "/api/activities/*",
-                                "/api/rankings").permitAll()
+                                "/api/rankings", "/api/files/activity-images/*").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(decoder))
                         .authenticationEntryPoint(unauthorized))

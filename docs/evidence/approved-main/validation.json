@@ -1,0 +1,72 @@
+{
+  "testedAt": "2026-12-30T15:30:50.103Z",
+  "baseMain": "73594a1",
+  "approvedSource": "cfc4fee",
+  "inherited": [
+    "#50 (#19)",
+    "#51 (#22)",
+    "#59",
+    "#62"
+  ],
+  "compatibility": [
+    "Public rankings, published activity and activity-image GET routes retained together",
+    "StatisticsController reads canonical ver without tokenVersion fallback"
+  ],
+  "reproductionBeforeFix": {
+    "test": "FormalStatisticsAccessTest",
+    "tests": 3,
+    "failures": 1,
+    "actual": 401,
+    "expected": 200
+  },
+  "backend": {
+    "auth": {
+      "tests": 46,
+      "passed": 44,
+      "skipped": 2,
+      "cleanVerify": "PASS"
+    },
+    "business": {
+      "tests": 62,
+      "failures": 0,
+      "cleanVerify": "PASS",
+      "checkstyleViolations": 0,
+      "coverageGates": "PASS"
+    }
+  },
+  "frontend": {
+    "testFiles": 20,
+    "tests": 106,
+    "failures": 0,
+    "lint": "PASS, zero warnings",
+    "build": "PASS",
+    "existingWarning": "Vite chunk size over 500kB; no size optimization claimed"
+  },
+  "http": {
+    "realVerificationRequests": 71,
+    "statisticsSummaryRequests": 28,
+    "result": "PASS",
+    "mysqlVersion": "8.0.46",
+    "formalLogin": true,
+    "participationDemo": false
+  },
+  "browser": "Not rerun; original screenshots keep their original evidence scope",
+  "runtime": {
+    "binding": "127.0.0.1 only",
+    "database": "New task-owned isolated database; no original DB data modified",
+    "temporaryPorts": {
+      "mysql": 23518,
+      "auth": 24119,
+      "business": 24118,
+      "frontend": 23418
+    }
+  },
+  "jars": {
+    "auth": {
+      "sha256": "4a1d0769baa6b833151cf0b619b1060f7495ffbdc71f51e27650fe794838189e"
+    },
+    "business": {
+      "sha256": "4742c4e4a2bf5b501c0faa90b893632d7408abb49f6714621b34a0ef3fe5efb6"
+    }
+  }
+}

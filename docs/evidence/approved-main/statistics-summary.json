@@ -1,0 +1,185 @@
+{
+  "testedAt": "2026-12-30T15:28:51.842Z",
+  "result": "PASS",
+  "requestCount": 28,
+  "mysqlVersion": "8.0.46",
+  "checks": [
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/timeline",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "users/me/timeline?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "activities/4/summary",
+      "method": "PUT",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "registrations/4/confirmation",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "files/activity-images",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/4/summary",
+      "method": "PUT",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities/4",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "files/activity-images/6",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/timeline?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard?organizationId=8",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard?organizationId=10",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard?organizationId=10",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "rankings",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "admin/users/8/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "statistics/dashboard",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/timeline",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "expectedMinutes": 60,
+  "verified": [
+    "真实登录令牌仅签发ver，无tokenVersion；时间轴和组织/管理员看板均200",
+    "匿名统计401、错误角色/未实名组织/跨组织403，公开排行榜200",
+    "新隔离库历史活动经真实组织服务确认形成60分钟数据，时间轴和看板一致且组织隔离",
+    "真实图文总结保存与匿名回读正文、更新时间一致，成果图可公开读取",
+    "组织重提实名后同一令牌看板403，再批准恢复200，历史统计和本人记录保持"
+  ],
+  "fixtureBoundary": "Only fresh isolated database; one owned activity effective version dates adjusted by SQL for historical service/summary fixture. Verification, confirmation, summary and review changes use real HTTP. No existing user data modified."
+}
