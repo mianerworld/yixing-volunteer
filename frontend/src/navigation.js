@@ -119,7 +119,14 @@ export const pages = {
       issue: 12,
       component: () => import('./views/VerificationReviewView.vue'),
     },
-    { path: 'users', title: '用户管理', icon: User, hint: '管理用户状态和角色权限', issue: 13 },
+    {
+      path: 'users',
+      title: '用户管理',
+      icon: User,
+      hint: '管理用户状态和角色权限',
+      issue: 13,
+      component: () => import('./views/UserManagementView.vue'),
+    },
     {
       path: 'dashboard',
       title: '平台看板',

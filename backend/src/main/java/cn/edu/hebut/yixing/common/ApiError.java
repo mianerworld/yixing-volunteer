@@ -11,6 +11,7 @@ public enum ApiError {
     NOT_FOUND(HttpStatus.NOT_FOUND, "请求的资源不存在"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "请求方法不支持"),
     CONFLICT(HttpStatus.CONFLICT, "数据已变更，请刷新后重试"),
+    ROLE_HAS_BUSINESS(HttpStatus.CONFLICT, "账号已有活动、报名或服务关联，不能变更角色"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "请求内容类型不支持"),
     STUDENT_NUMBER_TAKEN(HttpStatus.CONFLICT, "学号已被其他账号使用，请核对"),
     FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "文件超过允许的大小"),
