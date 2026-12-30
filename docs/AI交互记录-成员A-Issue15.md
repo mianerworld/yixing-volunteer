@@ -1,0 +1,40 @@
+### Issue #15 AI 辅助记录
+
+#### A-054 最新 main 同步与质量验证开发
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 日期、成员、工具 | 2026-12-30，成员A；OpenAI Codex（GPT-6，精确快照及客户端版本未提供）、GitHub连接器、Git、Python；实际构建工具版本及检查结果于执行后补全 |
+| 用户授权与需求 | 用户确认#63已合并，要求同步main、从main新建功能分支、核对最新#15并开发；未要求提交、推送、创建PR或关闭Issue |
+| 实时来源 | GitHub确认#63已合并为4cbb3f4；#15要求两类安全测试、四核心模块分别至少50%行覆盖率及真实截图、静态问题修复和复查；结合当前README、架构与代码，不将旧基础整体覆盖率当作四模块结果 |
+| 分支及原文件保护 | 备份原.gitignore工作区和index、四份既有AI记录及PR61独立记录；仅stash四个已跟踪文件，fetch后main以ff-only更新b6a3323→4cbb3f4，从该main创建feature/issue-15-security-quality，apply --index恢复；逐文件和index字节比对通过，原未跟踪PR61记录保留 |
+| 初步发现及生成范围 | 账号已有整体门槛，报名和活动已有包门槛，统计缺少门槛；计划补充四模块质量核验入口、必要账号安全测试、正式登录隔离HTTP证据和报告，不改写其他成员验收结果 |
+| 执行边界与责任 | 基线及最终检查待实际执行后记录；不冒充学生人工验收、成员C批准或换机验证；学生须理解AI内容、核验并承担责任 |
+
+#### A-055 实现、实际失败纠正与最终验证
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 工具版本 | Corretto21.0.12.1、Maven3.9.16、MySQL8.4.13、Node24.22.2、Vitest3.2.7、Python3.15.0、Git2.39.5；账号JaCoCo0.8.16、业务JaCoCo0.8.13；应用内浏览器技能26.1218.102019；无新依赖下载 |
+| 实际生成与修改 | 新增AuthServiceTest四项依赖/不签发令牌回归、quality_check.py统一质量报告和四模块门槛、六项解析器负例、security_http_test.py正式登录隔离测试；账号POM增加五类账号包50%门槛，业务POM补统计门槛、专用延迟代理参数和覆盖率产物兜底；同步backend README和Issue15说明，无业务权限逻辑或数据库迁移变更 |
+| 基线 | main4cbb3f4：账号55项，53通过2条件跳过；业务48项、前端99项通过；两套Checkstyle0、ESLint0错误0警告；实际构建及覆盖率保留在other/runtime/issue15/baseline-*，未借用旧轮结果 |
+| 真实失败 | 首轮AuthServiceTest中Account编号传int而需要Long，2条编译错误；改为1L/2L，从clean verify重跑；首轮quality-final正确标失败且缺报告，首轮HTTP因缺主JAR在创建库前停止，passed=false；临时计数读取曾未处理无LINE计数接口包，补空值分支，未篡改原报告；这些均为AI编写/验证错误，非已有业务缺陷 |
+| 最终自动检查 | quality-rerun所有5步退出0；账号59项中57通过2原有MySQL条件跳过，新增4项全部通过；业务48项、前端99项通过；两套Checkstyle0，ESLint0错误0警告；API构建通过，已有大于500kB分块提示单列；解析器6项负例通过；未将编译错误计入Checkstyle违规 |
+| 四模块覆盖率 | A545/579=94.13%，B305/505=60.40%，C100/152=65.79%，D114/121=94.21%；A含auth/security/verification/users/profile，C含controller/mapper/service（保留未覆盖DemoLogin），明确共用基础设施与SQL XML不在该四模块Java行统计中；本轮四模块数值与基线相同，不宣称新增测试提高了行覆盖率 |
+| 缺代理负例 | 独立other/runtime/issue15/no-agent复制业务源码及当前POM，-Djacoco.skip=true clean verify在RequireFilesExist明确因exec/XML/HTML缺失失败，符合预期；不影响正式target报告，日志no-agent.log保留 |
+| 安全HTTP实际结果 | 随机yi15_*库及CRUD账号，当前01+02、真实两JAR、JVM UTC；注册生成测试密码摘要后设给虚构夹具，通过密码接口真实登录，不开启demo、不手签令牌；22次请求通过，志愿者审核和停用组织403、两种跨组织确认403，他人记录404、匿名证明401、他组织证明403；每次拒绝对九张相关表比较不变，匿名活动列表/详情/排行无私有字段及夹具标记；正例实际主办方确认201增加60分钟，管理员列表和本人联系方式读取200 |
+| 证据与清理 | docs/evidence/issue15-quality-a.json、issue15-security-a.json，报告完整与原生截图；JSON脱敏扫描无JWT字符串，quality源码SHA256与实际生成时一致，覆盖新增未提交源码及测试；HTTP本轮库/账号/进程/复制JAR/证明目录均清理，现有库与服务保留；临时报告HTTP服务及浏览器仅用于截图，最终检查后停止 |
+| 截图与验证边界 | 应用内浏览器后台打开本轮汇总HTML和原生JaCoCo，保存真实JPEG，无手工拼图；原生Cov.是指令比例，文档按LINE计算，截图不冒充学生手动复测；未验证Windows、换机、压力性能、完整实名审批或生产安全审计；HTTP不注入JaCoCo，不叠加到单元覆盖率 |
+| 文件保护与责任 | 原五份文件内容及.gitignore暂存状态逐字节保持；只删除本轮stash，保留原历史stash；本轮独立AI记录和Issue15文档，不修改旧验收/评审结论；学生人工理解、修改及组员复核仍待本人完成；尚未提交、推送、创建PR或关闭#15 |
+
+实现、命令含义、验收表和证据链接见[Issue15验证说明](Issue15-安全与质量验证.md)
+
+最终核对：源码指纹保持，原文件/index字节比对及文档链接/标题检查通过；本轮Python字节码缓存已删除，报告预览浏览器标签已关闭，本轮HTTP预览进程已停止；原业务服务、数据库和历史stash保留，提交/推送/PR及人工验收仍未执行
+
+#### A-056 用户授权提交、推送与创建 PR
+
+2026-12-30，成员A；OpenAI Codex（GPT-6，精确快照及客户端版本未提供）、Git、GitHub连接器；用户明确要求提交推送当前分支并创建#15的PR
+
+发布前fetch确认origin/main仍为4cbb3f4，当前feature/issue-15-security-quality从该main创建；15个明确发布文件存在、源码指纹与quality-rerun一致，22次HTTP证据passed/cleaned为true，脱敏及格式检查通过；旧五份文件与.gitignore暂存内容逐字节一致；因无源码或main变更，不新增重复测试结果
+
+本次仅提交#15代码/测试、两份文档及六份证据文件，不包含用户.gitignore、旧AI记录和PR61记录；计划推送同名分支，目标main，关联#15但不自动关闭，主审D并邀请B/C专项复核；实际提交、推送及PR结果于操作后续记，不代填组员批准或学生人工验收
