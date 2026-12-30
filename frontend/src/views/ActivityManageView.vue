@@ -26,7 +26,10 @@ const effective = computed(() => detail.value?.effectiveVersion)
 const pending = computed(() => detail.value?.applicationStatus === 'PENDING')
 
 const localTime = (value) => value?.slice(0, 16) || ''
-const apiTime = (value) => (value ? `${value}:00+08:00` : null)
+const apiTime = (value, original) => {
+  if (original && value === localTime(original)) return original
+  return value ? `${value.length === 16 ? `${value}:00` : value}+08:00` : null
+}
 
 function fill(version) {
   Object.assign(form, empty())
@@ -51,13 +54,14 @@ function body() {
     notice.value = '请补齐标题、类别、地点、三个时间和正整数名额。'
     return null
   }
+  const original = draft.value || effective.value
   return {
     title: form.title,
     category: form.category,
     location: form.location,
-    startTime: apiTime(form.startTime),
-    endTime: apiTime(form.endTime),
-    registrationDeadline: apiTime(form.registrationDeadline),
+    startTime: apiTime(form.startTime, original?.startTime),
+    endTime: apiTime(form.endTime, original?.endTime),
+    registrationDeadline: apiTime(form.registrationDeadline, original?.registrationDeadline),
     capacity: Number(form.capacity),
     descriptionHtml: form.descriptionHtml,
   }
