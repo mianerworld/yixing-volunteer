@@ -24,4 +24,16 @@
 
 ## AI 与人工评审
 
-OpenAI Codex 辅助处理新增差异、隔离回归及记录；组员正式评审仍由 C 完成。#49–#51 未出现新的功能阻塞反馈，仍保留原功能边界并同步前置修订；专项通过不替代固定主评审批准。本次只重请 C，其他已通过且职责未受影响的评审不重复请求。
+OpenAI Codex 辅助处理新增差异、隔离回归及记录；C 已在修订前对 #49 的 6d5c8c3、#50 的 e8d7763、#51 的 20e50f6 正式主审通过，这些批准保留为历史事实。三者没有新的功能阻塞反馈，本次仅同步 C 要求的前置认证/代理修订；请 C 只检查各自旧头至新头的增量，原功能审批不重新展开。本次不重请职责未受影响的 A/D；新的组合提交仍由 C 决定是否更新批准。
+
+## #49 同步回归
+
+修订前基线 6d5c8c3。Maven clean verify **37 项**、Checkstyle 0、既有覆盖率门槛通过；前端 **71 项**、ESLint 0、生产构建通过。隔离 MySQL 三模式通过，使用 `--check-browse` 要求业务夹具及实际 A 签发的 C AuthFlow 都验证列表/详情名额与本人状态。
+
+[机器摘要](evidence/c-review-main-sync/49/results.json)、[业务输出](evidence/c-review-main-sync/49/system-test.txt)、[认证输出](evidence/c-review-main-sync/49/auth-test.txt)。未复测浏览器，不以原基线结果代替新组合。#20/#21 保持开放，目标保留 #46 分支。
+
+## #50 同步回归
+
+修订前基线 e8d7763。Maven clean verify **45 项**、Checkstyle 0、既有覆盖率门槛通过；前端 **83 项**、ESLint 0、生产构建通过，含编辑器和鉴权 Blob 图片预览既有用例。富文本图片匿名 GET 规则保留，证明文件路由仍归 A。隔离 MySQL 三模式通过并启用 `--check-browse`。
+
+[机器摘要](evidence/c-review-main-sync/50/results.json)、[业务输出](evidence/c-review-main-sync/50/system-test.txt)、[认证输出](evidence/c-review-main-sync/50/auth-test.txt)。本轮系统脚本覆盖认证、报名与活动浏览，没有重新操作浏览器上传，不将其作为富文本上传端到端新证据。#19 保持开放，目标保留 #49 分支。
