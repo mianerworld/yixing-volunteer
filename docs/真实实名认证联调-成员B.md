@@ -4,7 +4,7 @@
 
 ## 组合版本与改动
 
-在独立工作树 D:\Codex\yixing-real-verification 的 integration/real-verification 分支，从 #51 的 20e50f6 组合活动代码合入 main 905ceb0（包含 #56、#57），并合入 #59 密码显隐和 #58 阶段操作说明。原工作树与旧试用端口23118保留。
+在独立工作树 D:\Codex\yixing-real-verification 的 integration/real-verification 分支，从 #51 的 20e50f6 组合活动代码合入 main 905ceb0（包含 #56、#57），并合入 #59 密码显隐和 #58 阶段操作说明。原工作树与旧试用端口23118保留。发布前进一步同步 #51 最新已评审修订01381e4；保留其代理实现、双模式HTTP代理测试和现有回归记录。
 
 复用仓库已有 A/C 实现，无新增依赖。解决两个集成冲突：
 
@@ -53,7 +53,7 @@
 | --- | --- |
 | A backend clean verify | 38项：36通过、2个可选MySQL专项跳过；Checkstyle、打包、JaCoCo和enforcer通过；旧TLS依赖下载阻塞已消除 |
 | C/B backend/participation clean verify | 51项全部通过；Checkstyle及service/activity覆盖率门槛通过 |
-| 前端 | 18文件89项通过；ESLint零警告、生产构建通过 |
+| 前端 | 首轮18文件89项通过；发布前保留#51新增双模式代理测试后，18文件90项通过；ESLint零警告、生产构建通过 |
 
 [两模块Surefire汇总](evidence/real-verification-build-b.json)、[前端结果](evidence/real-verification-frontend-b.json)。MySQL专项跳过不影响另外明确运行的真实MySQL HTTP检查，但不能把跳过写成单元测试通过。
 
@@ -65,6 +65,12 @@ node backend/participation/tests/real_verification_activity_test.mjs
 ~~~
 
 私有配置不入Git：DB_HOST、DB_PORT、DB_NAME、DB_USER、DB_PASSWORD、MYSQL_EXE、FRONTEND_PORT、TRIAL_PASSWORD。脚本只允许127.0.0.1与yixing_rv_<十六进制>_test命名；维护者需事先创建空隔离库及独立CRUD用户、部署最新schema。每次执行注册新账号，不重设现有用户；输出公开证据只含结果和虚构ID，浏览器账号口令另存私有目录。可用YIXING_FIXTURE_PNG替换仓库提供的测试图片。脚本会生成新浏览器账号清单，复跑后不要混用前次账号和本次证据。
+
+## 发布前增量核验
+
+同步 #51 的01381e4后，保留其简化代理实现及PARTICIPATION_TARGET/AUTH_TARGET两种真实HTTP代理测试。安全配置只调整控制流和注释，继续使用本轮已测的canonical ver，无身份或权限策略改动。重新执行业务mvn test，51项零失败；前端90项、ESLint零警告和生产构建通过。71次真实实名HTTP与浏览器截图保留原时间范围，没有伪称同步后重新执行整套浏览器流程。
+
+本PR以最新#51分支为基线，#58用户说明和#59登录显隐作为已集成的配套提交；#59已有C的APPROVED，不要求重复评审该登录控件。本次只请C复核实名/报名身份衔接及新增记录，不重复邀请A/D重审原有专项。相关Issue保持开放。
 
 ## 交接边界与AI记录
 

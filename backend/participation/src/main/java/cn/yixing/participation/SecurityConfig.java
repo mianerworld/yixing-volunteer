@@ -14,12 +14,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -30,9 +30,7 @@ class SecurityConfig {
     @Profile("participation-demo")
     SecretKey key(@Value("${JWT_SECRET}") String secret) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
-        if (bytes.length < 32) {
-            throw new IllegalArgumentException("JWT_SECRET 至少 32 字节");
-        }
+        if (bytes.length < 32) throw new IllegalArgumentException("JWT_SECRET 至少 32 字节");
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
@@ -46,13 +44,13 @@ class SecurityConfig {
 
     @Bean
     JwtDecoder decoder(SecretKey key, Environment environment) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        if (environment.acceptsProfiles(Profiles.of("participation-demo"))) {
-            decoder.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
-        } else {
+        if (!environment.acceptsProfiles(Profiles.of("participation-demo"))) {
+            // Reuse the main adapter: signed ver stays canonical through validation and business identity.
             return new FormalJwtDecoder(key);
         }
-        return decoder;
+        NimbusJwtDecoder demo = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        demo.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
+        return demo;
     }
 
     @Bean
