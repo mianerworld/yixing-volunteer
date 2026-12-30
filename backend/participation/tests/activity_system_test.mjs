@@ -30,7 +30,7 @@ function token(id) {
     enc({
       sub: String(id),
       exp: Math.floor(Date.now() / 1000) + 3600,
-      tokenVersion: 0,
+      ver: 0,
     });
   return (
     h + "." + createHmac("sha256", env.JWT_SECRET).update(h).digest("base64url")

@@ -37,7 +37,8 @@ def sql(statement, args=()):
 def call(user, path, expected, body=None, method="POST"):
     headers = {"Content-Type": "application/json"}
     if user:
-        claims = {"sub": str(user), "exp": int(time.time()) + 300, "tokenVersion": 0}
+        claims = {"sub": str(user), "iat": int(time.time()), "exp": int(time.time()) + 300,
+                  "iss": "yixing", "aud": "yixing-web", "ver": 0}
         headers["Authorization"] = "Bearer " + jwt.encode(claims, env["JWT_SECRET"], algorithm="HS256")
     client = HTTPConnection("127.0.0.1", int(env.get("API_PORT", 8080)), timeout=20)
     try:
