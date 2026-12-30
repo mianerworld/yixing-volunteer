@@ -36,3 +36,7 @@ OpenAI Codex 辅助核对 #27–#30，调整名单的姓名查询、刷新及分
 ## 2026-12-29 · #44 合并后补记
 
 使用 OpenAI Codex 核对 [A 的专项评审](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541333783)与 [D 的复审](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541238838)，补充证明归属与用途校验的分工，整理 T02-2 联调清单。本次仅核对文档、源码和评审记录。MySQL 8.4.13 结果来自 A 的复验，未重新运行数据库或页面测试。
+
+## 2026-12-30 · M2 活动换版联调
+
+使用 OpenAI Codex 辅助核对 #25、#45 与 #49，在断网临时环境启动 MySQL、Spring Boot 和 Chrome，调用报名、驳回、复制、送审及批准接口，核对匿名响应、已报名页面和数据库。六组检查均通过，结果及版本见 [T02-2 记录](evidence/T02-2/README.md)。使用虚构数据和演示登录，未代填个人核验与采纳情况。
