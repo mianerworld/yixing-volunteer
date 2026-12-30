@@ -5,6 +5,8 @@ import cn.yixing.participation.service.Problem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,8 +22,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class SecurityConfig {
     @Bean
-    SecretKey key(@Value("${JWT_SECRET}") String secret) {
-        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+    SecretKey key(@Value("${JWT_SECRET:}") String secret,
+                  @Value("${JWT_SECRET_BASE64:}") String formalSecret) {
+        byte[] bytes = formalSecret.isBlank() ? secret.getBytes(StandardCharsets.UTF_8)
+                : Base64.getDecoder().decode(formalSecret);
         if (bytes.length < 32) {
             throw new IllegalArgumentException("JWT_SECRET 至少 32 字节");
         }
@@ -29,9 +33,11 @@ class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, SecretKey key, ObjectMapper json) throws Exception {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).build();
-        decoder.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
+    SecurityFilterChain api(HttpSecurity http, SecretKey key, ObjectMapper json,
+                            @Value("${JWT_SECRET_BASE64:}") String formalSecret) throws Exception {
+        NimbusJwtDecoder demoDecoder = NimbusJwtDecoder.withSecretKey(key).build();
+        demoDecoder.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
+        JwtDecoder decoder = formalSecret.isBlank() ? demoDecoder : new FormalJwtDecoder(key);
         AuthenticationEntryPoint unauthorized = (request, response, error) -> {
             response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
