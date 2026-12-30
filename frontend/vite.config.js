@@ -6,7 +6,18 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [vue()],
     server: {
-      proxy: { '/api': { target: env.API_TARGET || 'http://localhost:8080', changeOrigin: true } },
+      proxy: {
+        ...(env.PARTICIPATION_TARGET
+          ? {
+              '^/api/(participation|activities|registrations)(/|$)|^/api/users/me/registrations(/|$)':
+                {
+                  target: env.PARTICIPATION_TARGET,
+                  changeOrigin: true,
+                },
+            }
+          : {}),
+        '/api': { target: env.API_TARGET || 'http://localhost:8080', changeOrigin: true },
+      },
     },
   }
 })

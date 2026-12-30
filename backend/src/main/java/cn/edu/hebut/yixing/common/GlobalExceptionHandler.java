@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -31,7 +33,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HandlerMethodValidationException.class,
         ConstraintViolationException.class, HttpMessageNotReadableException.class,
-        ServletRequestBindingException.class, MethodArgumentTypeMismatchException.class})
+        ServletRequestBindingException.class, MethodArgumentTypeMismatchException.class,
+        MissingServletRequestPartException.class})
     public ResponseEntity<ApiResponse<Void>> invalid(Exception exception, HttpServletRequest request) {
         return failure(ApiError.BAD_REQUEST, request);
     }
@@ -49,6 +52,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> media(Exception exception, HttpServletRequest request) {
         return failure(ApiError.UNSUPPORTED_MEDIA_TYPE, request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> size(Exception exception, HttpServletRequest request) {
+        return failure(ApiError.FILE_TOO_LARGE, request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

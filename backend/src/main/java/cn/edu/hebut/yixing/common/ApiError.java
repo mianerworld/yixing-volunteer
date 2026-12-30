@@ -12,6 +12,10 @@ public enum ApiError {
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "请求方法不支持"),
     CONFLICT(HttpStatus.CONFLICT, "数据已变更，请刷新后重试"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "请求内容类型不支持"),
+    STUDENT_NUMBER_TAKEN(HttpStatus.CONFLICT, "学号已被其他账号使用，请核对"),
+    FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "文件超过允许的大小"),
+    UNSUPPORTED_PROOF(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "证明仅支持内容与类型一致的 JPEG 或 PNG"),
+    PROOF_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "证明存储尚未配置或暂时不可用"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "服务暂时不可用，请稍后重试"),
     DATABASE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "数据库暂时不可用");
 
