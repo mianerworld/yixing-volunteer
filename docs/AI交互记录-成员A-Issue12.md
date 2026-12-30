@@ -34,4 +34,7 @@
 - 对照既有 SHA-256 清单，26 个实现、配置、测试及脱敏证据文件保持已验证版本；本轮发布不冒充新增全量测试
 - 发布包含 #12 实现、迁移、文档、脱敏结果和本独立 AI 记录；原 .gitignore 暂存及工作区内容、主 AI 日志中的其他 PR 评审记录均不纳入提交
 - PR 关联 #12 并明确人工验收、文件选择上传、Windows 验证待完成；发布功能的 57 项结果来自 #46 隔离组合，不能视为 main 已完成整合；未代填四人批准或关闭 Issue
-- 提交、推送及 PR 创建结果将在实际执行后追加，学生仍需理解代码并承担提交责任
+- 实际提交 9430184，共 30 个文件；git push -u origin feature/issue-12-verification 成功并建立同名远端跟踪，原 .gitignore 索引和工作区逐字节核对保持一致
+- GitHub 插件创建及更新 PR 均返回 403 Resource not accessible by integration；使用本人已登录 Chrome 正常页面创建 [PR #56](https://github.com/mianerworld/yixing-volunteer/pull/56)，正文最初相对文档链接被 GitHub 解析到 pull/docs，检查后改为明确的仓库分支链接；未读取浏览器凭据或修改权限
+- REST 回读确认 PR #56 的目标 main、来源 feature/issue-12-verification、open、draft=false、实现提交 9430184；正文统一 CRLF/LF 换行后与准备内容一致，组长 mianerworld、成员 C OrangeTrees-Code、成员 B jiaxinwei39-a11y 均已被 CODEOWNERS 自动邀请，邀请不代表批准
+- 本补记单独作为文档提交推送，不修改已验证业务代码；未合并 PR、关闭 #12 或把 AI 验证记为学生人工验收，学生仍需理解代码并承担提交责任
