@@ -75,3 +75,20 @@ WHERE id=#{id} AND registered_count < #{capacity}
 ## 移除本机工具
 
 停止脚本后，在仓库根目录删除 `.yixing-tools/` 即移除本次便携 JDK、Maven 和本地依赖缓存、MySQL、Node、Python 测试库。可另删 `frontend/node_modules/`、`frontend/dist/`、`backend/participation/target/` 清理依赖和构建产物。源码、数据库脚本、证据和指导书都在这些目录之外。另机自行创建的 Python 虚拟环境先 deactivate，再删除对应目录。
+
+## M3 跨模块回归
+
+默认的 `bash backend/participation/local.sh test` 只依赖报名与确认模块。它检查个人详情、按状态筛选的本人列表和主办方名单，并在临时库中调整测试场次 203 的时段，覆盖待参加、进行中、待确认和缺席。场次 102 的报名 501 另测待确认到已确认。
+
+在已集成相应接口的代码副本中，可显式启用以下检查。每次都由脚本创建新库。联调分支需要将本次更新的 `tests/system_test.py` 一同放入副本，使用仓库根目录运行。
+
+```bash
+# 含 #47 统计接口，核对确认前后两个时点
+CHECK_STATS=1 bash backend/participation/local.sh test
+# 含 #49 活动列表及详情，核对最后一个名额与本人状态
+CHECK_BROWSE=1 bash backend/participation/local.sh test
+# 同一后端同时提供两组接口
+CHECK_STATS=1 CHECK_BROWSE=1 bash backend/participation/local.sh test
+```
+
+开启后若接口缺失或返回错误，测试会失败。统计检查应输出两行 `P04 HTTP`，浏览检查应输出 `B1 HTTP`，整轮最后一行为 `PASS`。测试仅使用本轮临时密钥和虚构身份，未验证正式登录签发。
