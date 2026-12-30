@@ -2,11 +2,31 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { requireBrowseAccounts } from "./browse_fixture_accounts.mjs";
 import { createHmac } from "node:crypto";
 const env = JSON.parse(
   readFileSync("D:/Codex/yixing-issue18-test/env.json", "utf8"),
 );
 assert.equal(env.DB_NAME, "yixing_b_test");
+assert.equal(env.DB_HOST, "127.0.0.1");
+assert.equal(env.DB_PORT, "23318");
+const sql = (text) =>
+  execFileSync(
+    "C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe",
+    [
+      "--no-defaults",
+      "--host=127.0.0.1",
+      "--port=23318",
+      "--user=root",
+      "--database=yixing_b_test",
+      "--batch",
+      "--skip-column-names",
+    ],
+    { input: text, encoding: "utf8" },
+  );
+requireBrowseAccounts(sql(`SELECT u.id,u.username,u.role,u.status,u.verification_status,u.token_version,COALESCE(p.user_id,0)
+  FROM user_account u LEFT JOIN volunteer_profile p ON p.user_id=u.id
+  WHERE u.id BETWEEN 2001 AND 2036 ORDER BY u.id;`));
 const base = "http://127.0.0.1:23818/api/";
 async function call(path, body, token, method = "POST", expected = [200, 201]) {
   const r = await fetch(base + path, {
@@ -154,18 +174,6 @@ assert.equal(updated.myRegistrationStatus, "REGISTERED");
 assert.equal(updated.remainingCapacity, 0);
 assert.equal(updated.registeredCount, 1);
 assert.equal(updated.title, tag + "-新版");
-const sql = (text) =>
-  execFileSync(
-    "C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe",
-    [
-      "--no-defaults",
-      "--host=127.0.0.1",
-      "--port=23318",
-      "--user=root",
-      "--database=yixing_b_test",
-    ],
-    { input: text, encoding: "utf8" },
-  );
 for (const [index, state] of ["CLOSED", "ONGOING", "ENDED"].entries()) {
   const id = fixture[index + 1].id,
     version = fixture[index + 1].draftVersionId;
