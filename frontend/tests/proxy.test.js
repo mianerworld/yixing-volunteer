@@ -6,7 +6,7 @@ import config from '../vite.config'
 
 afterEach(() => vi.unstubAllEnvs())
 
-it('真实代理将分页、状态及根路径查询送往报名端，实名与相似路径仍送往认证端', async () => {
+it.each([true, false])('真实代理保留请求路径和查询参数（启用双服务：%s）', async (split) => {
   const servers = []
   let vite
   async function marker(name) {
@@ -21,11 +21,12 @@ it('真实代理将分页、状态及根路径查询送往报名端，实名与�
   }
   try {
     vi.stubEnv('API_TARGET', await marker('auth'))
-    vi.stubEnv('PARTICIPATION_TARGET', await marker('participation'))
+    vi.stubEnv('PARTICIPATION_TARGET', split ? await marker('participation') : '')
     const options = config({ mode: 'test' })
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      optimizeDeps: { noDiscovery: true },
       server: { ...options.server, host: '127.0.0.1', port: 0 },
     })
     await vite.listen()
@@ -38,15 +39,28 @@ it('真实代理将分页、状态及根路径查询送往报名端，实名与�
       ['/api/registrations?status=PENDING', 'participation'],
       ['/api/participation?activityId=103', 'participation'],
       ['/api/activities/103/registrations?page=1', 'participation'],
+      ['/api/users/me/timeline', 'participation'],
+      ['/api/users/me/timeline?page=1&pageSize=10', 'participation'],
+      ['/api/rankings', 'participation'],
+      ['/api/rankings?month=2026-12', 'participation'],
+      ['/api/statistics/dashboard', 'participation'],
+      ['/api/statistics/dashboard?page=1&organizationId=21', 'participation'],
+      ['/api/auth/me', 'auth'],
       ['/api/users/me/verification?revision=1', 'auth'],
       ['/api/admin/verifications?status=PENDING', 'auth'],
       ['/api/users/me/registrations-extra?page=1', 'auth'],
       ['/api/activities-extra?page=1', 'auth'],
+      ['/api/users/me/timeline-extra?page=1', 'auth'],
+      ['/api/rankings-extra?month=2026-12', 'auth'],
+      ['/api/statistics/dashboard-extra?page=1', 'auth'],
     ]
-    for (const [path, service] of cases) {
-      const response = await globalThis.fetch(base + path)
-      expect(await response.json(), path).toEqual({ service, url: path })
-    }
+    const actual = await Promise.all(
+      cases.map(async ([path]) => {
+        const response = await globalThis.fetch(base + path)
+        return response.json()
+      }),
+    )
+    expect(actual).toEqual(cases.map(([url, service]) => ({ service: split ? service : 'auth', url })))
   } finally {
     await vite?.close()
     await Promise.all(servers.map((server) => new Promise((resolve) => server.close(resolve))))

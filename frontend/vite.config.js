@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         ...(env.PARTICIPATION_TARGET
           ? {
-              '^/api/(participation|activities|registrations)(/|\\?|$)|^/api/users/me/registrations(/|\\?|$)':
+              '^/api/(participation|activities|registrations|users/me/registrations)(/|\\?|$)|^/api/(users/me/timeline|rankings|statistics/dashboard)(\\?|$)':
                 {
                   target: env.PARTICIPATION_TARGET,
                   changeOrigin: true,
