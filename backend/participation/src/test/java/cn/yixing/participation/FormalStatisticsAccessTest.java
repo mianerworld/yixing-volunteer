@@ -1,5 +1,8 @@
 package cn.yixing.participation;
 
+import cn.yixing.participation.activity.ActivityBrowseService;
+import cn.yixing.participation.activity.ActivityController;
+import cn.yixing.participation.activity.ActivityService;
 import cn.yixing.participation.statistics.StatisticsController;
 import cn.yixing.participation.statistics.StatisticsService;
 import cn.yixing.participation.service.ParticipationService.Identity;
@@ -22,16 +25,35 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = StatisticsController.class, properties = {
+@WebMvcTest(controllers = {StatisticsController.class, ActivityController.class}, properties = {
     "JWT_SECRET_BASE64=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 })
 @Import(SecurityConfig.class)
 class FormalStatisticsAccessTest {
     @Autowired private MockMvc mvc;
     @MockitoBean private StatisticsService statistics;
+    @MockitoBean private ActivityService activities;
+    @MockitoBean private ActivityBrowseService browse;
+
+    @Test
+    void anonymousAccessIsLimitedToPublishedActivitiesAndRankings() throws Exception {
+        mvc.perform(get("/api/activities")).andExpect(status().isOk());
+        mvc.perform(get("/api/activities/103")).andExpect(status().isOk());
+        mvc.perform(get("/api/rankings")).andExpect(status().isOk());
+
+        mvc.perform(post("/api/activities")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/activities/103/review-applications")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/activities/103/registrations")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/organization/activities")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/activity-review-applications")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/users/me/timeline")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/statistics/dashboard")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(activities);
+    }
 
     private static String token(long subject, long version, String audience, byte[] key) {
         var encoder = new NimbusJwtEncoder(new ImmutableSecret<>(new SecretKeySpec(key, "HmacSHA256")));

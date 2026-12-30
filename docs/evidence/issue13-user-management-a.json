@@ -1,0 +1,590 @@
+{
+  "issue": 13,
+  "base": "1c483832143d0845279c9bf16345c23be296593e",
+  "branch": "feature/issue-13-user-management",
+  "status": "published for review; human acceptance pending",
+  "actor": "AI-assisted, not student manual acceptance",
+  "backend": {
+    "tests": 46,
+    "passed": 44,
+    "skipped": 2,
+    "checkstyleErrors": 0,
+    "coverage": {
+      "BRANCH": {
+        "covered": 264,
+        "missed": 58
+      },
+      "LINE": {
+        "covered": 589,
+        "missed": 38
+      }
+    },
+    "usersCoverage": {
+      "BRANCH": {
+        "covered": 76,
+        "missed": 6
+      },
+      "LINE": {
+        "covered": 119,
+        "missed": 2
+      }
+    }
+  },
+  "participation": {
+    "tests": 10,
+    "passed": 10,
+    "sourceChanged": false
+  },
+  "frontend": {
+    "tests": 64,
+    "passed": 64,
+    "eslintErrors": 0,
+    "apiBuild": "passed"
+  },
+  "freshSchema": {
+    "currentSchema": "database/01_schema.sql",
+    "tables": 11,
+    "columns": 82,
+    "demoAndVerificationSql": "passed",
+    "existingBusinessDatabaseTouched": false,
+    "temporaryDatabaseCleaned": true
+  },
+  "mysqlHttp": {
+    "base": "1c483832143d0845279c9bf16345c23be296593e",
+    "checks": [
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/role",
+        "status": 403,
+        "method": "PUT"
+      },
+      {
+        "path": "admin/users",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/role",
+        "status": 403,
+        "method": "PUT"
+      },
+      {
+        "path": "admin/users?keyword=i13_&pageSize=2",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?keyword=i13_&page=2&pageSize=2",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?role=ORGANIZATION&keyword=i13_",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?role=ADMIN",
+        "status": 400,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?status=PENDING",
+        "status": 400,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?page=0",
+        "status": 400,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?pageSize=101",
+        "status": 400,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?page=abc",
+        "status": 400,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users?keyword=%25",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users?keyword=%27%20OR%201%3D1%20--",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 400,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/23",
+        "status": 403,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/role",
+        "status": 400,
+        "method": "PUT"
+      },
+      {
+        "path": "admin/users/999999",
+        "status": 404,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/role",
+        "status": 409,
+        "method": "PUT"
+      },
+      {
+        "path": "admin/users/21/role",
+        "status": 409,
+        "method": "PUT"
+      },
+      {
+        "path": "admin/users/25/role",
+        "status": 200,
+        "method": "PUT"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "users/me",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "participation/activities",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/27/role",
+        "status": 409,
+        "method": "PUT"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      }
+    ],
+    "migration_05_preserves_existing_accounts": true,
+    "ordinary_user_denials_preserve_all_rows": true,
+    "business_links_and_registration_preserved": 502,
+    "mysql_archive_profile_and_account_rollback": true,
+    "concurrent_disable_statuses": [
+      200,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "formal_identity_and_two_jar_status_revocation": true,
+    "passed": true,
+    "temporary_database_user_processes_cleaned": true
+  },
+  "mysqlHttpCount": 90,
+  "browserHttp": {
+    "checks": 91,
+    "passed": true,
+    "cleaned": true
+  },
+  "browser": {
+    "mode": "AI-operated Chrome, real API, disposable MySQL",
+    "checks": [
+      "管理员查询虚构账号",
+      "保存显示名后列表更新且清除旧编辑对象",
+      "停用后列表显示已停用",
+      "恢复提示重新登录及实名状态保留",
+      "角色变更需要确认且成功显示公益组织",
+      "有业务关联组织变更角色被拒绝并清除旧编辑对象",
+      "新角色重新登录跳转组织实名页且尚未提交、字段为空",
+      "测试账号退出登录"
+    ],
+    "humanAcceptance": "pending"
+  },
+  "existingBusinessDatabaseMigrated": false,
+  "humanAcceptance": "pending",
+  "fourPersonReview": "pending",
+  "windows": "not run",
+  "jmeter": "not run",
+  "bActivityPublishingCombination": "not rerun",
+  "publicationIntegration": {
+    "upstreamMain": "905ceb0",
+    "integrationCommit": "56a92c6",
+    "backend": {
+      "tests": 46,
+      "passed": 44,
+      "skipped": 2
+    },
+    "participation": {
+      "tests": 12,
+      "passed": 12
+    },
+    "httpChecks": 90,
+    "passed": true,
+    "temporaryResourcesCleaned": true,
+    "evidence": "other/runtime/issue13/publish-http-20261230/evidence.json",
+    "frontendAndBrowser": "previous verified unchanged page implementation"
+  },
+  "pullRequest": "https://github.com/mianerworld/yixing-volunteer/pull/60",
+  "pr60ReviewRevision": {
+    "reviewedHead": "4a02644d68e3be220e69c530c45368e400389335",
+    "comment": 8214275356,
+    "before": {
+      "newRegressionFailures": 4,
+      "existingPassed": 6
+    },
+    "after": {
+      "frontendPassed": 64,
+      "userManagementPassed": 11,
+      "eslintErrors": 0,
+      "apiBuild": "passed"
+    },
+    "scope": "AI-run Vue lifecycle/component regressions with mock API; no new Maven/MySQL/browser/manual acceptance",
+    "behavior": "submitted query snapshot used by pagination, refresh, retries and post-write reload; explicit query resets to page 1",
+    "reviewerReapproval": "pending"
+  },
+  "initialFrontend": {
+    "tests": 59,
+    "passed": 59,
+    "eslintErrors": 0,
+    "apiBuild": "passed"
+  }
+}

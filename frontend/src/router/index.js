@@ -30,6 +30,15 @@ const routes = [
     redirect: homePath(role),
     children: [
       { path: 'home', redirect: homePath(role) },
+      ...(role === 'volunteer'
+        ? [
+            {
+              path: 'activities/:id',
+              component: () => import('../views/ActivityBrowseView.vue'),
+              meta: { title: '活动详情', issue: 21, role },
+            },
+          ]
+        : []),
       ...pages[role].map((page) => ({
         path: page.path,
         component: page.component || ModuleView,
@@ -39,13 +48,15 @@ const routes = [
         .filter((page) => page.history)
         .map((page) => ({
           path: page.path + '/history',
-          component: ModuleView,
+          component: page.component || ModuleView,
           meta: {
             title: '审核历史',
             icon: Tickets,
             issue: 18,
             hint: '查看活动审核结果与原因',
             parent: page.path,
+            role,
+            historyPage: true,
           },
         })),
     ],

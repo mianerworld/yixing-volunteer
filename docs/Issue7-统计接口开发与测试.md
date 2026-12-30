@@ -50,9 +50,15 @@ JUnit/Mockito 覆盖本人时间轴及分页、跨月榜单、同分并列、组
 
 双服务联调时，在前端 `.env.local` 中将 `VITE_AUTH_MODE` 设为 `api`，`API_TARGET` 指向认证服务，`PARTICIPATION_TARGET` 指向报名与统计服务。Vite 将 `/api/users/me/timeline`、`/api/rankings` 和 `/api/statistics/dashboard` 转发到报名与统计服务，保留原路径和查询参数。只配置 `API_TARGET` 时，所有 API 请求仍转发到该地址。
 
+同步活动模块后，开发代理也将活动、活动审核与活动图片转发至业务服务；实名与证明文件继续走认证服务。既有 `API_TARGET` 指向业务服务、`AUTH_TARGET` 指向认证服务的配置仍可用。活动公开列表、公开详情和榜单允许匿名 GET，时间轴、看板和活动管理需登录。
+
 使用 Vite 和本机 HTTP 测试服务复现了三条路径误发认证服务的问题。修复后双服务和单服务两种转发测试通过，覆盖有无查询参数、已有报名与实名路径及相似路径。前端共 54 项测试、ESLint 和 API 模式构建通过。本轮验证代理转发，真实账号和 MySQL 页面联调待后续执行。
 
+同步 main `b6a3323` 后，前端 87 项、活动与报名后端 48 项、正式后端 44 项通过（另有 2 项默认跳过），ESLint、Checkstyle、JaCoCo 门槛和 API 构建通过。隔离 MySQL 8.4.13 双服务 HTTP 联调验证了匿名活动列表、详情和榜单，以及需登录的时间轴、看板与活动管理接口。正式登录后，演示志愿者时间轴为 120 分钟，演示组织看板为 210 分钟，匿名榜单有 2 条。未重跑浏览器验收。
+
 ## AI 交互记录
+
+使用 OpenAI Codex 辅助解决同步 main 时的安全配置和 Vite 代理冲突，合并活动、报名、统计和实名转发断言，并用 MockMvc 验证匿名访问边界。
 
 使用 OpenAI Codex 辅助同步 main、修正 Vite 代理并运行 HTTP 转发回归、前端测试和构建。
 

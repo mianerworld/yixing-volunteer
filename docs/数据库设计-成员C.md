@@ -11,6 +11,8 @@ erDiagram
   user_account ||--o| volunteer_profile : "志愿者资料"
   user_account ||--o| organization_profile : "组织资料"
   user_account ||--o{ file_asset : "上传"
+  user_account ||--o{ user_role_change : "被变更角色"
+  user_account ||--o{ user_role_change : "管理员执行变更"
   file_asset o|--o| organization_profile : "证明"
   organization_profile ||--o{ activity : "主办"
   activity ||--o{ activity_version : "保存版本"
@@ -55,6 +57,7 @@ erDiagram
 | 8 | 图片引用 | activity_image | B 的介绍和总结用图 |
 | 9 | 报名 | registration | C 的参与关系与出勤结果 |
 | 10 | 服务记录 | service_record | C 确认写入，D 实时聚合 |
+| 11 | 角色变更归档 | user_role_change | A 的#13私有资料归档；新增设计待C专项复核 |
 
 ## 3.3 字段详细清单
 
@@ -292,3 +295,25 @@ A 实测组织 22 引用组织 21 的证明时触发外键错误 1452，组织 2
 空库[01_schema.sql](../database/01_schema.sql)已包含该列，已有库备份并检查后仅执行一次[04迁移](../database/04_verification_revision.sql)，不能重复运行01或同时重复添加列；旧版72列报告仍为原基线，本分支新增后为73列，未改写旧验证记录
 
 本期复用现有资料与退回原因，只保存最新实名资料，未提供完整实名审核历史；规则、证明配置与实际验证见[#12说明](Issue12-实名认证实现与验证.md)，需C核对迁移和事务后再完成验收
+
+
+### #13 角色变更归档补充，待成员 C 复核
+
+本分支在#12基础上新增user_role_change，空库01已包含，已有库由维护者备份检查后执行一次05；本轮随机MySQL空库实测11表82列，原有10表72列及#12的73列记录是历史版本，不改写历史结果
+
+| 字段 | 类型及约束 | 用途 |
+| --- | --- | --- |
+| id | BIGINT主键自增 | 归档编号 |
+| user_id | BIGINT非空，外键user_account.id | 被变更普通账号 |
+| changed_by | BIGINT非空，外键user_account.id | 操作管理员，角色由服务层校验 |
+| from_role / to_role | VARCHAR(20)非空 | CHECK限定两类普通角色且前后不同 |
+| previous_verification_status | VARCHAR(20)非空 | 原实名状态 |
+| previous_rejection_reason | VARCHAR(500)可空 | 原退回原因 |
+| previous_profile_json | MEDIUMTEXT非空 | 原角色资料、修订号、审核结果及proofId私有快照，无密码/联系方式/存储路径 |
+| changed_at | DATETIME(6)非空，默认CURRENT_TIMESTAMP(6) | 归档时间 |
+
+账号/编号联合索引idx_role_change_user；同一次角色变更中先锁定账号、检查最新业务关联，再归档、清空当前角色资料、更新角色/UNSUBMITTED、递增会话版本和实名修订号；事务失败时全部回滚，原证明文件和元数据保留且归属不变。报名写事务已有用户FOR SHARE，与变更FOR UPDATE互斥；READ_COMMITTED下取得锁后检查业务关联，外键继续兜底禁止破坏历史引用
+
+归档不提供HTTP读取/导出接口，私有性按核验材料保护，维护者仅按授权查库；该表只记录角色互转前快照，不替代完整实名审批历史。迁移、关联检查、锁顺序和保留策略尚待C评审，未代填已通过
+
+具体权限及实测见[Issue13说明](Issue13-用户管理实现与验证.md)及[AI记录](AI交互记录-成员A-Issue13.md)

@@ -90,3 +90,11 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 证明功能要求显式设置 `PROOF_STORAGE_DIR`（绝对私有持久目录）及 `PROOF_MAX_BYTES`（1～5242880字节），缺失时上传503；仅支持JPEG/PNG，不支持PDF，目录不得做静态映射
 
 [完整启动、双服务正式身份联调及实际验证](../docs/Issue12-实名认证实现与验证.md) · [AI使用记录](../docs/AI交互记录-成员A-Issue12.md)
+
+### #13 管理员用户管理
+
+新增管理员查询、显示名编辑、停用/恢复和两类普通角色互转，前端入口为`/#/admin/users`；ADMIN不在管理范围，旧状态修改409，停用及角色变更撤销旧会话，恢复保留实名状态
+
+已有#12库由维护者检查后执行一次`database/05_user_role_change.sql`，空库新版01已包含归档表，不重复执行05；原资料在角色变更事务中归档且不对外提供查询接口，已有业务账号拒绝互转
+
+[启动、迁移、权限矩阵与实际结果](../docs/Issue13-用户管理实现与验证.md) · [AI记录](../docs/AI交互记录-成员A-Issue13.md)

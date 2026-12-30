@@ -31,10 +31,10 @@ bash backend/participation/local.sh test
 > **版本说明**　下方步骤按所在分支的验签实现使用。独立基线 `d553291` 的 `JWT_SECRET` 和 `tokenVersion` 仅用于隔离测试。#11 实际签发 `ver`，使用 `JWT_SECRET_BASE64`，前端默认使用 API 模式。联调前请核对所用分支，参见 [M3 正式令牌联调](#m3-正式令牌联调)。
 
 1. 在空 MySQL 库按顺序执行 [01_schema.sql](../../database/01_schema.sql)、[02_demo.sql](../../database/02_demo.sql)、[03_verify.sql](../../database/03_verify.sql)。第二步只用于虚构数据。脚本不清库，不可重复导入。开放场次以初始化日加 7 天计算，两场历史活动取上月同月。占位摘要 `!` 不可用于实际密码登录。
-2. 配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`。前三项默认 127.0.0.1、3306、yixing。密钥使用随机值，例如 `export JWT_SECRET=$(openssl rand -hex 32)`，仅通过环境注入。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar`。默认监听 127.0.0.1:8080。
-3. 正常模式依赖 A 签发 HS256 Bearer JWT，sub 为十进制用户 ID，含 exp 和 tokenVersion。每次重新读取账号状态、角色和实名。A 的 #9、#11 合入时，统一替换独立启动类、安全配置、当前用户和响应适配器，保留 Mapper、服务和业务路由。仅在隔离演示库可启用 participation-demo 和 DEMO_PASSWORD，禁止用于正式服务。
-4. 在 frontend 执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8080 npm run dev`。默认 demo 模式仅展示导航。B 的 #20 正式详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)，传入含 id、title、availability、myRegistrationStatus 的 activity，监听 refresh 重新请求。当前活动大厅提供报名所需的基础信息。D 的时间轴与看板应连接有效服务记录，示例见 03_verify.sql。
-5. 单独执行并发复测时，将 JAR 和测试脚本指向同一个新建的、仅加载演示数据的本机 `*_test` 库，并共享本次测试专用 JWT_SECRET。执行 `python3 backend/participation/tests/system_test.py`。API_PORT 默认 8080。脚本写入虚构账号、报名与确认，保留数据便于执行 SQL 核查。每次复测新建空测试库。请勿使用生产密钥。
+2. 正式账号联调配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`，以及与 A 服务相同的 `JWT_SECRET_BASE64`（至少 32 个随机字节的 Base64，参见 [A 的配置说明](../../docs/Issue11-认证实现与验证.md)）。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar --server.port=8081`。A 使用 `DB_USERNAME`，本服务使用 `DB_USER`，必须指向同一个已初始化业务库。密钥仅注入本地服务，不提交或交给前端。
+3. 正常模式接受 A 签发的 HS256 Bearer JWT：`sub` 为十进制用户 ID，会话版本统一读 `ver`，要求 `iss=yixing`、`aud` 包含 `yixing-web`、有效 `iat/exp`。每次业务调用仍重新读取账号状态、角色、实名和数据库 `token_version`。旧 `tokenVersion` 令牌需重新登录，不做双字段回退。当前采用两个现有 JAR 共享数据库与令牌；尚未把 C/B 的启动类、安全配置和业务代码迁入 A 的单体 JAR。
+4. 前端默认使用真实 API；执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8080 PARTICIPATION_TARGET=http://127.0.0.1:8081 npm run dev`。活动、报名、服务确认、组织活动、活动审核、活动图片及 `/api/users/me/registrations`（含分页参数）走业务服务；其余 `/api`（含登录、本人资料、实名认证、证明材料及实名审核）走 A。兼容原 `API_TARGET=业务 AUTH_TARGET=认证` 配置；`AUTH_TARGET` 优先指定认证目标，`PARTICIPATION_TARGET` 优先指定业务目标，缺省均回退 `API_TARGET`。生产反向代理需配置同样的路由，Vite 配置不构成生产部署。
+5. 原独立演示/并发脚本仅限隔离库。演示模式显式启用 `participation-demo`，注入随机 UTF-8 `JWT_SECRET` 和 `DEMO_PASSWORD`；`local.sh test` 则不启用演示 profile，同时将测试密钥字节编码为 `JWT_SECRET_BASE64`。`system_test.py` 仍用同一测试专用 `JWT_SECRET` 构造 `ver/iss/aud/iat/exp` 夹具令牌，不能将其写成 A 真实登录验证。API_PORT 默认 8080，脚本写入虚构账号、报名与确认，保留数据便于 SQL 核查；每次复测新建空测试库。完整交接说明见 [B 的正式认证联调记录](../../docs/正式认证与活动模块联调-成员B.md)。
 
 ## 接口及状态
 
@@ -107,3 +107,14 @@ CHECK_STATS=1 CHECK_BROWSE=1 bash backend/participation/local.sh test
 使用完整 JDK（含 javac 和 jar）。脚本新建临时库，生成本次专用的随机密钥，使用报名工程的依赖将 #11 的 Account、UserRole 和 JwtService 编译到临时目录。[AuthFlow](tests/AuthFlow.java) 通过 JwtService.issue 为虚构身份签发令牌，经 HTTP 访问报名工程；启动时不启用演示登录。检查本人及组织授权、重复报名和确认、停用与恢复后旧会话失效。失败时检查退出码和首个断言，测试结束后自动清理。未调用密码登录或浏览器，也不向报名 JAR 打包签发程序。
 
 按状态筛选本人记录或组织名单时，服务只取一次数据库时间，列表与总数共用该时刻。未筛选状态时，详情和列表沿用 MySQL 语句时间。重新翻页是新的请求，状态会按最新时间计算。
+
+## Windows 隔离回归
+
+C 的 Linux 入口 `local.sh test` 和 `local.sh auth-test` 保留。Windows 可在已完成 Maven 打包、已安装 `tests/requirements.txt` 中依赖的 Python 环境下，从仓库根目录运行：
+
+```powershell
+python backend/participation/tests/windows_modes.py --output D:\Codex\yixing-test-new --mysql-bin 'C:\Program Files\MySQL\MySQL Server 8.0\bin' --java-home '你的完整JDK目录'
+# 含 #49 后加 --check-browse，额外要求列表/详情名额与本人状态检查通过
+```
+
+输出目录必须不存在；脚本只在该目录初始化全新 MySQL，随机回环端口、独立库及密钥，依次运行现有 `system_test.py`、实际 A `JwtService` + C `AuthFlow`、独立演示 profile。结束会停止本轮自建进程，保留私有数据目录便于排查；不连接团队已有数据库。仅 `results.json`、`system-test.log`、`auth-test.log` 经检查后可用于评审，勿公开其他运行日志、数据库目录或环境。该入口不替代浏览器、真实密码登录、实名审核全链路或 Linux/MySQL 8.4 验收。本次 Windows/MySQL 8.0.46 结果见 [C 评审同步记录](../../docs/C评审-main同步与回归-成员B.md)。

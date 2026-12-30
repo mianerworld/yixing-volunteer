@@ -26,7 +26,7 @@ export const pages = {
       icon: Calendar,
       hint: '寻找适合自己的公益活动',
       issue: 20,
-      component: () => import('./views/ParticipationView.vue'),
+      component: () => import('./views/ActivityBrowseView.vue'),
     },
     {
       path: 'registrations',
@@ -69,6 +69,7 @@ export const pages = {
       icon: EditPen,
       hint: '创建、编辑和发布公益活动',
       issue: 18,
+      component: () => import('./views/ActivityManageView.vue'),
     },
     {
       path: 'registrations',
@@ -111,6 +112,7 @@ export const pages = {
       icon: Tickets,
       hint: '审核首次发布和活动修改',
       issue: 18,
+      component: () => import('./views/ActivityReviewView.vue'),
     },
     {
       path: 'verification',
@@ -120,7 +122,14 @@ export const pages = {
       issue: 12,
       component: () => import('./views/VerificationReviewView.vue'),
     },
-    { path: 'users', title: '用户管理', icon: User, hint: '管理用户状态和角色权限', issue: 13 },
+    {
+      path: 'users',
+      title: '用户管理',
+      icon: User,
+      hint: '管理用户状态和角色权限',
+      issue: 13,
+      component: () => import('./views/UserManagementView.vue'),
+    },
     {
       path: 'dashboard',
       title: '平台看板',

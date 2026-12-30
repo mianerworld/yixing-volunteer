@@ -32,13 +32,13 @@ public class ParticipationController {
         this.query = query;
     }
 
-    private Identity identity(Jwt jwt) {
+    public static Identity identity(Jwt jwt) {
         try {
             if (jwt == null || jwt.getExpiresAt() == null) {
                 throw Problem.unauthorized();
             }
             return new Identity(Long.parseLong(jwt.getSubject()),
-                    Long.parseLong(String.valueOf(jwt.getClaims().get("tokenVersion"))));
+                    Long.parseLong(String.valueOf(jwt.getClaims().get("ver"))));
         } catch (NumberFormatException error) {
             throw Problem.unauthorized();
         }

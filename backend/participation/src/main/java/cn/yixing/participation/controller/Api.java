@@ -17,7 +17,7 @@ public record Api(String code, String message, Object data, String requestId) {
     }
 
     public static Api error(Problem error) {
-        return new Api(error.code, error.getMessage(), null, UUID.randomUUID().toString());
+        return new Api(error.code, error.getMessage(), error.data, UUID.randomUUID().toString());
     }
 
     @RestControllerAdvice
