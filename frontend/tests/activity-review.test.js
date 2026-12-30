@@ -30,6 +30,8 @@ it.each([false, true])(
     })
     const html = await renderToString(app)
     expect(html).toContain('候选活动介绍（源文本）')
+    expect(html).toContain('候选介绍预览（只读）')
+    expect(html).not.toContain('插入图片')
     expect(html).toContain('候选正文')
     expect(html).toContain('&lt;script&gt;')
     expect(html).not.toContain('<script>')

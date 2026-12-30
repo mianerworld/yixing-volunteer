@@ -192,4 +192,8 @@ pre {
   overflow-wrap: anywhere;
   font: inherit;
 }
+:deep(img) {
+  max-width: 100%;
+  height: auto;
+}
 </style>

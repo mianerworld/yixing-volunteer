@@ -26,7 +26,8 @@ class ActivityServiceTest {
     private final ActivityStore db = mock(ActivityStore.class);
     private final ActivityExpiry expiry = mock(ActivityExpiry.class);
     private final ParticipationMapper users = mock(ParticipationMapper.class);
-    private final ActivityService service = new ActivityService(db, expiry, new ParticipationService(users));
+    private final ActivityImages images = mock(ActivityImages.class);
+    private final ActivityService service = new ActivityService(db, expiry, new ParticipationService(users), images);
     private final Identity owner = new Identity(21, 0);
     private final Identity admin = new Identity(1, 0);
     private final LocalDateTime start = LocalDateTime.of(2027, 1, 10, 9, 0);
@@ -181,7 +182,7 @@ class ActivityServiceTest {
     @Test
     void createAndPatchRemoveLinksAndUnsafeMarkup() {
         String dirty = "<p>正文<strong>加粗</strong><a href='https://example.org'>链接</a>"
-                + "<img src='x' onerror='alert(1)'></p><script>alert(1)</script>";
+                + "</p><script>alert(1)</script>";
         when(db.insertActivity(21)).thenReturn(102L);
         var input = new ActivityService.Input("标题", "环保", "公园", start.atOffset(BEIJING),
                 end.atOffset(BEIJING), deadline.atOffset(BEIJING), 50, dirty);
@@ -287,5 +288,28 @@ class ActivityServiceTest {
         assertEquals("REJECTED", result.status());
         assertEquals(1001L, result.effectiveVersionId());
         verify(db, never()).publish(101, 1002);
+    }
+
+    @Test
+    void externalImageFailsBeforeActivityInsert() {
+        var input = new ActivityService.Input("标题", "环保", "公园", start.atOffset(BEIJING),
+                end.atOffset(BEIJING), deadline.atOffset(BEIJING), 50, "<img src='https://example.org/x.png'>");
+        assertEquals(400, assertThrows(Problem.class, () -> service.create(owner, input)).status);
+        verify(db, never()).insertActivity(21);
+    }
+
+    @Test
+    void summaryRequiresEndedEffectiveActivityAndReplacesImageReferences() {
+        assertEquals(409, assertThrows(Problem.class,
+                () -> service.saveSummary(owner, 101, "<p>提前总结</p>")).status);
+        verify(db, never()).saveSummary(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyString());
+        when(db.now()).thenReturn(end);
+        when(db.summaryUpdatedAt(101)).thenReturn(end);
+        var result = service.saveSummary(owner, 101,
+                "<p onclick='x()'>总结<strong>成果</strong></p><script>x()</script>");
+        assertEquals("<p>总结<strong>成果</strong></p>", result.contentHtml());
+        assertEquals(end.atOffset(BEIJING), result.updatedAt());
+        verify(images).replaceSummary(101, 21, result.contentHtml());
+        verify(db).saveSummary(101, result.contentHtml());
     }
 }

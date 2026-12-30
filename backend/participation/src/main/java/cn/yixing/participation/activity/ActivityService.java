@@ -45,7 +45,7 @@ public class ActivityService {
     public record OrganizationDetail(long id, String status, Long effectiveVersionId, Long draftVersionId,
                                      Integer capacity, int registeredCount, Integer remainingCapacity,
                                      VersionView effectiveVersion, VersionView draftVersion,
-                                     Long applicationId, String applicationStatus) {}
+                                     Long applicationId, String applicationStatus, String summaryHtml, boolean summaryAllowed) {}
     public record PublishedDetail(long id, long organizationId, long effectiveVersionId, String title,
                                   String category, String location, String descriptionHtml, int capacity,
                                   int registeredCount, int remainingCapacity, OffsetDateTime registrationDeadline,
@@ -60,11 +60,13 @@ public class ActivityService {
     private final ActivityStore db;
     private final ActivityExpiry expiry;
     private final ParticipationService accounts;
+    private final ActivityImages images;
 
-    public ActivityService(ActivityStore db, ActivityExpiry expiry, ParticipationService accounts) {
+    public ActivityService(ActivityStore db, ActivityExpiry expiry, ParticipationService accounts, ActivityImages images) {
         this.db = db;
         this.expiry = expiry;
         this.accounts = accounts;
+        this.images = images;
     }
 
     private static Problem conflict(String message) {
@@ -97,6 +99,7 @@ public class ActivityService {
         if (deadline.isAfter(start) || Duration.between(start, end).toMinutes() < 1) {
             throw Problem.invalid();
         }
+        ActivityMarkup.references(input.descriptionHtml());
         String clean = ActivityMarkup.clean(input.descriptionHtml());
         return new Values(input.title().strip(), input.category().strip(), input.location().strip(), clean,
                 input.capacity(), deadline, start, end);
@@ -170,6 +173,7 @@ public class ActivityService {
         long activityId = db.insertActivity(identity.id());
         long draft = db.insertVersion(activityId, 1, null, null, v);
         db.pointDraft(activityId, draft);
+        images.replace(activityId, draft, identity.id(), v.descriptionHtml());
         return new DraftResult(activityId, "DRAFT", draft, 1, null, null, null, 0);
     }
 
@@ -203,6 +207,7 @@ public class ActivityService {
                 && !db.rejectedOrExpired(source.id()))) {
             throw conflict("复制来源不属于当前活动的可重提版本");
         }
+        images.validate(identity.id(), "DESCRIPTION", source.descriptionHtml());
         long draft = db.copyVersion(activityId, db.nextVersionNo(activityId), event.effectiveVersionId(),
                 source.id());
         db.copyImages(activityId, source.id(), draft, identity.id());
@@ -234,6 +239,7 @@ public class ActivityService {
         if (db.patch(activityId, draft.id(), draft.draftRevision(), draft.baseVersionId(), candidate) != 1) {
             throw conflict("草稿已被其他人修改");
         }
+        images.replace(activityId, draft.id(), identity.id(), candidate.descriptionHtml());
         return new DraftResult(activityId, "DRAFT", draft.id(), draft.draftRevision() + 1,
                 draft.sourceVersionId(), draft.baseVersionId(), event.effectiveVersionId(),
                 event.registeredCount());
@@ -270,6 +276,7 @@ public class ActivityService {
         if (!now.isBefore(draft.endTime())) {
             throw conflict("候选活动已结束");
         }
+        images.validate(identity.id(), "DESCRIPTION", draft.descriptionHtml());
         if (db.clearDraft(activityId, draft.id()) != 1 || db.freeze(draft.id(), draft.draftRevision()) != 1) {
             throw conflict("草稿状态已变化");
         }
@@ -327,6 +334,7 @@ public class ActivityService {
                 throw new Problem(409, "CAPACITY_CONFLICT", "名额小于最新已报人数", latest);
             }
             checkCapacityAndTime(event, values(candidate), effective, now);
+            images.validate(event.organizationId(), "DESCRIPTION", candidate.descriptionHtml());
         }
         if (db.decide(applicationId, request.decision(), identity.id(), reason) != 1) {
             throw conflict("申请已处理");
@@ -357,7 +365,8 @@ public class ActivityService {
                 event.effectiveVersionId(), event.draftVersionId(), effective == null ? null : effective.capacity(),
                 event.registeredCount(), effective == null ? null : effective.capacity() - event.registeredCount(),
                 view(effective), view(draft), pending == null ? null : pending.id(),
-                pending == null ? null : pending.status());
+                pending == null ? null : pending.status(), db.summary(activityId),
+                effective != null && !db.now().isBefore(effective.endTime()));
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -371,6 +380,24 @@ public class ActivityService {
             items.add(organizationDetail(identity, id));
         }
         return new OrganizationPage(items, page, pageSize, db.ownedActivityCount(identity.id()));
+    }
+
+    public record Summary(long activityId, String contentHtml, OffsetDateTime updatedAt) {}
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Summary saveSummary(Identity identity, long activityId, String html) {
+        organization(identity);
+        Event event = owned(activityId, identity);
+        Version effective = event.effectiveVersionId() == null ? null : db.version(event.effectiveVersionId());
+        if (effective == null || db.now().isBefore(effective.endTime())) {
+            throw conflict("活动结束后才能发布总结");
+        }
+        if (html == null || html.length() > 20000) throw Problem.invalid();
+        ActivityMarkup.references(html);
+        String clean = ActivityMarkup.clean(html);
+        images.replaceSummary(activityId, identity.id(), clean);
+        db.saveSummary(activityId, clean);
+        return new Summary(activityId, clean, offset(db.summaryUpdatedAt(activityId)));
     }
 
     @Transactional(readOnly = true)
