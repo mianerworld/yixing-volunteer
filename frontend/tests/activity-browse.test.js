@@ -54,7 +54,7 @@ it('翻页保留筛选，重置清除条件，路由载入服务端页码', asyn
   expect(request.get).toHaveBeenCalledWith('/activities', {
     params: { ...view.filters, page: 2, pageSize: 10 },
   })
-  await view.search(3)
+  await view.changePage(3)
   expect(router.push).toHaveBeenLastCalledWith({
     path: '/volunteer/activities',
     query: { ...view.filters, page: '3' },
@@ -89,4 +89,69 @@ it('详情读取独立路径，404清空旧数据并提示尚未公开', async (
   expect(request.get).toHaveBeenCalledWith('/activities/125', { params: undefined })
   expect(view.result.value).toBeNull()
   expect(view.failed.value).toContain('尚未公开')
+})
+
+it('输入未提交时刷新及报名回读继续使用URL已生效条件和页码', async () => {
+  route.current.query = {
+    keyword: 'applied',
+    category: '环保',
+    startDate: '2031-01-01',
+    endDate: '2031-01-03',
+    page: '2',
+  }
+  const view = mount()
+  await vi.waitFor(() => expect(view.busy.value).toBe(false))
+  Object.assign(view.filters, {
+    keyword: 'unsaved',
+    category: '未提交类别',
+    startDate: '2032-01-01',
+    endDate: '2032-01-03',
+  })
+  request.get.mockClear()
+  await view.load() // Refresh button and RegisterButton's refresh event share this handler.
+  expect(request.get).toHaveBeenLastCalledWith('/activities', {
+    params: {
+      keyword: 'applied',
+      category: '环保',
+      startDate: '2031-01-01',
+      endDate: '2031-01-03',
+      page: 2,
+      pageSize: 10,
+    },
+  })
+  request.get.mockRejectedValueOnce({ response: { status: 409 } })
+  await view.load()
+  await view.load()
+  expect(
+    request.get.mock.calls.every(
+      ([, { params }]) => params.keyword === 'applied' && params.page === 2,
+    ),
+  ).toBe(true)
+  expect(view.filters.keyword).toBe('unsaved')
+  expect(route.current.query.keyword).toBe('applied')
+})
+
+it('翻页沿用URL条件，只有搜索提交待输入条件并回到第一页', async () => {
+  route.current.query = { keyword: 'applied', category: '环保', page: '2' }
+  const view = mount()
+  await vi.waitFor(() => expect(view.busy.value).toBe(false))
+  view.filters.keyword = 'unsaved'
+  view.filters.category = '新类别'
+  await view.changePage(3)
+  expect(router.push).toHaveBeenLastCalledWith({
+    path: '/volunteer/activities',
+    query: { keyword: 'applied', category: '环保', page: '3' },
+  })
+  await view.changePage(1)
+  expect(router.push).toHaveBeenLastCalledWith({
+    path: '/volunteer/activities',
+    query: { keyword: 'applied', category: '环保' },
+  })
+  await view.search()
+  expect(router.push).toHaveBeenLastCalledWith({
+    path: '/volunteer/activities',
+    query: { keyword: 'unsaved', category: '新类别' },
+  })
+  view.reset()
+  expect(router.push).toHaveBeenLastCalledWith({ path: '/volunteer/activities', query: {} })
 })
