@@ -362,14 +362,15 @@ public class ActivityService {
         Version effective = event.effectiveVersionId() == null ? null : db.version(event.effectiveVersionId());
         Version draft = event.draftVersionId() == null ? null : db.version(event.draftVersionId());
         Application pending = db.currentApplication(activityId);
-        String summary = ActivityMarkup.summary(db.summary(activityId));
+        var snapshot = db.summarySnapshot(activityId);
+        String summary = ActivityMarkup.summary(snapshot.html());
         return new OrganizationDetail(activityId, effective == null ? "DRAFT" : "PUBLISHED",
                 event.effectiveVersionId(), event.draftVersionId(), effective == null ? null : effective.capacity(),
                 event.registeredCount(), effective == null ? null : effective.capacity() - event.registeredCount(),
                 view(effective), view(draft), pending == null ? null : pending.id(),
                 pending == null ? null : pending.status(), summary,
                 effective != null && !db.now().isBefore(effective.endTime()),
-                summary == null ? null : offset(db.summaryUpdatedAt(activityId)));
+                summary == null ? null : offset(snapshot.updatedAt()));
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

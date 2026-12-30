@@ -36,6 +36,8 @@ class ActivityServiceTest {
 
     @BeforeEach
     void setup() {
+        when(db.summarySnapshot(org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(new ActivityStore.SummarySnapshot(null, null));
         when(users.account(21)).thenReturn(new Account(21, "org", "组织", "ORGANIZATION",
                 "ACTIVE", "APPROVED", 0));
         when(users.account(1)).thenReturn(new Account(1, "admin", "管理员", "ADMIN",
@@ -350,13 +352,15 @@ class ActivityServiceTest {
     void summaryReloadReturnsCanonicalContentAndBeijingUpdateTimeForOwnedActivity() {
         when(db.now()).thenReturn(end.plusDays(1));
         when(db.event(101, false)).thenReturn(new Event(101, 21, 3, 1001L, null));
-        when(db.summary(101)).thenReturn("<p>服务<strong>成果</strong></p><script>x()</script>");
-        when(db.summaryUpdatedAt(101)).thenReturn(end);
+        when(db.summarySnapshot(101)).thenReturn(new ActivityStore.SummarySnapshot(
+                "<p>服务<strong>成果</strong></p><script>x()</script>", end));
         var result = service.organizationDetail(owner, 101);
         assertEquals("<p>服务<strong>成果</strong></p>", result.summaryHtml());
         assertEquals(true, result.summaryAllowed());
         assertEquals(end.atOffset(BEIJING), result.summaryUpdatedAt());
-        when(db.summary(101)).thenReturn("<p>&nbsp;</p>");
+        verify(db).summarySnapshot(101);
+        verify(db, never()).summaryUpdatedAt(101);
+        when(db.summarySnapshot(101)).thenReturn(new ActivityStore.SummarySnapshot("<p>&nbsp;</p>", end));
         assertNull(service.organizationDetail(owner, 101).summaryHtml());
         assertNull(service.organizationDetail(owner, 101).summaryUpdatedAt());
     }

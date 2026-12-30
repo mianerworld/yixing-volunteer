@@ -221,8 +221,11 @@ public class ActivityStore {
     private long insertedId() {
         return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
     }
-    public String summary(long id) {
-        return jdbc.queryForObject("SELECT summary_html FROM activity WHERE id=?", String.class, id);
+    public record SummarySnapshot(String html, LocalDateTime updatedAt) {}
+
+    public SummarySnapshot summarySnapshot(long id) {
+        return jdbc.queryForObject("SELECT summary_html,summary_updated_at FROM activity WHERE id=?",
+                (rs, row) -> new SummarySnapshot(rs.getString(1), rs.getObject(2, LocalDateTime.class)), id);
     }
 
     public LocalDateTime summaryUpdatedAt(long id) {
