@@ -1,0 +1,10 @@
+{
+  "testedAt": "2026-12-30T07:28:18+00:00",
+  "testFiles": 18,
+  "tests": 89,
+  "failures": 0,
+  "lint": "PASS, zero warnings",
+  "productionBuild": "PASS",
+  "node": "v24.22.1",
+  "scope": "Combination branch after #56 #57 and #59; no new dependencies"
+}
