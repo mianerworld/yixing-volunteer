@@ -28,10 +28,12 @@ bash backend/participation/local.sh test
 
 ## 独立库与团队联调
 
+> **版本说明**　下方步骤按所在分支的验签实现使用。独立基线 `d553291` 的 `JWT_SECRET` 和 `tokenVersion` 仅用于隔离测试。#11 实际签发 `ver`，使用 `JWT_SECRET_BASE64`，前端默认使用 API 模式。联调前请核对所用分支，参见 [M3 正式令牌联调](#m3-正式令牌联调)。
+
 1. 在空 MySQL 库按顺序执行 [01_schema.sql](../../database/01_schema.sql)、[02_demo.sql](../../database/02_demo.sql)、[03_verify.sql](../../database/03_verify.sql)。第二步只用于虚构数据。脚本不清库，不可重复导入。开放场次以初始化日加 7 天计算，两场历史活动取上月同月。占位摘要 `!` 不可用于实际密码登录。
 2. 配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`。前三项默认 127.0.0.1、3306、yixing。密钥使用随机值，例如 `export JWT_SECRET=$(openssl rand -hex 32)`，仅通过环境注入。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar`。默认监听 127.0.0.1:8080。
-3. 独立基线的演示与并发脚本使用 `JWT_SECRET` 和 `tokenVersion`。#11 的登录工程使用 `JWT_SECRET_BASE64` 和 `ver`，需接入对应的验签配置后才能使用正式令牌。业务服务每次重新读取账号状态、角色和实名。仅在隔离演示库可启用 participation-demo 和 DEMO_PASSWORD。
-4. 在 frontend 执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8080 npm run dev`。当前前端默认使用真实 API，单独启动报名工程时请按上文运行隔离演示。B 的 #20 正式详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)，传入含 id、title、availability、myRegistrationStatus 的 activity，监听 refresh 重新请求。当前活动大厅提供报名所需的基础信息。D 的时间轴与看板应连接有效服务记录，示例见 03_verify.sql。
+3. 正常模式依赖 A 签发 HS256 Bearer JWT，sub 为十进制用户 ID，含 exp 和 tokenVersion。每次重新读取账号状态、角色和实名。A 的 #9、#11 合入时，统一替换独立启动类、安全配置、当前用户和响应适配器，保留 Mapper、服务和业务路由。仅在隔离演示库可启用 participation-demo 和 DEMO_PASSWORD，禁止用于正式服务。
+4. 在 frontend 执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8080 npm run dev`。默认 demo 模式仅展示导航。B 的 #20 正式详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)，传入含 id、title、availability、myRegistrationStatus 的 activity，监听 refresh 重新请求。当前活动大厅提供报名所需的基础信息。D 的时间轴与看板应连接有效服务记录，示例见 03_verify.sql。
 5. 单独执行并发复测时，将 JAR 和测试脚本指向同一个新建的、仅加载演示数据的本机 `*_test` 库，并共享本次测试专用 JWT_SECRET。执行 `python3 backend/participation/tests/system_test.py`。API_PORT 默认 8080。脚本写入虚构账号、报名与确认，保留数据便于执行 SQL 核查。每次复测新建空测试库。请勿使用生产密钥。
 
 ## 接口及状态
