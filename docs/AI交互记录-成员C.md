@@ -29,6 +29,10 @@
 
 使用 OpenAI Codex 辅助核对 #25、#26 与已合并的 [#41](https://github.com/mianerworld/yixing-volunteer/pull/41)，补充只读核查 SQL 和[数据库设计 §3.4](数据库设计-成员C.md#34-m2-空库复验与分工记录)。Codex 在禁用网络的临时 MySQL 8.4.4 实例中执行建表、演示数据、查询和回滚测试，核对字段类型、唯一约束、统计与换版。未接入真实账号，未执行页面联调。本轮本人操作待实际核验后补充。
 
+## 2026-12-30 · M3 报名与确认回归
+
+OpenAI Codex 辅助核对 #27–#30，调整名单的姓名查询、刷新及分页逻辑，补充 Vitest 和 Python HTTP 断言。四套断网临时副本分别运行 local.sh test，Chrome 使用虚构组织账号复验姓名筛选。组合验证临时解决公开路由冲突，未修改 B、D 分支。详见[系统测试报告 §5](系统测试报告-成员C.md#5-m3-报名与确认联调)。正式认证与本人核验尚待完成。
+
 ## 2026-12-29 · #44 合并后补记
 
 使用 OpenAI Codex 核对 [A 的专项评审](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541333783)与 [D 的复审](https://github.com/mianerworld/yixing-volunteer/pull/44#pullrequestreview-6541238838)，补充证明归属与用途校验的分工，整理 T02-2 联调清单。本次仅核对文档、源码和评审记录。MySQL 8.4.13 结果来自 A 的复验，未重新运行数据库或页面测试。
