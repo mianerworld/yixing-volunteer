@@ -2,7 +2,7 @@
   "issue": 14,
   "base": "b6a3323f3bd0d8e0ceddc16c956265006d41cc58",
   "branch": "feature/issue-14-profile",
-  "scope": "Issue14 branch integrated with latest main; publication in progress; student manual acceptance and team review pending",
+  "scope": "Branch pushed after latest-main integration; PR creation blocked by GitHub integration 403; student manual acceptance and team review pending",
   "tools": {
     "java": "Amazon Corretto 21.0.12.1",
     "maven": "3.9.16",
@@ -1214,5 +1214,13 @@
       "temporary_database_user_processes_cleaned": true
     },
     "browserRepeatedAfterMainIntegration": false
+  },
+  "publication": {
+    "branchPushed": true,
+    "firstPushedCommit": "cbef049f992dff6cc9d6dc9571e4858b09f15841",
+    "implementationCommit": "af2c7180ec3678a90ede14ef75930d24d56e1f54",
+    "pullRequestCreated": false,
+    "blocker": "GitHub API 403 Resource not accessible by integration",
+    "gatewayConnectivityRestored": true
   }
 }

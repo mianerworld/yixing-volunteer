@@ -95,4 +95,4 @@ AI使用说明见 [本轮交互记录](AI交互记录-成员A-Issue14.md)
 
 合并后重新执行主后端55项（53通过/2原有跳过）、业务后端48项、前端99项，Checkstyle/ESLint/覆盖率门禁及API构建均通过；Vite提示统计看板集成后的大于500kB分块，构建退出0。使用新构建的两JAR再跑106项真实MySQL HTTP检查通过，临时资源清理完成。日志为`other/runtime/issue14/publish-*.log`及`publish-http/evidence.json`
 
-浏览器验证仍为初版b6a3323基线的记录，本次未重复浏览器操作，不扩大其证据范围。当前发布正在进行，远端结果和PR链接在成功后补齐
+浏览器验证仍为初版b6a3323基线的记录，本次未重复浏览器操作，不扩大其证据范围。分支已成功推送至origin/feature/issue-14-profile，cbef049为首次推送头；GitHub插件恢复联网后创建PR实际返回403 Resource not accessible by integration，当前等待写入授权恢复或登录浏览器连接，尚无PR链接，#14保持打开

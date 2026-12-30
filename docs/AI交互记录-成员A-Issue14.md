@@ -56,3 +56,17 @@
 | 浏览器范围 | 本轮未重复浏览器，保留A-046的初版实际证据，不声称覆盖新合入看板 |
 | 网络事实 | 22端口连接失败，按GitHub官方SSH-over-HTTPS说明使用443并强制严格主机验证后fetch成功；GitHub插件与插件管理工具均在ChatGPT MCP网关发生传输失败，尚未得到GitHub应用层错误，用户要求继续诊断恢复 |
 | 发布状态 | 本条记录时准备提交复验材料并推送，PR结果仍待实际创建后补充；学生人工验收及组员批准仍待完成 |
+
+#### A-049 分支推送与GitHub插件恢复
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 推送结果 | cbef049已推送至origin/feature/issue-14-profile，并建立上游；实现提交af2c718，主干合并906f369；本条后续文档提交另行推送 |
+| 用户追加任务 | 用户要求恢复GitHub插件，并说明失败原因和修复措施；保留创建PR任务 |
+| 已确认故障 | GitHub和插件管理工具最初都在chatgpt.com/backend-api/ps/mcp传输失败；终端复现TCP已连通但TLS握手失败，不是当时GitHub返回的鉴权错误 |
+| 对照与修复 | 读取当前代理路由，定位AI策略组当前出口；仅测试该组已有三个节点对网关的TLS/HTTP连通，原节点超时、一个节点失败、另一个成功；依据Mihomo官方API切换到已测通节点后GitHub插件成功读取#14。保留可用选择，原选择及测试结果只存在other/runtime/issue14，不提交个人网络配置 |
+| 安全边界 | 不改GitHub登录、OAuth范围或应用默认审批模式，不读取浏览器凭据，不关闭TLS或SSH主机验证；SSH443只通过单次Git参数设置，未修改持久Git/SSH配置 |
+| PR创建结果 | 恢复后先查询同分支无现有PR，实际调用create_pull_request后GitHub返回403 Resource not accessible by integration；插件管理设置为跟随默认允许低风险操作，未记录OAuth scopes不能等同无授权；没有收到自动审批拒绝，不通过放宽默认权限冒充修复 |
+| 当前阻塞 | 分支已推送、PR正文已准备，插件PR写入仍被GitHub集成拒绝；已向用户请求恢复仓库PR写入授权或连接已登录浏览器，结果未确认前不声称PR创建成功 |
+
+网络依据：[GitHub官方SSH443说明](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)、[Mihomo本地控制接口](https://wiki.metacubex.one/api/)；项目实际验证与学生人工验收边界保持A-046/A-048记录
