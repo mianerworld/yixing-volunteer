@@ -15,6 +15,8 @@ const labels = {
   ENDED: '已结束',
 }
 const filters = reactive({ keyword: '', category: '', startDate: '', endDate: '' })
+const appliedFilters = () =>
+  Object.fromEntries(Object.keys(filters).map((key) => [key, String(route.query[key] || '')]))
 const result = ref(null),
   failed = ref(''),
   busy = ref(false)
@@ -29,7 +31,9 @@ async function load() {
   result.value = null
   try {
     const path = detail.value ? `/activities/${route.params.id}` : '/activities'
-    const params = detail.value ? undefined : { ...filters, page: page.value, pageSize: 10 }
+    const params = detail.value
+      ? undefined
+      : { ...appliedFilters(), page: page.value, pageSize: 10 }
     const data = (await request.get(path, { params })).data
     if (current === sequence) result.value = data
   } catch (error) {
@@ -40,12 +44,18 @@ async function load() {
     if (current === sequence) busy.value = false
   }
 }
-function search(next = 1) {
-  const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value.trim()))
+function navigate(values, next = 1) {
+  const query = Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()))
   if (next > 1) query.page = String(next)
   const target = { path: '/volunteer/activities', query }
   if (router.resolve(target).fullPath === route.fullPath) return load()
   return router.push(target)
+}
+function search() {
+  return navigate(filters)
+}
+function changePage(next) {
+  return navigate(appliedFilters(), next)
 }
 function reset() {
   Object.assign(filters, { keyword: '', category: '', startDate: '', endDate: '' })
@@ -59,7 +69,7 @@ watch(
       router.replace({ path: `/volunteer/activities/${activity}`, query })
       return
     }
-    for (const key of Object.keys(filters)) filters[key] = String(route.query[key] || '')
+    Object.assign(filters, appliedFilters())
     if (!demo) load()
   },
   { immediate: true },
@@ -140,9 +150,11 @@ watch(
             <RegisterButton :activity="item" stay @refresh="load" />
           </article>
           <div class="filters" v-if="result.total > 10 || page > 1">
-            <button :disabled="page <= 1" @click="search(page - 1)">上一页</button>
+            <button :disabled="page <= 1" @click="changePage(page - 1)">上一页</button>
             <span>{{ page }} / {{ Math.max(1, Math.ceil(result.total / 10)) }}</span>
-            <button :disabled="page * 10 >= result.total" @click="search(page + 1)">下一页</button>
+            <button :disabled="page * 10 >= result.total" @click="changePage(page + 1)">
+              下一页
+            </button>
           </div>
         </template>
       </template>
