@@ -32,7 +32,7 @@ bash backend/participation/local.sh test
 2. 正式账号联调配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`，以及与 A 服务相同的 `JWT_SECRET_BASE64`（至少 32 个随机字节的 Base64，参见 [A 的配置说明](../../docs/Issue11-认证实现与验证.md)）。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar --server.port=8081`。A 使用 `DB_USERNAME`，本服务使用 `DB_USER`，必须指向同一个已初始化业务库。密钥仅注入本地服务，不提交或交给前端。
 3. 正常模式接受 A 签发的 HS256 Bearer JWT：`sub` 为十进制用户 ID，会话版本统一读 `ver`，要求 `iss=yixing`、`aud` 包含 `yixing-web`、有效 `iat/exp`。每次业务调用仍重新读取账号状态、角色、实名和数据库 `token_version`。旧 `tokenVersion` 令牌需重新登录，不做双字段回退。当前采用两个现有 JAR 共享数据库与令牌；尚未把 C/B 的启动类、安全配置和业务代码迁入 A 的单体 JAR。
 4. 前端默认使用真实 API；执行 `npm ci` 和 `VITE_AUTH_MODE=api API_TARGET=http://127.0.0.1:8081 AUTH_TARGET=http://127.0.0.1:8080 npm run dev`。开发代理将 `/api/auth/*` 及精确 `/api/users/me` 转至 A，其余业务（含 `/api/users/me/registrations`）转至活动/报名服务。未设置 `AUTH_TARGET` 时保留单服务代理兼容行为。生产反向代理需配置同样的路由，Vite 配置不构成生产部署。B 的 #20 详情页可引入 [RegisterButton](../../frontend/src/components/RegisterButton.vue)；D 的统计代码合入时也须将独立身份适配器统一读取 `ver`。
-5. 原独立演示/并发脚本仅限隔离库，仍需显式启用 `participation-demo` 并注入 `JWT_SECRET`（随机 UTF-8 字符串）和 `DEMO_PASSWORD`；不能拿这些令牌替代 A 的正式登录。执行 `python3 backend/participation/tests/system_test.py` 时脚本与该演示进程共享同一专用 `JWT_SECRET`，API_PORT 默认 8080，会话版本字段也统一为 `ver`。脚本写入虚构账号、报名与确认，保留数据便于 SQL 核查；每次复测新建空测试库。完整交接说明见 [B 的正式认证联调记录](../../docs/正式认证与活动模块联调-成员B.md)。
+5. 原独立演示/并发脚本仅限隔离库。演示模式显式启用 `participation-demo`，注入随机 UTF-8 `JWT_SECRET` 和 `DEMO_PASSWORD`；`local.sh test` 则不启用演示 profile，同时将测试密钥字节编码为 `JWT_SECRET_BASE64`。`system_test.py` 仍用同一测试专用 `JWT_SECRET` 构造 `ver/iss/aud/iat/exp` 夹具令牌，不能将其写成 A 真实登录验证。API_PORT 默认 8080，脚本写入虚构账号、报名与确认，保留数据便于 SQL 核查；每次复测新建空测试库。完整交接说明见 [B 的正式认证联调记录](../../docs/正式认证与活动模块联调-成员B.md)。
 
 ## 接口及状态
 
