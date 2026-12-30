@@ -39,6 +39,7 @@ const busy = ref(false)
 const failed = ref(false)
 const saving = ref(false)
 const selected = ref(null)
+const detail = ref(null)
 const attendance = ref('PRESENT')
 const minutes = ref(null)
 const content = ref('')
@@ -57,11 +58,33 @@ function refresh() {
   return load(page.value, true)
 }
 
+async function openDetail(row) {
+  // A second click, a different row or a list refresh invalidates this request.
+  detail.value = { id: row.id, loading: true }
+  const current = detail.value
+  try {
+    const data = await api.registrationDetail(row.id)
+    if (current !== detail.value) return
+    if (status.value && data.status !== status.value) {
+      ElMessage.info('报名状态已变化，已刷新当前筛选结果')
+      return refresh()
+    }
+    rows.value = rows.value.map((item) => (item.id === row.id ? data : item))
+    current.loading = false
+  } catch {
+    if (current === detail.value) {
+      current.loading = false
+      current.failed = true
+    }
+  }
+}
+
 async function load(next = 1, refreshEvents = false) {
   const current = ++sequence
   busy.value = true
   failed.value = false
   selected.value = null
+  detail.value = null
   rows.value = []
   page.value = next
   try {
@@ -151,9 +174,7 @@ async function save(row) {
         <h1>{{ route.meta.title }}</h1>
         <p>{{ route.meta.hint }} · 北京时间</p>
       </div>
-      <ElButton v-if="!demo" :disabled="busy || saving" @click="refresh"
-        >刷新</ElButton
-      >
+      <ElButton v-if="!demo" :disabled="busy || saving" @click="refresh">刷新</ElButton>
     </div>
     <p class="card" v-if="demo">
       当前为导航演示模式。请使用 API 模式登录后查看真实报名与服务记录。
@@ -213,11 +234,37 @@ async function save(row) {
             <p v-if="r.status === 'CONFIRMED'" class="summary">
               {{ r.minutes }} 分钟 · {{ r.content }}
             </p>
-            <RouterLink
-              v-if="mine"
-              :to="{ path: '/volunteer/activities', query: { activity: r.activityId } }"
-              >查看活动详情 →</RouterLink
-            >
+            <template v-if="mine">
+              <div class="filters">
+                <ElButton
+                  :aria-expanded="detail?.id === r.id"
+                  @click="detail?.id === r.id ? (detail = null) : openDetail(r)"
+                >
+                  {{ detail?.id === r.id ? '收起详情' : '报名详情' }}
+                </ElButton>
+                <RouterLink
+                  :to="{ path: '/volunteer/activities', query: { activity: r.activityId } }"
+                >
+                  查看活动详情 →
+                </RouterLink>
+              </div>
+              <div v-if="detail?.id === r.id" class="record" aria-live="polite">
+                <p v-if="detail.loading">正在读取报名详情…</p>
+                <div v-else-if="detail.failed">
+                  报名详情读取失败。<ElButton @click="openDetail(r)">重试</ElButton>
+                </div>
+                <template v-else>
+                  <p>报名编号 #{{ r.id }} · 活动编号 #{{ r.activityId }}</p>
+                  <p v-if="r.handledAt">出勤处理时间 {{ date(r.handledAt) }}</p>
+                  <p v-if="r.status === 'ABSENT'">已记录缺席，不累计服务时长。</p>
+                  <p v-else-if="r.status === 'PENDING'">活动已结束，等待主办方确认出勤。</p>
+                  <p v-else-if="r.status === 'CONFIRMED'">
+                    本次计入服务时长 {{ r.minutes }} 分钟。
+                  </p>
+                  <p v-else>活动结束后由主办方确认出勤。</p>
+                </template>
+              </div>
+            </template>
             <RouterLink
               v-else-if="!service && r.status === 'PENDING'"
               :to="{ path: '/organization/service', query: { activity: r.activityId } }"
@@ -330,6 +377,7 @@ textarea {
   white-space: pre-wrap;
   color: var(--green);
 }
+.record,
 .editor {
   background: #f5f8f7;
   border-radius: 12px;

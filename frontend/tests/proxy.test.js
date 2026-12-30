@@ -26,12 +26,14 @@ it('真实代理将分页、状态及根路径查询送往报名端，实名与�
     vite = await createServer({
       configFile: false,
       appType: 'custom',
+      optimizeDeps: { noDiscovery: true },
       server: { ...options.server, host: '127.0.0.1', port: 0 },
     })
     await vite.listen()
     const base = `http://127.0.0.1:${vite.httpServer.address().port}`
     const cases = [
       ['/api/users/me/registrations', 'participation'],
+      ['/api/users/me/registrations/501', 'participation'],
       ['/api/users/me/registrations?page=1&pageSize=20', 'participation'],
       ['/api/users/me/registrations?status=REGISTERED&page=2', 'participation'],
       ['/api/activities?keyword=test&page=1', 'participation'],

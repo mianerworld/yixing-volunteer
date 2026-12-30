@@ -265,6 +265,13 @@ def check_personal_and_roster(activity, rid, state, minutes=None):
     mine = get(11, f"users/me/registrations/{rid}")
     assert (mine["activityId"], mine["status"], mine.get("minutes")) == (activity, state, minutes)
     assert mine["registeredAt"] and mine["startTime"] and mine["endTime"] and mine["location"]
+    assert not {"name", "studentNumber", "proofId", "passwordHash"}.intersection(mine)
+    handled = mine.pop("handledAt", None)
+    if state in ("CONFIRMED", "ABSENT"):
+        expected = sql("SELECT handled_at FROM registration WHERE id=%s", (rid,))[0]
+        assert handled == expected.isoformat(timespec="seconds") + "+08:00"
+    else:
+        assert handled is None
     if minutes is None:
         assert mine.get("content") is None
     else:
