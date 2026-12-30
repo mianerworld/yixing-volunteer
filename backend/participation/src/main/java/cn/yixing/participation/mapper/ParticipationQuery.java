@@ -1,5 +1,6 @@
 package cn.yixing.participation.mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
@@ -8,7 +9,11 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface ParticipationQuery {
     record Filter(Long volunteer, Long activity, Long owner, String status, String keyword,
-                  long offset, int size, Long registration) {}
+                  long offset, int size, Long registration, LocalDateTime asOf) {}
+
+    // NOW(6) is fixed per statement, not per transaction.
+    @Select("SELECT NOW(6)")
+    LocalDateTime serverTime();
 
     @Select("SELECT organization_id FROM activity WHERE id=#{id}")
     Long owner(long id);

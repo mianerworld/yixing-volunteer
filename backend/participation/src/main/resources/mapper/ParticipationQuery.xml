@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.yixing.participation.mapper.ParticipationQuery">
+  <sql id="asOf">
+    <choose>
+      <when test="asOf != null">#{asOf}</when>
+      <otherwise>NOW(6)</otherwise>
+    </choose>
+  </sql>
   <sql id="state">
     CASE WHEN r.status != 'REGISTERED' THEN r.status
-         WHEN NOW(6) &lt; v.start_time THEN 'UPCOMING'
-         WHEN NOW(6) &lt; v.end_time THEN 'ONGOING'
+         WHEN <include refid="asOf"/> &lt; v.start_time THEN 'UPCOMING'
+         WHEN <include refid="asOf"/> &lt; v.end_time THEN 'ONGOING'
          ELSE 'PENDING' END
   </sql>
   <sql id="scope">

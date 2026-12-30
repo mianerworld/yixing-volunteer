@@ -52,7 +52,14 @@ export const pages = {
       issue: 5,
       component: () => import('./views/RankingView.vue'),
     },
-    { path: 'profile', title: '个人中心', icon: User, hint: '维护个人资料与实名认证', issue: 14 },
+    {
+      path: 'profile',
+      title: '个人中心',
+      icon: User,
+      hint: '维护个人资料与实名认证',
+      issue: 14,
+      component: () => import('./views/VerificationView.vue'),
+    },
   ],
   organization: [
     {
@@ -93,6 +100,7 @@ export const pages = {
       icon: OfficeBuilding,
       hint: '维护组织资料与认证材料',
       issue: 14,
+      component: () => import('./views/VerificationView.vue'),
     },
   ],
   admin: [
@@ -111,6 +119,7 @@ export const pages = {
       icon: Checked,
       hint: '审核志愿者和公益组织资料',
       issue: 12,
+      component: () => import('./views/VerificationReviewView.vue'),
     },
     { path: 'users', title: '用户管理', icon: User, hint: '管理用户状态和角色权限', issue: 13 },
     {
