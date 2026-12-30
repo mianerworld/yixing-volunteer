@@ -1,0 +1,26 @@
+{
+  "platform": "Windows",
+  "scope": "new isolated MySQL; existing system_test.py and actual A JwtService/AuthFlow; no browser",
+  "modes": {
+    "test": {
+      "result": "PASS",
+      "entry": "unmodified system_test.py",
+      "anonymousPublishedDetail": 200,
+      "anonymousCreate": 401
+    },
+    "auth-test": {
+      "result": "PASS",
+      "entry": "unmodified AuthFlow.java and actual A JwtService.java"
+    },
+    "demo": {
+      "result": "PASS",
+      "loginAndProfile": 200,
+      "formalKeyPresentButIsolated": true
+    }
+  },
+  "localShExecuted": false,
+  "jarSha256": "32fd210822e85fbc47c77e3681fe007f34351c7300f2b485bd718604806fb394",
+  "mysqlVersion": "8.0.46",
+  "result": "PASS",
+  "ownedProcessesStopped": true
+}

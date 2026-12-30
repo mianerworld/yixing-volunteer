@@ -4,7 +4,16 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
 mode=${1:-demo}
-case "$mode" in demo|test) ;; *) echo "用法: $0 [demo|test]" >&2; exit 2 ;; esac
+case "$mode" in demo|test|auth-test) ;; *) echo "用法: $0 [demo|test|auth-test]" >&2; exit 2 ;; esac
+# Keep the disposable test database and keys independent of application settings.
+unset JWT_SECRET_BASE64 JWT_SECRET DEMO_PASSWORD "${!SPRING_@}"
+if [[ "$mode" == auth-test ]]; then
+  config=backend/participation/src/main/java/cn/yixing/participation/SecurityConfig.java
+  if ! grep -q JWT_SECRET_BASE64 "$config"; then
+    echo "auth-test 需要已接入 #11 签发格式的报名工程（如 #46 或 #47 联调副本）。当前独立基线请运行 test。" >&2
+    exit 2
+  fi
+fi
 tools="$PWD/.yixing-tools"
 maven_args=(-B -ntp)
 if [[ -d "$tools" ]]; then
@@ -85,7 +94,12 @@ with pymysql.connect(host="127.0.0.1", port=int(os.environ["DB_PORT"]), user="yx
                 if not cur.nextset():
                     break
 PY
-spring_args=("--server.port=$API_PORT")
+spring_args=("--server.port=$API_PORT" "--server.address=127.0.0.1" "--spring.config.location=classpath:/application.properties")
+if [[ "$mode" == auth-test ]]; then
+  JWT_SECRET_BASE64=$(openssl rand -base64 32)
+  export JWT_SECRET_BASE64
+  unset JWT_SECRET DEMO_PASSWORD
+fi
 if [[ "$mode" == demo ]]; then spring_args+=(--spring.profiles.active=participation-demo); fi
 java -jar backend/participation/target/participation-0.1.0.jar "${spring_args[@]}" >"$run/app.log" 2>&1 &
 app=$!
@@ -98,6 +112,15 @@ done
 grep -q 'Started ParticipationApplication' "$run/app.log" || { tail "$run/app.log"; exit 1; }
 if [[ "$mode" == test ]]; then
   python3 backend/participation/tests/system_test.py
+elif [[ "$mode" == auth-test ]]; then
+  # Use the actual #11 issuer with the libraries in this build. Do not add it to the runtime JAR.
+  jarfile="$PWD/backend/participation/target/participation-0.1.0.jar"
+  (cd "$run" && jar xf "$jarfile" BOOT-INF/lib)
+  base=backend/src/main/java/cn/edu/hebut/yixing
+  javac -encoding UTF-8 -proc:none -cp "$run/BOOT-INF/lib/*" -d "$run" \
+    "$base/security/UserRole.java" "$base/auth/Account.java" "$base/auth/JwtService.java" \
+    backend/participation/tests/AuthFlow.java
+  java -cp "$run:$run/BOOT-INF/lib/*" AuthFlow
 else
   echo "志愿者 vol_a / vol_b / vol_c，青协 org_a，读书社 org_b"
   echo "仅本次有效的演示口令 $DEMO_PASSWORD"

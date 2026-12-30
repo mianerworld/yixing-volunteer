@@ -81,7 +81,7 @@ public class ParticipationController {
     @GetMapping("/users/me/registrations/{id}")
     public Api detail(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
         Account user = service.require(identity(jwt), "VOLUNTEER", false);
-        var rows = query.rows(new Filter(user.id(), null, null, null, null, 0, 1, id));
+        var rows = query.rows(new Filter(user.id(), null, null, null, null, 0, 1, id, null));
         if (rows.isEmpty()) {
             throw Problem.missing();
         }
@@ -102,8 +102,10 @@ public class ParticipationController {
         if (!mine && !Long.valueOf(user.id()).equals(query.owner(activity))) {
             throw Problem.forbidden();
         }
+        // Only a status filter makes the total time-dependent.
+        var asOf = status == null ? null : query.serverTime();
         Filter filter = new Filter(mine ? user.id() : null, activity, mine ? null : user.id(), status,
-                mine ? null : keyword, (page - 1L) * pageSize, pageSize, null);
+                mine ? null : keyword, (page - 1L) * pageSize, pageSize, null, asOf);
         return Api.ok(Map.of("items", query.rows(filter), "total", query.count(filter),
                 "page", page, "pageSize", pageSize));
     }
