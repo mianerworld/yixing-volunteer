@@ -1,6 +1,6 @@
 ### Issue #15 安全与质量验证
 
-2026-12-30，成员 A，从最新 main `4cbb3f413bbc057669d82eda147d331c09e13752` 创建 `feature/issue-15-security-quality`，本地完成，尚未提交或推送
+2026-12-30，成员 A，从最新 main `4cbb3f413bbc057669d82eda147d331c09e13752` 创建 `feature/issue-15-security-quality`；实现提交 `4917469737e3fdcbefb54cbdb7e7b83e48d31f78` 已推送，[PR #65](https://github.com/mianerworld/yixing-volunteer/pull/65) 已创建，等待评审与人工验收
 
 **需求依据**：[Issue #15](https://github.com/mianerworld/yixing-volunteer/issues/15)、[架构模块分工](系统架构设计.md)、课程指导书的 AI 披露、测试真实性及人工责任要求；#63 已由用户手动合并，成员 C 的后续专项复核未因此被写作已通过
 
@@ -107,7 +107,7 @@ Python的 `-B` 禁止写入本地字节码缓存，不改变测试逻辑；输�
 | 两类安全测试及脱敏证据 | 已执行并保留 | 待本人理解、核对用例和证据 |
 | 四核心模块行覆盖率及真实截图 | 已生成并核对 | 待组员按范围复核 |
 | 静态检查与修复/遗留清单 | 已列明 | 待本人核验 |
-| 代码提交、PR评审 | 本轮未提交、推送或创建PR | 后续按用户指令处理 |
+| 代码提交、PR评审 | 实现4917469已提交推送，PR#65为open、非草稿 | 已邀请D主审及B/C专项，实际评审待完成 |
 | Issue #15关闭及最终验收 | 未关闭 | 评审和人工验收后决定 |
 
 AI工具、生成范围、失败纠正及责任边界见[Issue15 AI记录](AI交互记录-成员A-Issue15.md)。官方规则依据：[JaCoCo check](https://www.jacoco.org/jacoco/trunk/doc/check-mojo.html)、[JaCoCo report](https://www.jacoco.org/jacoco/trunk/doc/report-mojo.html)、[ESLint格式化报告](https://eslint.org/docs/latest/use/formatters/)

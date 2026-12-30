@@ -38,3 +38,14 @@
 发布前fetch确认origin/main仍为4cbb3f4，当前feature/issue-15-security-quality从该main创建；15个明确发布文件存在、源码指纹与quality-rerun一致，22次HTTP证据passed/cleaned为true，脱敏及格式检查通过；旧五份文件与.gitignore暂存内容逐字节一致；因无源码或main变更，不新增重复测试结果
 
 本次仅提交#15代码/测试、两份文档及六份证据文件，不包含用户.gitignore、旧AI记录和PR61记录；计划推送同名分支，目标main，关联#15但不自动关闭，主审D并邀请B/C专项复核；实际提交、推送及PR结果于操作后续记，不代填组员批准或学生人工验收
+
+#### A-057 PR #65 发布与邀请实际结果
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 提交与推送 | 使用15文件明确列表git add，再以commit --only仅提交本轮内容；实现4917469737e3fdcbefb54cbdb7e7b83e48d31f78，信息test: 完成安全回归与四模块质量门槛 #15；通过GitHub官方SSH443方式推送origin/feature/issue-15-security-quality并设置upstream，未改持久Git/SSH配置 |
+| 插件实际失败 | GitHub创建PR接口返回403 Resource not accessible by integration，该调用未创建PR；不将此错误写作登录成功、权限已修复或自动审批拒绝 |
+| Chrome恢复及使用 | 应用内浏览器已连接，Chrome首次get不可用；按chrome技能只读检查确认Chrome运行、扩展已启用、native-host配置完整，重试即连接成功；未安装/重配扩展、读取凭据、改授权或请求用户重新登录；通过已登录GitHub正常创建表单发布 |
+| 实际PR | PR#65，https://github.com/mianerworld/yixing-volunteer/pull/65，标题test: 完成安全回归与四模块质量门槛 #15；目标main，head为上述实现提交，open、draft=false，15个变更文件；正文保留真实测试、2项跳过、既有分块提示、四模块口径、AI披露和人工待办 |
+| 实际评审邀请 | D mianerworld和C OrangeTrees-Code由CODEOWNERS自动邀请；通过Chrome菜单增加B jiaxinwei39-a11y，GitHub接口回读确认三人requested_reviewers均存在；邀请不代表批准 |
+| 后续记录与边界 | 同步本说明和质量证据的发布元数据，再提交推送文档更新；不重新执行未变化代码的测试，原报告head仍指验证时main4cbb3f4，源码指纹用以核对当前实现；不合并或关闭#15，不代填人工/组员验收，原用户文件及暂存内容继续保留 |

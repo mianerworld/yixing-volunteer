@@ -154,5 +154,24 @@
       "errors": 0,
       "warnings": 0
     }
+  },
+  "publication": {
+    "implementationCommit": "4917469737e3fdcbefb54cbdb7e7b83e48d31f78",
+    "branch": "feature/issue-15-security-quality",
+    "branchPushed": true,
+    "pullRequest": 65,
+    "url": "https://github.com/mianerworld/yixing-volunteer/pull/65",
+    "base": "main",
+    "state": "open",
+    "draft": false,
+    "creationMethod": "Logged-in Chrome GitHub web form; connector create returned 403",
+    "requestedReviewers": [
+      "mianerworld",
+      "jiaxinwei39-a11y",
+      "OrangeTrees-Code"
+    ],
+    "approvalsVerified": false,
+    "manualAcceptance": "pending",
+    "issueClosed": false
   }
 }
