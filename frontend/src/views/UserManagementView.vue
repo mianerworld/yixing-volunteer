@@ -4,6 +4,7 @@ import { demo } from '../stores/user'
 import * as api from '../api/users'
 
 const filters = reactive({ keyword: '', role: '', status: '' })
+const submitted = ref({ keyword: undefined, role: undefined, status: undefined })
 const result = ref({ items: [], total: 0 })
 const page = ref(1)
 const selected = ref(null)
@@ -11,6 +12,16 @@ const form = reactive({ displayName: '', role: '' })
 const confirmRole = ref(false)
 const busy = ref(false)
 const notice = ref('')
+
+async function search() {
+  if (demo || busy.value) return
+  submitted.value = {
+    keyword: filters.keyword.trim() || undefined,
+    role: filters.role || undefined,
+    status: filters.status || undefined,
+  }
+  await load(1)
+}
 
 async function load(next = 1) {
   if (demo || busy.value) return
@@ -22,9 +33,7 @@ async function load(next = 1) {
   page.value = next
   try {
     result.value = await api.users({
-      keyword: filters.keyword.trim() || undefined,
-      role: filters.role || undefined,
-      status: filters.status || undefined,
+      ...submitted.value,
       page: next,
       pageSize: 20,
     })
@@ -94,7 +103,7 @@ async function changeRole() {
   )
 }
 
-onMounted(() => load())
+onMounted(() => search())
 </script>
 
 <template>
@@ -102,19 +111,19 @@ onMounted(() => load())
     <h1>用户管理</h1>
     <p v-if="demo">当前为演示模式，请使用 API 模式管理员账号管理用户</p>
     <template v-else>
-      <form class="filters" @submit.prevent="load(1)">
+      <form class="filters" @submit.prevent="search">
         <label
           >用户名或显示名<input v-model="filters.keyword" maxlength="100" :disabled="busy"
         /></label>
         <label
-          >角色<select v-model="filters.role" :disabled="busy" @change="load(1)">
+          >角色<select v-model="filters.role" :disabled="busy" @change="search">
             <option value="">全部</option>
             <option value="VOLUNTEER">志愿者</option>
             <option value="ORGANIZATION">公益组织</option>
           </select></label
         >
         <label
-          >账号状态<select v-model="filters.status" :disabled="busy" @change="load(1)">
+          >账号状态<select v-model="filters.status" :disabled="busy" @change="search">
             <option value="">全部</option>
             <option value="ACTIVE">正常</option>
             <option value="DISABLED">已停用</option>
@@ -123,6 +132,7 @@ onMounted(() => load())
         <button :disabled="busy">查询</button>
         <button type="button" :disabled="busy" @click="load(page)">刷新</button>
       </form>
+      <p>关键词输入后点击查询应用，翻页和刷新沿用上次提交的条件</p>
       <p v-if="notice" role="status">{{ notice }}</p>
       <p>共 {{ result.total }} 个普通账号</p>
       <p v-if="!busy && !notice && !result.items.length">没有符合条件的账号</p>

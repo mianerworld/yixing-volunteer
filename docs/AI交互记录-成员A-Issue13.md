@@ -41,3 +41,16 @@
 - 实际git push -u成功，远端同名分支建立跟踪；GitHub插件创建PR返回403 Resource not accessible by integration，改用已登录Chrome正常创建表单，不读取凭据或修改权限
 - 已创建[PR #60：管理员用户管理与权限控制](https://github.com/mianerworld/yixing-volunteer/pull/60)；REST回读确认open、draft=false、目标main、来源feature/issue-13-user-management，创建时head=eb54a6d，正文与准备内容一致；mianerworld、OrangeTrees-Code、jiaxinwei39-a11y均在requested_reviewers，邀请不代表批准
 - 实现提交f30cc3a、main整合56a92c6及验证补记eb54a6d均已推送；本次再单独提交PR链接和发布结果文档，不修改已验证业务代码，不合并PR或关闭#13；原三份未提交文件保持，人工理解与验收仍待本人完成
+
+
+#### A-044 PR #60 查询快照及分页意见修订
+
+- 2026-12-30，用户要求查看PR #60组员评审并按建议修改；OpenAI Codex（GPT-6，精确快照及客户端版本未提供）、GitHub、Git、Python3、Node24.22.2、Vitest3.2.7及既有Prettier/ESLint/Vite；未新增依赖
+- 实时读取PR、全部评审/行内/普通评论，head=4a02644、base=905ceb0；组长及C已批准该快照，B普通评论8214275356指出输入未提交关键词后翻页及写后回读混用条件；本轮未将旧快照批准记为新修订批准
+- 新增4项行为回归，使用真实Vue组件setup及挂载生命周期、模拟按查询分页的API：原30条列表第2页应有10条，未提交新关键词仅匹配2条时原实现得到总数2且空列表；显示名保存、状态切换及角色变更后的回读同样混入关键词。旧实现4项失败、原6项通过，日志review-query-before.log保留
+- AI修改UserManagementView.vue：filters保留输入，submitted固定已提交快照；search固化当前条件并归第1页，初始化/查询表单提交/角色和状态筛选变化调用search；load用于分页/刷新/失败重试/写后回读，仅使用快照，不读取未提交字段。原冲突清除、防重复点击及写成功但刷新失败提示保留
+- 更新原有测试入口并新增查询失败后重试、后续输入不覆盖快照的回归；最终用户管理11项、完整前端64项全通过，ESLint0、API生产构建通过，格式化与差异空白检查通过；日志review-query-test.log、review-query-lint.log、review-query-build.log保留在other/runtime/issue13/
+- 本轮仅前端及说明/脱敏证据变化，未重新运行后端Maven、MySQL双JAR或Chrome；组件模拟API不等于真实业务HTTP或学生人工测试，既有后端及浏览器结果维持历史范围
+- 原.gitignore索引与工作区、主AI日志和#12 AI补记保留，不纳入修订；修订将提交推送PR #60供B及组员复核，不合并、关闭#13或代填人工理解，学生须理解并承担最终提交责任
+
+意见：[成员B查询条件与页码反馈](https://github.com/mianerworld/yixing-volunteer/pull/60#issuecomment-8214275356)；实现说明见[PR60修订](Issue13-用户管理实现与验证.md#pr-60-查询条件与分页修订)

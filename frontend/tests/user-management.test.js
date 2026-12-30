@@ -52,6 +52,8 @@ it('加载两类账号并传递筛选分页，选择时复制资料且不改变�
   view.filters.keyword = ' 虚构% '
   view.filters.role = 'ORGANIZATION'
   view.filters.status = 'DISABLED'
+  await view.search()
+  expect(view.page.value).toBe(1)
   await view.load(2)
   expect(api.users).toHaveBeenLastCalledWith({
     keyword: '虚构%',
@@ -123,8 +125,10 @@ it('筛选失败清空列表和编辑对象，按请求页重试且不提交旧�
   const view = mount()
   await vi.waitFor(() => expect(view.busy.value).toBe(false))
   view.choose(item)
-  api.users.mockRejectedValueOnce(new Error('offline'))
   view.filters.status = 'DISABLED'
+  await view.search()
+  view.choose(item)
+  api.users.mockRejectedValueOnce(new Error('offline'))
   await view.load(2)
   expect(view.selected.value).toBeNull()
   expect(view.result.value.items).toEqual([])
@@ -162,4 +166,95 @@ it('操作进行中重复点击不会发送第二次请求，刷新失败仍提�
   expect(view.notice.value).toContain('账号已停用')
   expect(view.notice.value).toContain('列表读取失败')
   expect(view.selected.value).toBeNull()
+})
+
+function paginatedUsers(params) {
+  const total = params.keyword ? 2 : 30
+  const items = Array.from({ length: total }, (_, index) => ({ ...item, id: index + 2 }))
+  const start = (params.page - 1) * params.pageSize
+  return Promise.resolve({ items: items.slice(start, start + params.pageSize), total })
+}
+
+it('关键词未提交时翻页和刷新沿用原查询，不出现总数2却列表为空', async () => {
+  api.users.mockImplementation(paginatedUsers)
+  const view = mount()
+  await vi.waitFor(() => expect(view.busy.value).toBe(false))
+  expect(view.result.value.total).toBe(30)
+  view.filters.keyword = '仅匹配两条'
+  await view.load(2)
+  expect(view.result.value.total).toBe(30)
+  expect(view.result.value.items).toHaveLength(10)
+  expect(api.users).toHaveBeenLastCalledWith({
+    keyword: undefined,
+    role: undefined,
+    status: undefined,
+    page: 2,
+    pageSize: 20,
+  })
+  await view.load(view.page.value)
+  expect(view.result.value.items).toHaveLength(10)
+  expect(view.filters.keyword).toBe('仅匹配两条')
+})
+
+it.each(['saveName', 'toggleStatus', 'changeRole'])(
+  '%s成功回读沿用已提交查询和页码，不混入未提交关键词',
+  async (action) => {
+    api.users.mockImplementation(paginatedUsers)
+    const view = mount()
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.load(2)
+    view.choose(view.result.value.items[0])
+    view.filters.keyword = '仅匹配两条'
+    view.form.displayName = '新显示名'
+    view.form.role = 'ORGANIZATION'
+    view.confirmRole.value = true
+    await view[action]()
+    expect(api.users).toHaveBeenLastCalledWith({
+      keyword: undefined,
+      role: undefined,
+      status: undefined,
+      page: 2,
+      pageSize: 20,
+    })
+    expect(view.result.value.total).toBe(30)
+    expect(view.result.value.items).toHaveLength(10)
+    expect(view.page.value).toBe(2)
+    expect(view.selected.value).toBeNull()
+  },
+)
+
+it('提交查询回到第一页，查询失败后重试保留提交快照而不使用后续输入', async () => {
+  api.users.mockImplementation(paginatedUsers)
+  const view = mount()
+  await vi.waitFor(() => expect(view.busy.value).toBe(false))
+  await view.load(2)
+  view.choose(view.result.value.items[0])
+  view.filters.keyword = ' 已提交条件 '
+  view.filters.role = 'ORGANIZATION'
+  view.filters.status = 'DISABLED'
+  api.users.mockRejectedValueOnce(new Error('offline'))
+  await view.search()
+  expect(view.page.value).toBe(1)
+  expect(view.selected.value).toBeNull()
+  expect(view.result.value.items).toEqual([])
+  expect(view.notice.value).toContain('读取失败')
+  view.filters.keyword = '未提交的新输入'
+  await view.load(view.page.value)
+  expect(api.users).toHaveBeenLastCalledWith({
+    keyword: '已提交条件',
+    role: 'ORGANIZATION',
+    status: 'DISABLED',
+    page: 1,
+    pageSize: 20,
+  })
+  expect(view.result.value.total).toBe(2)
+  expect(view.result.value.items).toHaveLength(2)
+  await view.search()
+  expect(api.users).toHaveBeenLastCalledWith({
+    keyword: '未提交的新输入',
+    role: 'ORGANIZATION',
+    status: 'DISABLED',
+    page: 1,
+    pageSize: 20,
+  })
 })

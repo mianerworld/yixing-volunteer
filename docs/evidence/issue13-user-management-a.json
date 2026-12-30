@@ -36,8 +36,8 @@
     "sourceChanged": false
   },
   "frontend": {
-    "tests": 59,
-    "passed": 59,
+    "tests": 64,
+    "passed": 64,
     "eslintErrors": 0,
     "apiBuild": "passed"
   },
@@ -563,5 +563,28 @@
     "evidence": "other/runtime/issue13/publish-http-20261230/evidence.json",
     "frontendAndBrowser": "previous verified unchanged page implementation"
   },
-  "pullRequest": "https://github.com/mianerworld/yixing-volunteer/pull/60"
+  "pullRequest": "https://github.com/mianerworld/yixing-volunteer/pull/60",
+  "pr60ReviewRevision": {
+    "reviewedHead": "4a02644d68e3be220e69c530c45368e400389335",
+    "comment": 8214275356,
+    "before": {
+      "newRegressionFailures": 4,
+      "existingPassed": 6
+    },
+    "after": {
+      "frontendPassed": 64,
+      "userManagementPassed": 11,
+      "eslintErrors": 0,
+      "apiBuild": "passed"
+    },
+    "scope": "AI-run Vue lifecycle/component regressions with mock API; no new Maven/MySQL/browser/manual acceptance",
+    "behavior": "submitted query snapshot used by pagination, refresh, retries and post-write reload; explicit query resets to page 1",
+    "reviewerReapproval": "pending"
+  },
+  "initialFrontend": {
+    "tests": 59,
+    "passed": 59,
+    "eslintErrors": 0,
+    "apiBuild": "passed"
+  }
 }
