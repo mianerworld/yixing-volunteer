@@ -38,3 +38,21 @@
 - GitHub 插件创建及更新 PR 均返回 403 Resource not accessible by integration；使用本人已登录 Chrome 正常页面创建 [PR #56](https://github.com/mianerworld/yixing-volunteer/pull/56)，正文最初相对文档链接被 GitHub 解析到 pull/docs，检查后改为明确的仓库分支链接；未读取浏览器凭据或修改权限
 - REST 回读确认 PR #56 的目标 main、来源 feature/issue-12-verification、open、draft=false、实现提交 9430184；正文统一 CRLF/LF 换行后与准备内容一致，组长 mianerworld、成员 C OrangeTrees-Code、成员 B jiaxinwei39-a11y 均已被 CODEOWNERS 自动邀请，邀请不代表批准
 - 本补记单独作为文档提交推送，不修改已验证业务代码；未合并 PR、关闭 #12 或把 AI 验证记为学生人工验收，学生仍需理解代码并承担提交责任
+
+
+#### A-039 PR #56 成员 B 与组长意见修订
+
+**授权与工具**：2026-12-30，用户要求查看PR #56组员评审并按建议修改；OpenAI Codex（GPT-6，精确快照及客户端版本未提供）、GitHub、Git、Python3、Node24.22.2、Vitest3.2.7、既有Vite/ESLint/Prettier；未新增依赖
+
+| 记录项 | 实际内容 |
+| --- | --- |
+| 输入与范围 | PR head=8b92e23，目标main=d553291；读取全部评审、行内评论和普通评论；成员B评审6554807558、组长6554823878均CHANGES_REQUESTED，当前无C评审；用户原.gitignore和其他PR的主AI日志保留 |
+| B问题与修正 | 评论5093869800指出查询串导致本人报名误走认证端；修改代理正则边界为斜杠、问号或结束，覆盖同类activities/registrations/participation根路径查询，保留实名和相似前缀路径归属 |
+| 组长问题与修正 | 评论5093879352指出筛选失败后旧PENDING资料仍可审批；列表请求开始清空旧结果、详情和原因，记录本次请求页码以便失败重试；请求/失败不显示无结果成功提示，审批函数要求当前详情PENDING |
+| 先复现后修正 | 新增真实Vite代理测试与3类组件失败/重试测试，旧实现4项失败、6项原有测试通过；代理实际返回auth而非participation，状态/角色/页码切换仍保留旧详情；失败日志保留，未将失败写为成功 |
+| 实际验证 | 最终前端53项通过，ESLint0，API生产构建通过；真实Vite配置和两个本机临时HTTP标记服务验证11个URL，涵盖无参数、分页、状态、活动根查询、实名与相似路径，以及查询串完整转发；组件验证请求中清空、失败后无审批请求、同条件/页码重试成功 |
+| 辅助检查失败与修正 | 首次lint发现新增测试fetch未声明，改为globalThis.fetch，未关闭或放宽规则；随后重新执行完整53项和lint通过；最终日志review-frontend-test-final.log、review-frontend-lint-final.log，构建日志review-frontend-build.log |
+| 边界与交接 | 本轮只改前端、测试和文档，未重新执行Maven/MySQL/业务Chrome，不把代理标记HTTP当真实业务联调；B提出组合分支身份/代理命名冲突作为后续整合交接，保留公开GET和活动相关路由；不代填成员C、组长或B复核通过，不关闭#12或合并PR |
+| AI与人工责任 | 修改、测试和文档由AI完成，学生理解及人工验收尚需本人确认；原有未提交内容不纳入本次修订，学生对最终提交负责 |
+
+意见链接及修订内容见[实现说明](Issue12-实名认证实现与验证.md#pr-56-评审修订)；本机失败与成功日志保留在other/runtime/issue12/

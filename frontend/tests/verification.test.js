@@ -155,3 +155,47 @@ it('管理员成功通过后移出待审列表，不再重复审核', async () =
   expect(view.selected.value.verificationStatus).toBe('APPROVED')
   expect(view.result.value.items).toEqual([])
 })
+
+it.each(['status', 'role', 'page'])(
+  '管理员切换%s失败后清空旧资料，禁止审批并可重试',
+  async (filter) => {
+    const view = mount(VerificationReviewView)
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    api.review.mockResolvedValue({ userId: 2, revision: 4, verificationStatus: 'PENDING' })
+    await view.choose(2)
+    view.reason.value = '旧资料原因'
+    if (filter === 'status') view.status.value = 'APPROVED'
+    if (filter === 'role') view.role.value = 'ORGANIZATION'
+    const next = filter === 'page' ? 2 : 1
+    let reject
+    api.reviews.mockImplementationOnce(
+      () =>
+        new Promise((_, fail) => {
+          reject = fail
+        }),
+    )
+    const loading = view.load(next)
+    expect(view.selected.value).toBeNull()
+    expect(view.result.value).toEqual({ items: [], total: 0 })
+    expect(view.reason.value).toBe('')
+    await view.decide('APPROVED')
+    reject(new Error('network'))
+    await loading
+    expect(view.selected.value).toBeNull()
+    expect(view.result.value.items).toEqual([])
+    expect(view.notice.value).toContain('读取失败')
+    await view.decide('APPROVED')
+    expect(api.decide).not.toHaveBeenCalled()
+    api.reviews.mockResolvedValueOnce({ items: [{ userId: 3 }], total: 21 })
+    await view.load(view.page.value)
+    expect(api.reviews).toHaveBeenLastCalledWith({
+      status: view.status.value,
+      role: view.role.value || undefined,
+      page: next,
+      pageSize: 20,
+    })
+    expect(view.result.value.items).toEqual([{ userId: 3 }])
+    expect(view.page.value).toBe(next)
+    expect(view.selected.value).toBeNull()
+  },
+)

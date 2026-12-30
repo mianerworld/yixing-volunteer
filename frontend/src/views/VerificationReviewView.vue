@@ -16,6 +16,11 @@ async function load(next = 1) {
   if (demo || busy.value) return
   busy.value = true
   notice.value = ''
+  generation++
+  result.value = { items: [], total: 0 }
+  selected.value = null
+  reason.value = ''
+  page.value = next
   try {
     const data = await api.reviews({
       status: status.value,
@@ -52,7 +57,7 @@ async function choose(id) {
   }
 }
 async function decide(decision) {
-  if (busy.value || !selected.value) return
+  if (busy.value || selected.value?.verificationStatus !== 'PENDING') return
   if (decision === 'REJECTED' && !reason.value.trim()) {
     notice.value = '退回必须填写原因'
     return
@@ -103,7 +108,7 @@ onMounted(() => load())
       </div>
       <p v-if="notice" role="status">{{ notice }}</p>
       <p>共 {{ result.total }} 条资料</p>
-      <p v-if="!result.items.length">当前没有符合条件的账号</p>
+      <p v-if="!busy && !notice && !result.items.length">当前没有符合条件的账号</p>
       <div class="workspace">
         <div>
           <button
