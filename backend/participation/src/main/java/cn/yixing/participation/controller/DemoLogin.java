@@ -53,7 +53,7 @@ class DemoLogin {
         }
         Instant now = Instant.now();
         var claims = JwtClaimsSet.builder().subject(Long.toString(user.id())).issuedAt(now)
-                .expiresAt(now.plusSeconds(3600)).claim("tokenVersion", user.tokenVersion()).build();
+                .expiresAt(now.plusSeconds(3600)).claim("ver", user.tokenVersion()).build();
         var token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims));
         return Api.ok(Map.of("accessToken", token.getTokenValue(), "expiresIn", 3600,
                 "tokenType", "Bearer", "user", ParticipationController.profile(user)));

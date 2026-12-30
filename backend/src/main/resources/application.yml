@@ -29,3 +29,9 @@ mybatis-plus:
 logging:
   pattern:
     level: "%5p [requestId:%X{requestId:-}]"
+security:
+  jwt:
+    secret-base64: ${JWT_SECRET_BASE64}
+    ttl-seconds: ${JWT_TTL_SECONDS:3600}
+    issuer: yixing
+    audience: yixing-web
