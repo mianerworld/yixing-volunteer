@@ -6,7 +6,7 @@
 
 | 接口 | 数据范围与结果 |
 | --- | --- |
-| `GET /api/users/me/timeline?page=1&pageSize=10` | 当前志愿者，按活动结束时间倒序，包含累计分钟、次数和分页记录 |
+| `GET /api/users/me/timeline` | 当前志愿者，按活动结束时间倒序，包含累计分钟、次数和分页记录。每页默认 20 条，时间轴页面显式请求 10 条 |
 | `GET /api/rankings?period=ALL` 或 `period=MONTH&month=YYYY-MM` | 公开榜单，分钟降序、次数次序，双相同并列；只返回脱敏显示名，最多 100 人 |
 | `GET /api/statistics/dashboard` | 管理员看全站，组织只看本组织；支持 `startDate,endDate,category,activityId,organizationId,page,pageSize`，返回分钟、人数、人次、活动数、月趋势、类别和活动明细 |
 
@@ -39,5 +39,7 @@ JUnit/Mockito 覆盖本人时间轴及分页、跨月榜单、同分并列、组
 成员 C 核对服务记录筛选、确认状态及活动结束月份。成员 B 核对看板的筛选与图表字段。当前统计实现位于 C 的独立 `backend/participation` 工程，A 的基础工程与正式 JWT 仍需后续整合；演示账号仅用于本地验证。公开列表和详情由 #20、#21 负责。
 
 ## AI 交互记录
+
+分页评审修订由 OpenAI Codex 辅助完成。新增 MockMvc 用例验证省略 `pageSize` 返回 20、显式传 10 返回 10。修复前默认值用例复现了实际返回 10 的问题。修复后 `clean verify` 的 16 项测试和 Checkstyle 全部通过，统计包行覆盖达 112/121（92.6%）。
 
 使用 OpenAI Codex 辅助阅读 #7、接口约定和现有服务记录模型，编写统计接口与 JUnit/Mockito 测试，运行 Maven 与 JaCoCo 检查，核对数据库列名并修正。本轮另由 Codex 准备隔离 MySQL 8.4、构造月末样例、执行两个 JVM 时区下的 HTTP 断言并整理结果。学生本人操作和组员复审另行记录。

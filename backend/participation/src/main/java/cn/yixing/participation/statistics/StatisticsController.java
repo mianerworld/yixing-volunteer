@@ -32,7 +32,7 @@ public class StatisticsController {
 
     @GetMapping("/users/me/timeline")
     public Api timeline(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "1") int page,
-                        @RequestParam(defaultValue = "10") int pageSize) {
+                        @RequestParam(defaultValue = "20") int pageSize) {
         return Api.ok(statistics.timeline(identity(jwt), page, pageSize));
     }
 
