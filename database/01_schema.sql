@@ -13,6 +13,7 @@ CREATE TABLE user_account (
   status ENUM('ACTIVE','DISABLED') NOT NULL DEFAULT 'ACTIVE' COMMENT '账号状态',
   token_version BIGINT NOT NULL DEFAULT 0 COMMENT '会话版本',
   verification_status ENUM('UNSUBMITTED','PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'UNSUBMITTED' COMMENT '实名状态',
+  verification_revision BIGINT NOT NULL DEFAULT 0 COMMENT '实名提交修订号',
   rejection_reason VARCHAR(500) COMMENT '实名退回原因'
 ) DEFAULT CHARSET=utf8mb4;
 

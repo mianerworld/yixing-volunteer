@@ -73,7 +73,8 @@ MySQL 8.4、InnoDB、utf8mb4。时间统一保存北京时间，连接会话设�
 | 7 | 账号状态 | `status` | `ENUM('ACTIVE','DISABLED')` | NOT NULL DEFAULT 'ACTIVE' |
 | 8 | 会话版本 | `token_version` | `BIGINT` | NOT NULL DEFAULT 0 |
 | 9 | 实名状态 | `verification_status` | `ENUM('UNSUBMITTED','PENDING','APPROVED','REJECTED')` | NOT NULL DEFAULT 'UNSUBMITTED' |
-| 10 | 实名退回原因 | `rejection_reason` | `VARCHAR(500)` | 可空 |
+| 10 | 实名提交修订号 | `verification_revision` | `BIGINT` | NOT NULL DEFAULT 0；#12本分支新增 |
+| 11 | 实名退回原因 | `rejection_reason` | `VARCHAR(500)` | 可空 |
 
 ### 2. `file_asset`
 
@@ -283,3 +284,11 @@ A 实测组织 22 引用组织 21 的证明时触发外键错误 1452，组织 2
 | 申请 5 批准 | 1005 | 校园公益义卖 · 体育馆 | 502，1 人 |
 
 组织从驳回的 1004 复制新稿 1005 再次送审。批准后仅切换生效指针，原报名仍为 REGISTERED，剩余名额始终为 19。六组检查均通过，详见[复验步骤、接口字段与页面截图](evidence/T02-2/README.md)。本次验证范围是 #49 分支，正式认证及主分支集成另行验收。
+
+### #12 实名修订号扩展 · 成员 A 本地实现，待 C 复核
+
+2026-12-30基于main d553291，为账号表增加 `verification_revision BIGINT NOT NULL DEFAULT 0`，提交实名时锁账号并递增，审核必须匹配该修订且状态为PENDING，避免旧审核页误批新资料；不改变账号、角色资料和文件表既有外键
+
+空库[01_schema.sql](../database/01_schema.sql)已包含该列，已有库备份并检查后仅执行一次[04迁移](../database/04_verification_revision.sql)，不能重复运行01或同时重复添加列；旧版72列报告仍为原基线，本分支新增后为73列，未改写旧验证记录
+
+本期复用现有资料与退回原因，只保存最新实名资料，未提供完整实名审核历史；规则、证明配置与实际验证见[#12说明](Issue12-实名认证实现与验证.md)，需C核对迁移和事务后再完成验收

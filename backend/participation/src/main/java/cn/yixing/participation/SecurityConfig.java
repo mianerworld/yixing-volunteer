@@ -5,7 +5,6 @@ import cn.yixing.participation.service.Problem;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -20,10 +19,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -55,14 +50,7 @@ class SecurityConfig {
         if (environment.acceptsProfiles(Profiles.of("participation-demo"))) {
             decoder.setJwtValidator(new JwtTimestampValidator(Duration.ZERO));
         } else {
-            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                    new JwtTimestampValidator(Duration.ZERO), new JwtIssuerValidator("yixing"),
-                    jwt -> jwt.getExpiresAt() != null && jwt.getIssuedAt() != null
-                            && !jwt.getIssuedAt().isAfter(Instant.now())
-                            && jwt.getAudience().contains("yixing-web")
-                            && jwt.getClaims().get("ver") instanceof Number
-                            ? OAuth2TokenValidatorResult.success()
-                            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"))));
+            return new FormalJwtDecoder(key);
         }
         return decoder;
     }

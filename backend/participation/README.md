@@ -28,6 +28,8 @@ bash backend/participation/local.sh test
 
 ## 独立库与团队联调
 
+> **版本说明**　下方步骤按所在分支的验签实现使用。独立基线 `d553291` 的 `JWT_SECRET` 和 `tokenVersion` 仅用于隔离测试。#11 实际签发 `ver`，使用 `JWT_SECRET_BASE64`，前端默认使用 API 模式。联调前请核对所用分支，参见 [M3 正式令牌联调](#m3-正式令牌联调)。
+
 1. 在空 MySQL 库按顺序执行 [01_schema.sql](../../database/01_schema.sql)、[02_demo.sql](../../database/02_demo.sql)、[03_verify.sql](../../database/03_verify.sql)。第二步只用于虚构数据。脚本不清库，不可重复导入。开放场次以初始化日加 7 天计算，两场历史活动取上月同月。占位摘要 `!` 不可用于实际密码登录。
 2. 正式账号联调配置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`，以及与 A 服务相同的 `JWT_SECRET_BASE64`（至少 32 个随机字节的 Base64，参见 [A 的配置说明](../../docs/Issue11-认证实现与验证.md)）。执行 `cd backend/participation && mvn verify && java -jar target/participation-0.1.0.jar --server.port=8081`。A 使用 `DB_USERNAME`，本服务使用 `DB_USER`，必须指向同一个已初始化业务库。密钥仅注入本地服务，不提交或交给前端。
 3. 正常模式接受 A 签发的 HS256 Bearer JWT：`sub` 为十进制用户 ID，会话版本统一读 `ver`，要求 `iss=yixing`、`aud` 包含 `yixing-web`、有效 `iat/exp`。每次业务调用仍重新读取账号状态、角色、实名和数据库 `token_version`。旧 `tokenVersion` 令牌需重新登录，不做双字段回退。当前采用两个现有 JAR 共享数据库与令牌；尚未把 C/B 的启动类、安全配置和业务代码迁入 A 的单体 JAR。
@@ -92,3 +94,16 @@ CHECK_STATS=1 CHECK_BROWSE=1 bash backend/participation/local.sh test
 ```
 
 开启后若接口缺失或返回错误，测试会失败。统计检查应输出两行 `P04 HTTP`，浏览检查应输出 `B1 HTTP`，整轮最后一行为 `PASS`。测试仅使用本轮临时密钥和虚构身份，未验证正式登录签发。
+
+## M3 正式令牌联调
+
+`auth-test` 供已经接入 #11 签发格式的联调副本使用。独立基线 `d553291` 上仍运行 `bash backend/participation/local.sh test`。直接在缺少适配的工程运行 `auth-test` 会在建库前提示依赖并退出。下列两种组合分别验证，无需同时合并两条分支。
+
+| 联调副本所含代码 | 在仓库根目录运行 | 额外核对 |
+|---|---|---|
+| 本次改动和 #49（包含 #46） | `CHECK_BROWSE=1 bash backend/participation/local.sh auth-test` | 活动 103 的列表、详情余量和本人报名状态 |
+| 本次改动和 #47 | `CHECK_STATS=1 bash backend/participation/local.sh auth-test` | 服务确认后的本人时间轴、榜单、全站及组织看板 |
+
+使用完整 JDK（含 javac 和 jar）。脚本新建临时库，生成本次专用的随机密钥，使用报名工程的依赖将 #11 的 Account、UserRole 和 JwtService 编译到临时目录。[AuthFlow](tests/AuthFlow.java) 通过 JwtService.issue 为虚构身份签发令牌，经 HTTP 访问报名工程；启动时不启用演示登录。检查本人及组织授权、重复报名和确认、停用与恢复后旧会话失效。失败时检查退出码和首个断言，测试结束后自动清理。未调用密码登录或浏览器，也不向报名 JAR 打包签发程序。
+
+按状态筛选本人记录或组织名单时，服务只取一次数据库时间，列表与总数共用该时刻。未筛选状态时，详情和列表沿用 MySQL 语句时间。重新翻页是新的请求，状态会按最新时间计算。

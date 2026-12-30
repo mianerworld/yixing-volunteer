@@ -82,3 +82,11 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 - 四个业务核心模块尚未全部实现；当前整体阈值不代表 #15 要求的四个核心模块分别达到 50%，后续须按模块记录真实结果
 
 本次使用 Codex 辅助实现、核对官方文档、运行检查并记录结果，学生理解、人工核验及修改见 [AI 记录 A-011](../docs/AI交互记录-成员A.md)；未完成的团队设计复核仍由 #10 跟踪
+
+### #12 实名认证运行补充
+
+本分支新增实名认证和私有组织证明；已有库须先由维护者检查并执行一次 `database/04_verification_revision.sql`，空库仅执行新版01，不能重复初始化已有库
+
+证明功能要求显式设置 `PROOF_STORAGE_DIR`（绝对私有持久目录）及 `PROOF_MAX_BYTES`（1～5242880字节），缺失时上传503；仅支持JPEG/PNG，不支持PDF，目录不得做静态映射
+
+[完整启动、双服务正式身份联调及实际验证](../docs/Issue12-实名认证实现与验证.md) · [AI使用记录](../docs/AI交互记录-成员A-Issue12.md)
