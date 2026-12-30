@@ -94,6 +94,7 @@ async function select(id) {
     selectedId.value = null
     detail.value = null
     history.value = []
+    summaryHtml.value = ''
     fill(null)
     return
   }
@@ -284,15 +285,29 @@ onMounted(() => {
         </p>
         <button :disabled="busy || uploading" type="button" @click="copy()">建立修改草稿</button>
       </div>
+      <p v-if="effective && !detail?.summaryAllowed" class="panel">
+        活动结束后可发布总结，结束时间：{{
+          localTime(effective.endTime).replace('T', ' ')
+        }}（北京时间）。
+      </p>
       <form v-if="detail?.summaryAllowed" class="panel" @submit.prevent="publishSummary">
         <h2>活动总结</h2>
+        <p role="status">
+          {{ detail.summaryHtml ? '已发布总结' : '尚未发布总结' }}
+          <span v-if="detail.summaryUpdatedAt">
+            · 最近更新 {{ localTime(detail.summaryUpdatedAt).replace('T', ' ') }}（北京时间）</span
+          >
+        </p>
+        <p>请记录服务内容与实际成果，不填写身份证号或上传核验资料。发布后会在活动详情公开。</p>
         <RichTextEditor
           v-model="summaryHtml"
           purpose="SUMMARY"
           :disabled="busy"
           @uploading="summaryUploading = $event"
         />
-        <button type="submit" :disabled="busy || uploading">发布总结</button>
+        <button type="submit" :disabled="busy || uploading">
+          {{ detail.summaryHtml ? '保存总结修改' : '发布总结' }}
+        </button>
       </form>
       <section v-if="history.length" class="panel">
         <h2>审核历史</h2>

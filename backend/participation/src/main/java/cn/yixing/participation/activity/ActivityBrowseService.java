@@ -18,7 +18,8 @@ public class ActivityBrowseService {
                        OffsetDateTime startTime, OffsetDateTime endTime, OffsetDateTime registrationDeadline,
                        String availability, String myRegistrationStatus, OffsetDateTime serverTime) {}
     public record Page(List<Card> items, int page, int pageSize, long total) {}
-    public record Detail(@JsonUnwrapped Card activity, String descriptionHtml, String summaryHtml) {}
+    public record Detail(@JsonUnwrapped Card activity, String descriptionHtml, String summaryHtml,
+                         OffsetDateTime summaryUpdatedAt) {}
     private final ActivityBrowseStore db;
     private final ParticipationService accounts;
 
@@ -70,6 +71,9 @@ public class ActivityBrowseService {
         var rows = db.rows(new ActivityBrowseStore.Filter(null, null, null, null), id, volunteer(identity), 1, 0);
         if (rows.isEmpty()) throw Problem.missing();
         var row = rows.get(0);
-        return new Detail(card(row), ActivityMarkup.clean(row.descriptionHtml()), ActivityMarkup.clean(row.summaryHtml()));
+        String summary = ActivityMarkup.summary(row.summaryHtml());
+        return new Detail(card(row), ActivityMarkup.clean(row.descriptionHtml()), summary,
+                summary == null || row.summaryUpdatedAt() == null ? null
+                        : row.summaryUpdatedAt().atOffset(ZoneOffset.ofHours(8)));
     }
 }

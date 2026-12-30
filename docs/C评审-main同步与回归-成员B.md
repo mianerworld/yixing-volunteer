@@ -37,3 +37,9 @@ OpenAI Codex 辅助处理新增差异、隔离回归及记录；C 已在修订�
 修订前基线 e8d7763。Maven clean verify **45 项**、Checkstyle 0、既有覆盖率门槛通过；前端 **83 项**、ESLint 0、生产构建通过，含编辑器和鉴权 Blob 图片预览既有用例。富文本图片匿名 GET 规则保留，证明文件路由仍归 A。隔离 MySQL 三模式通过并启用 `--check-browse`。
 
 [机器摘要](evidence/c-review-main-sync/50/results.json)、[业务输出](evidence/c-review-main-sync/50/system-test.txt)、[认证输出](evidence/c-review-main-sync/50/auth-test.txt)。本轮系统脚本覆盖认证、报名与活动浏览，没有重新操作浏览器上传，不将其作为富文本上传端到端新证据。#19 保持开放，目标保留 #49 分支。
+
+## #51 同步回归
+
+修订前基线 20e50f6。Maven clean verify **51 项**、Checkstyle 0、既有覆盖率门槛通过；前端 **87 项**、ESLint 0、生产构建通过，含总结/介绍草稿独立保存和上传状态等既有用例。隔离 MySQL 三模式通过并启用 `--check-browse`，本轮进程均已停止。
+
+[机器摘要](evidence/c-review-main-sync/51/results.json)、[业务输出](evidence/c-review-main-sync/51/system-test.txt)、[认证输出](evidence/c-review-main-sync/51/auth-test.txt)。本轮系统脚本不新增总结发布的端到端证据，不复用旧浏览器结果声称新组合已人工验收。#22 保持开放，目标保留 #50 分支。

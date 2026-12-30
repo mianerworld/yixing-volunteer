@@ -197,6 +197,117 @@ it.each([true, false])(
   },
 )
 
+it('总结保存直接使用服务端结果更新状态，不因额外读取失败重复提交', async () => {
+  api.myActivity.mockResolvedValue({ id: 1, summaryAllowed: true, summaryHtml: null })
+  api.saveSummary.mockResolvedValue({
+    activityId: 1,
+    contentHtml: '<p>服务<strong>成果</strong></p>',
+    updatedAt: '2030-01-10T12:00:00+08:00',
+  })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    api.myActivity.mockClear()
+    view.summaryHtml.value = '<p>服务<strong>成果</strong><script>x()</script></p>'
+    await view.publishSummary()
+    expect(api.saveSummary).toHaveBeenCalledWith(1, {
+      contentHtml: '<p>服务<strong>成果</strong><script>x()</script></p>',
+    })
+    expect(view.summaryHtml.value).toBe('<p>服务<strong>成果</strong></p>')
+    expect(view.detail.value.summaryUpdatedAt).toBe('2030-01-10T12:00:00+08:00')
+    expect(view.notice.value).toBe('活动总结已发布。')
+    expect(api.myActivity).not.toHaveBeenCalled()
+    view.summaryHtml.value = '<p>已修订成果</p>'
+    api.saveSummary.mockResolvedValueOnce({
+      activityId: 1,
+      contentHtml: '<p>已修订成果</p>',
+      updatedAt: '2030-01-10T12:01:00+08:00',
+    })
+    await view.publishSummary()
+    expect(view.notice.value).toBe('总结修改已保存并公开。')
+    expect(view.summaryHtml.value).toBe('<p>已修订成果</p>')
+  } finally {
+    unmount()
+  }
+})
+
+it('总结提交失败保留未保存正文、原已发布版本和活动选择', async () => {
+  api.myActivity.mockResolvedValue({
+    id: 1,
+    summaryAllowed: true,
+    summaryHtml: '<p>原成果</p>',
+    summaryUpdatedAt: '2030-01-10T12:00:00+08:00',
+  })
+  api.saveSummary.mockRejectedValue({
+    response: { status: 409, data: { message: '活动状态已变化' } },
+  })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    api.myActivity.mockClear()
+    view.summaryHtml.value = '<p>待保存成果</p>'
+    await view.publishSummary()
+    expect(view.summaryHtml.value).toBe('<p>待保存成果</p>')
+    expect(view.detail.value.summaryHtml).toBe('<p>原成果</p>')
+    expect(view.selectedId.value).toBe(1)
+    expect(view.notice.value).toBe('活动状态已变化')
+    expect(view.busy.value).toBe(false)
+    expect(api.myActivity).not.toHaveBeenCalled()
+  } finally {
+    unmount()
+  }
+})
+
+it('两个活动切换加载各自总结，切换失败保留原表单，新建时清空', async () => {
+  api.myActivity.mockImplementation(async (id) => ({
+    id,
+    summaryAllowed: true,
+    summaryHtml: `<p>活动${id}成果</p>`,
+  }))
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    view.summaryHtml.value = '<p>活动1未保存修改</p>'
+    api.activityHistory.mockRejectedValueOnce(new Error('读取失败'))
+    await expect(view.select(2)).rejects.toThrow('读取失败')
+    expect(view.selectedId.value).toBe(1)
+    expect(view.summaryHtml.value).toBe('<p>活动1未保存修改</p>')
+    await view.select(2)
+    expect(view.summaryHtml.value).toBe('<p>活动2成果</p>')
+    api.saveSummary.mockResolvedValue({
+      activityId: 2,
+      contentHtml: '<p>活动2修订成果</p>',
+      updatedAt: '2030-01-10T12:00:00+08:00',
+    })
+    view.summaryHtml.value = '<p>活动2修订成果</p>'
+    await view.publishSummary()
+    expect(api.saveSummary).toHaveBeenCalledWith(2, { contentHtml: '<p>活动2修订成果</p>' })
+    await view.select('')
+    expect(view.summaryHtml.value).toBe('')
+  } finally {
+    unmount()
+  }
+})
+
+it('未结束或图片上传期间不能提交总结', async () => {
+  api.myActivity.mockResolvedValue({ id: 1, summaryAllowed: false })
+  const { view, unmount } = mountScript()
+  try {
+    await vi.waitFor(() => expect(view.busy.value).toBe(false))
+    await view.select(1)
+    await view.publishSummary()
+    view.detail.value.summaryAllowed = true
+    view.descriptionUploading.value = true
+    await view.publishSummary()
+    expect(api.saveSummary).not.toHaveBeenCalled()
+  } finally {
+    unmount()
+  }
+})
+
 it.each(['description', 'summary'])(
   '两编辑器同时上传，%s先完成仍禁止保存、刷新和切换',
   async (first) => {
