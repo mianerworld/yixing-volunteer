@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { demo } from '../stores/user'
 import { useRoute } from 'vue-router'
 import * as api from '../api/activity'
+const RichTextEditor = defineAsyncComponent(() => import('../components/RichTextEditor.vue'))
 
 const route = useRoute()
 const status = ref(route.meta.historyPage ? '' : 'PENDING')
@@ -125,9 +126,21 @@ onMounted(() => {
             {{ selected.candidateVersion.endTime }}
           </p>
           <p>地点：{{ selected.candidateVersion.location }}</p>
+          <h3>候选介绍预览（只读）</h3>
+          <RichTextEditor
+            :key="`${selected.applicationId}-candidate-${selected.candidateVersion.id}`"
+            :model-value="selected.candidateVersion.descriptionHtml"
+            readonly
+          />
           <h3>候选活动介绍（源文本）</h3>
           <pre class="description">{{ selected.candidateVersion.descriptionHtml }}</pre>
           <template v-if="selected.baseVersion">
+            <h3>原公开版预览（只读）</h3>
+            <RichTextEditor
+              :key="`${selected.applicationId}-base-${selected.baseVersion.id}`"
+              :model-value="selected.baseVersion.descriptionHtml"
+              readonly
+            />
             <h3>原公开版介绍（源文本）</h3>
             <pre class="description">{{ selected.baseVersion.descriptionHtml }}</pre>
           </template>
