@@ -1,0 +1,26 @@
+{
+  "testedAt": "2026-12-30T07:28:18+00:00",
+  "testFiles": 18,
+  "tests": 89,
+  "failures": 0,
+  "lint": "PASS, zero warnings",
+  "productionBuild": "PASS",
+  "node": "v24.22.1",
+  "scope": "Combination branch after #56 #57 and #59; no new dependencies",
+  "prePublishSync": {
+    "base": "01381e44799511455c832f8f19c2438d5f398aac",
+    "testedAt": "2026-12-30T07:56:52.286Z",
+    "testFiles": 18,
+    "tests": 90,
+    "failures": 0,
+    "lint": "PASS, zero warnings",
+    "productionBuild": "PASS",
+    "businessMavenTest": {
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "scope": "Incremental sync checks; earlier real HTTP and browser evidence retain their original execution times"
+  }
+}
