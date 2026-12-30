@@ -32,3 +32,8 @@
 - 发布前重新fetch并核对main与当前功能分支，确认同名head暂无已打开PR；19个本轮文件与已验证SHA-256清单一致，本轮仅更新发布状态和AI说明，没有修改已验证业务代码或冒充新增全量测试
 - 仅提交#13的代码、测试、迁移、实现说明及独立AI记录和脱敏证据；用户原.gitignore索引/工作区、主AI日志及#12 AI日志中的未提交补记保留本地，不混入当前PR
 - PR关联#13且保留Issue打开，正文列出真实测试、05迁移、私有归档限制和C/组员复核范围，未代填人工验收或批准；提交推送及PR创建实际结果将在执行后补记，学生需理解并承担最终提交责任
+
+- 发布期间发现main推进到905ceb0（合入#57），先提交实现f30cc3a，再合入main产生56a92c6；首次合并被原.gitignore暂存内容拦截，随后仅stash原三份文件，合并后apply --index恢复并逐字节确认再删除本次stash，无代码冲突
+- 暂存差异检查发现HTTP脚本末尾多余空行，删除后通过；脚本增加source_commit元数据以区分原开发基线与实际联调源码，没有修改管理业务实现
+- 最新main组合重新clean verify：主后端46项（44通过、2默认跳过），报名后端随#57增加为12项且全部通过，Checkstyle及覆盖率门槛通过；发布前90项真实HTTP检查再次通过，临时资源清理；前端59项及Chrome结果沿用前轮相同页面实现，未冒称本轮重跑
+- 发布前联调日志：other/runtime/issue13/publish-backend.log、publish-participation.log、publish-http-run.log及publish-http-20261230/evidence.json

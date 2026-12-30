@@ -544,5 +544,23 @@
   "fourPersonReview": "pending",
   "windows": "not run",
   "jmeter": "not run",
-  "bActivityPublishingCombination": "not rerun"
+  "bActivityPublishingCombination": "not rerun",
+  "publicationIntegration": {
+    "upstreamMain": "905ceb0",
+    "integrationCommit": "56a92c6",
+    "backend": {
+      "tests": 46,
+      "passed": 44,
+      "skipped": 2
+    },
+    "participation": {
+      "tests": 12,
+      "passed": 12
+    },
+    "httpChecks": 90,
+    "passed": true,
+    "temporaryResourcesCleaned": true,
+    "evidence": "other/runtime/issue13/publish-http-20261230/evidence.json",
+    "frontendAndBrowser": "previous verified unchanged page implementation"
+  }
 }

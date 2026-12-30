@@ -32,6 +32,7 @@ processes = []
 private_browser = output / 'browser-fixture.json'
 checks = []
 evidence = {'base': '1c483832143d0845279c9bf16345c23be296593e', 'checks': checks}
+evidence['source_commit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
 
 
 def sql(statement):
