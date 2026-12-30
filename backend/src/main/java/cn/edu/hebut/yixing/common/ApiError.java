@@ -4,6 +4,9 @@ import org.springframework.http.HttpStatus;
 
 public enum ApiError {
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "请求参数不符合要求"),
+    INVALID_DISPLAY_NAME(HttpStatus.BAD_REQUEST, "显示名须为1至50字符的文本，不能包含控制字符"),
+    INVALID_CONTACT(HttpStatus.BAD_REQUEST, "联系方式须为最多100字符的文本，不能包含控制字符，留空可清除"),
+    PROFILE_FIELDS_INVALID(HttpStatus.BAD_REQUEST, "仅允许修改显示名和联系方式，至少提供一个字段"),
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "账号或密码错误"),
     USERNAME_TAKEN(HttpStatus.CONFLICT, "账号已存在，请更换账号"),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "请先登录或重新登录"),
