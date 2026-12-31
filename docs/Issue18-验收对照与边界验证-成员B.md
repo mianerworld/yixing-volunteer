@@ -10,6 +10,28 @@
 - 本轮没有启动前端或操作浏览器，没有重新执行前端测试，自动化轮次本身未开展人工验收（人工页面试用与组员验收已由成员 B 于 2026-12-31 确认完成）、未做 JMeter 压测、MySQL 8.4 或单 JAR 部署验证。既有浏览器记录保留为其当时版本的历史证据。
 - 脱敏证据：[最终 HTTP 原始结果](evidence/issue18-main-acceptance/http.json)、[构建及新增用例汇总](evidence/issue18-main-acceptance/build-summary.json)、[JaCoCo CSV](evidence/issue18-main-acceptance/jacoco.csv)、[数据库/用户清理核对](evidence/issue18-main-acceptance/database-cleanup.json)、[服务清理核对](evidence/issue18-main-acceptance/cleanup.json)。HTTP 结果含实际执行 JAR、相关源码和脚本 SHA-256，区分基线提交与本地修复。
 
+## #68 复验溯源补充 · 2026-12-31
+
+针对 mianerworld 对 `bbc43f2` 的最新复审，已独立重算执行脚本与 Git 文件的摘要，确认差异仅为同一 UTF-8 无 BOM 文件的混合换行。实际执行工作树中，第 **109–115 行**（一基行号）使用 LF，其余 152 行使用 CRLF，共 159 行；Git blob 使用 LF。因此只尝试全 LF 或全 CRLF 都不能得到归档的执行字节摘要。
+
+| 对象 | SHA-256 |
+| --- | --- |
+| 提交 bbc43f2 中脚本的 Git blob（LF） | `ac08059a0e0c3ce038bc1285d8811010e89baf5416945509cecc3f7d400c3e28` |
+| 按上述规则重建的执行字节（混合换行） | `9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502` |
+| 原 http.json 中的执行摘要 | `9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502` |
+| 将重建字节中的 CRLF 归一为 LF | `ac08059a0e0c3ce038bc1285d8811010e89baf5416945509cecc3f7d400c3e28` |
+
+[独立校验脚本](../backend/participation/tests/verify_issue18_evidence_hash.mjs) 直接读取固定提交 `bbc43f2d8aba5f1248be7e768dcbc2b499bf0641` 的 Git blob，核对 UTF-8 字节往返及无 BOM、按一基行号重建换行、比较原报告完整摘要，再将 CRLF 归一为 LF 并逐字节比较源码。校验不依赖检出机器的 core.autocrlf 设置或工作区换行。结果见 [哈希复核 JSON](evidence/issue18-main-acceptance/source-hash-verification.json)，`result=PASS`、`normalizedContentEqual=true`。
+
+在仓库根目录执行（Node 和 Git 在 PATH 中，需包含上述历史提交）：
+
+```powershell
+node --check backend/participation/tests/verify_issue18_evidence_hash.mjs
+node backend/participation/tests/verify_issue18_evidence_hash.mjs
+```
+
+本轮只补充可复核的溯源脚本和说明，原业务代码、实际验收脚本及 http.json 均未修改，没有把旧执行摘要替换为提交文件摘要。字节转换已证实源码内容一致，因此未重跑 MySQL HTTP，12 组/555 次结果继续注明为上一轮实际执行证据，也未新增浏览器或人工验收结论。Codex 辅助独立核验并记录转换方式；#18 保持开放，本轮仅请求 mianerworld 复审。
+
 ## #68 评审修订 · 2026-12-31
 
 针对 mianerworld 的两条原讨论及 OrangeTrees-Code 对相同问题的复核，基于 PR 提交 `5c9f97bc1b8f6f0295dee43bcea6123e1446ac51` 做局部修订，不更改活动业务实现：
