@@ -28,7 +28,7 @@ class ActivityBrowseTest {
     private ActivityBrowseStore.Row row(LocalDateTime now, int registered, String mine) {
         return new ActivityBrowseStore.Row(101, 1001, "净滩", "环保", "公园", "青协", 50, registered,
                 start, start.plusHours(2), start.minusHours(1), now,
-                "<p>正文</p><script>alert(1)</script>", "<p>成果</p><img src='x'>", mine);
+                "<p>正文</p><script>alert(1)</script>", "<p>成果</p><img src='x'>", mine, start.plusHours(3));
     }
 
     @Test
@@ -75,6 +75,7 @@ class ActivityBrowseTest {
         var result = service.detail(identity, 101);
         assertEquals("<p>正文</p>", result.descriptionHtml());
         assertEquals("<p>成果</p>", result.summaryHtml());
+        assertEquals(start.plusHours(3).atOffset(java.time.ZoneOffset.ofHours(8)), result.summaryUpdatedAt());
         var json = new ObjectMapper().findAndRegisterModules().valueToTree(result);
         assertEquals(101, json.path("id").asLong());
         assertEquals("REGISTERED", json.path("myRegistrationStatus").asText());

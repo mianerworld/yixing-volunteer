@@ -31,7 +31,7 @@ class StatisticsControllerTest {
     @BeforeEach
     void setUp() {
         Jwt jwt = Jwt.withTokenValue("test-token").header("alg", "HS256").subject("11")
-                .claim("tokenVersion", 0).expiresAt(Instant.now().plusSeconds(60)).build();
+                .claim("ver", 0).expiresAt(Instant.now().plusSeconds(60)).build();
         SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
         mvc = MockMvcBuilders.standaloneSetup(new StatisticsController(statistics))
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())

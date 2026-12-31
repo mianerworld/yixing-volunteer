@@ -1,0 +1,43 @@
+{
+  "testedAt": "2026-12-29T14:56:54.321Z",
+  "mode": "isolated MySQL + participation-demo",
+  "activityId": 150,
+  "title": "富文本图片1798556213832",
+  "currentImagePath": "/api/files/activity-images/12",
+  "checks": [
+    "同名独立存储；未引用图片匿名401、他组织及志愿者403、本人和管理员可读",
+    "真实JPEG/PNG可上传；空文件400、SVG与MIME伪装415、超5MiB413、志愿者403、非法用途400",
+    "非法跨组织/跨用途引用拒绝；脚本和事件被移除；加粗列表与平台图片保存回显，审核通过后图片才公开",
+    "复制草稿保留引用；修改待审仍展示原版及原图；通过后新图公开、仅旧版本引用图片撤回匿名权限",
+    "活动结束后本人可发布富文本总结；错误用途和其他组织拒绝；总结图片随当前引用公开/撤回"
+  ],
+  "passed": 5,
+  "formalAuth": "等待 A 模块联调，未验证",
+  "restart": {
+    "passed": true,
+    "readPath": "/api/files/activity-images/2",
+    "result": "同一数据库和图片目录，后端停止、构建及重启后字节一致"
+  },
+  "unitTests": {
+    "backend": 38,
+    "frontend": 46,
+    "activityLineCoverage": {
+      "covered": 371,
+      "total": 651,
+      "percent": 56.99
+    }
+  },
+  "browser": {
+    "draftActivity": 144,
+    "summaryActivity": 147,
+    "passed": [
+      "组织演示账号登录",
+      "加粗和无序列表编辑、保存、刷新回显",
+      "私有图片授权加载成功，预览24像素",
+      "结束活动总结编辑、发布、重新加载"
+    ],
+    "pending": [
+      "浏览器选文件上传，扩展尚未允许访问文件网址；HTTP真实multipart及前端上传行为单测已通过"
+    ]
+  }
+}

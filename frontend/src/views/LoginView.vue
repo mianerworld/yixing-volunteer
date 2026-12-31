@@ -14,9 +14,11 @@ function fillDemo(role) {
 }
 const username = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const busy = ref(false)
 async function enter() {
   if (busy.value) return
+  showPassword.value = false
   busy.value = true
   try {
     if (demo) {
@@ -63,14 +65,31 @@ async function enter() {
             :autocomplete="demo ? 'off' : 'username'"
             autocapitalize="none"
         /></label>
-        <label
-          >密码<input
-            type="password"
-            required
-            v-model="password"
-            placeholder="请输入密码"
-            :autocomplete="demo ? 'off' : 'current-password'"
-        /></label>
+        <div class="password-group">
+          <label for="login-password">密码</label>
+          <div class="password-field">
+            <input
+              id="login-password"
+              :type="showPassword ? 'text' : 'password'"
+              required
+              v-model="password"
+              placeholder="请输入密码"
+              :autocomplete="demo ? 'off' : 'current-password'"
+              :spellcheck="false"
+              autocapitalize="none"
+            />
+            <button
+              class="password-toggle"
+              type="button"
+              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              :aria-pressed="showPassword"
+              aria-controls="login-password"
+              @click="showPassword = !showPassword"
+            >
+              {{ showPassword ? '隐藏' : '显示' }}
+            </button>
+          </div>
+        </div>
         <button class="btn enter" type="submit" :disabled="busy">
           {{ busy ? '登录中…' : '登录' }}
         </button>
@@ -154,6 +173,40 @@ async function enter() {
 }
 .entry .btn {
   padding: 12px;
+}
+.password-group {
+  display: grid;
+  gap: 7px;
+}
+.password-field {
+  display: flex;
+  border: 1px solid #d7dfda;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.password-field:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.password-field input {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+.password-toggle {
+  flex: none;
+  min-width: 58px;
+  border: 0;
+  border-left: 1px solid #d7dfda;
+  background: #f3f8f5;
+  color: #206f53;
+  font: inherit;
+  cursor: pointer;
+}
+.password-toggle:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -3px;
 }
 .samples {
   display: flex;

@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class FormalJwtDecoderTest {
     private final SecretKeySpec key = new SecretKeySpec(new byte[32], "HmacSHA256");
@@ -26,10 +27,11 @@ class FormalJwtDecoderTest {
                 .getTokenValue();
     }
 
-    @Test void adaptsOnlyValidatedFormalVersionWithoutChangingTokenOrIdentity() {
+    @Test void validatesFormalVersionWithoutChangingTokenOrIdentity() {
         String token = signed("yixing", "yixing-web", 3, -1, 60);
         var jwt = new FormalJwtDecoder(key).decode(token);
-        assertEquals(Long.valueOf(3), jwt.<Long>getClaim("tokenVersion"));
+        assertEquals(3, ((Number) jwt.getClaim("ver")).longValue());
+        assertNull(jwt.getClaim("tokenVersion"));
         assertEquals("12", jwt.getSubject());
         assertEquals(token, jwt.getTokenValue());
     }

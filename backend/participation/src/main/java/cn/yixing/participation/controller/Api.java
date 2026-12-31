@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 public record Api(String code, String message, Object data, String requestId) {
     public static Api ok(Object data) {
@@ -31,7 +32,9 @@ public record Api(String code, String message, Object data, String requestId) {
             return ResponseEntity.status(error.status).body(Api.error(error));
         }
 
-        @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+        @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+                org.springframework.web.bind.MissingServletRequestParameterException.class,
+                org.springframework.web.multipart.support.MissingServletRequestPartException.class})
         ResponseEntity<Api> badInput() {
             return fail(Problem.invalid());
         }
@@ -39,6 +42,11 @@ public record Api(String code, String message, Object data, String requestId) {
         @ExceptionHandler(NoResourceFoundException.class)
         ResponseEntity<Api> missing() {
             return fail(Problem.missing());
+        }
+
+        @ExceptionHandler(MaxUploadSizeExceededException.class)
+        ResponseEntity<Api> tooLarge() {
+            return fail(new Problem(413, "IMAGE_TOO_LARGE", "图片不能超过 5 MiB"));
         }
 
         @ExceptionHandler

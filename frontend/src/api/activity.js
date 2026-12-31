@@ -18,3 +18,5 @@ export const reviewDetail = (id) =>
   request.get(`/admin/activity-review-applications/${id}`).then(value)
 export const decideApplication = (id, body) =>
   request.post(`/admin/activity-review-applications/${id}/decision`, body).then(value)
+
+export const saveSummary = (id, body) => request.put(`/activities/${id}/summary`, body).then(value)
