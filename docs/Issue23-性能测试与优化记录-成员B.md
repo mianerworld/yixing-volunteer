@@ -58,7 +58,7 @@
 - 基线：`D:\Codex\yixing-issue23-prep\results\` 各组目录（raw/measurement JTL、timing、summary），编排与填充版报告在 `D:\Codex\yixing-issue23-prep\claude-run\2026-12-31T02-04-36-471Z\`。
 - 优化：`D:\Codex\yixing-issue23-optimization\`（对照报告 `REPORT.md`、12 行完整对照 `results-comparison.csv`、逐组差值 `comparison-summary.json`、执行计划与等价性分析 `analysis\`、各组原始结果 `engine\results\`、编排状态 `campaigns\2026-12-31T03-47-48-669Z\`）。
 
-复现要点：在独立目录恢复同一快照，核对源码/JAR/环境冻结清单后启动实验服务，再运行编排脚本；脚本只允许冻结目标，拒绝数据/工具/协议漂移，每组使用新目录。
+复现要点：在独立目录恢复同一快照，核对源码/JAR/环境冻结清单后启动实验服务，再运行编排脚本；脚本只允许冻结目标，拒绝数据/工具/协议漂移，每组使用新目录。上述 `D:` 路径只是成员 B 本地归档位置说明，脚本本身不依赖它们：所有路径均可由命令行参数、环境变量或相对证据目录的默认值给出，口令/账号/实验目录只读未入库的本地私有配置（见下「干净副本复现命令」）。
 
 ## 仓库内可复核证据索引（脱敏）
 
@@ -68,8 +68,12 @@
 | --- | --- |
 | `plans/issue23.jmx`、`plans/assert-response.groovy`、`plans/mark-window.groovy` | JMeter 计划与业务断言/测量窗标记脚本（两轮字节相同） |
 | `scripts/perf.mjs`、`scripts/lib.mjs`、`scripts/Launch-JMeter.ps1` | 单组启动/聚合入口：校验冻结清单与协议摘要后拉起 JMeter，令牌经环境变量 `YIXING_PERF_VOLUNTEER_TOKEN`/`YIXING_PERF_ORGANIZATION_TOKEN` 注入 |
-| `scripts/run-campaign.mjs`、`scripts/finalize.mjs` | 优化轮六组编排与对照报告生成（从原始 JTL 重算指标）；登录口令读本地私有配置，未入库 |
+| `scripts/run-campaign.mjs`、`scripts/finalize.mjs` | 优化轮六组编排与对照报告生成（从原始 JTL 重算指标）；默认 dry-run/`--check`，路径走参数或相对默认值，登录口令读本地私有配置，未入库 |
+| `scripts/lab/lib.mjs` | 脱敏后的本地实验 helper：`sql`/`signatures`/`verifySignatures`；导入不读私有文件，调用时才读未入库的 `campaign.local.json`（或 `YIXING_PERF_LOCAL_CONFIG`），无硬编码路径/库名/账号 |
+| `templates/scenarios.csv`、`templates/results.csv` | 六组场景矩阵与 12 行结果模板（`perf.mjs check` 相对证据目录定位校验） |
+| `sql/inventory-readonly.sql` | 隔离库只读盘点 SQL（版本/行数/已发布活动数），不写共享或演示库 |
 | `config/campaign.template.json`、`config/results.properties` | 协议参数模板（30/60/120/15s、200ms 思考、超时）与 JTL 字段配置；实际 campaign 配置含本地路径与账号 ID，未入库，冻结值见下两份清单 |
+| `config/campaign.local.template.json`、`.gitignore` | 本地私有配置模板（全 `REPLACE_ME` 占位）：复制为 `config/campaign.local.json` 后只在本机填真实值，该文件与 `campaigns/`、`*.local.json` 均被忽略、切勿提交 |
 | `freeze-baseline.json`、`freeze-optimized.json` | 两轮完整冻结清单：源码 commit、数据快照 SHA256、协议 SHA256、工具哈希、环境与数据规模（本地绝对路径已脱敏为占位） |
 | `BASELINE.md` | 基线环境与启动说明 |
 | `results/results-comparison.csv` | 12 组测量窗机器可读结果（基线 6 + 优化 6：样本、平均、P90、TPS、错误率、断言失败、判定、证据目录） |
@@ -77,6 +81,32 @@
 | `results/comparability.json` | 两轮可比性核对（工具/JVM/连接池/DB 设置一致，仅业务 JAR 不同；PID 与本地路径已脱敏） |
 | `results/original-results-manifest.json` | 基线原始证据 150 个文件的路径与 SHA256 清单，可据此核对索取到的原始文件未被改动 |
 | `equivalence/query-parity.mjs`、`equivalence/query-parity.json`、`equivalence/sql-equivalence.json` | 10 组等价性可运行脚本（用例输入在脚本 `cases` 数组）与结果（每组行数与有序全字段 SHA256） |
+
+### 干净副本复现命令（无需数据库/账号/原始 JTL）
+
+在仓库根目录、仅需 Node.js 即可完成自检、聚合核对与等价性/编排的启动确认（后两者默认 dry-run，不连数据库、不发请求）：
+
+```bash
+# 1) 自检：场景矩阵/结果模板/全部入口与依赖/本地配置模板占位校验
+node docs/evidence/issue23/scripts/perf.mjs check
+#    期望：{"status":"PREPARATION_ONLY","selfCheck":"PASS","cases":6,"resultRows":12,...}
+
+# 2) 聚合核对：仓库内 results 的 6 组对照与 12 行 CSV 逐项重算差值并核对一致
+node docs/evidence/issue23/scripts/finalize.mjs --check
+#    期望：{"status":"AGGREGATION_CHECK_PASS",...,"csvRows":12,"rawJtlInRepo":false,...}
+#    逐样本指标重算需归档的 raw JTL + timing.json，拿到后用：
+#    node docs/evidence/issue23/scripts/finalize.mjs --campaign <campaign目录> --out-dir <新目录>
+
+# 3) 等价性启动确认：列出 10 组用例与所需本地材料（不连库）
+node docs/evidence/issue23/equivalence/query-parity.mjs
+#    期望：{"status":"DRY_RUN","databaseRequests":0,"localConfigFound":false,"requires":[...]}
+
+# 4) 六组编排启动确认：解析并报告全部路径与前置条件（不起服务、不发压）
+node docs/evidence/issue23/scripts/run-campaign.mjs
+#    期望：{"status":"DRY_RUN","networkRequests":0,"servicesStarted":false,...}
+```
+
+真实复测（等价性 `--execute`、六组编排 `--execute`）仍需本地私有材料，缺一不可：① 按冻结清单在独立目录恢复的同一数据快照与隔离 MySQL；② 未入库的本地私有配置——复制 `config/campaign.local.template.json` 为 `config/campaign.local.json`（已被 `.gitignore` 忽略）并填 `MYSQL_EXE`/`DB_*`/`AUTH_BASE_URL`/压测账号与口令/`LAB_DIR`/`DATASET_FREEZE_FILE`，或把私有配置放仓库外并设 `YIXING_PERF_LOCAL_CONFIG`；占位未替换时脚本明确报错拒绝运行；③ 快照冻结时记录的 `dataset-freeze.json`（`tableSignatures`，供逐组签名核对）；④ 冻结的鉴权/业务 JAR、JMeter 与已启动的实验服务；⑤ 基线各组原始结果目录（`--baseline-results` 指定）与原始证据文件（供哈希保护核对）。路径参数：`run-campaign.mjs` 支持 `--root/--engine/--freeze/--baseline-freeze/--baseline-results/--manifest/--out/--local-config`，`finalize.mjs` 支持 `--root/--campaign/--baseline-metrics/--manifest/--out-dir`，`query-parity.mjs` 支持 `--local-config/--output/--signatures-output/--volunteer-id/--detail-id`；默认值均相对证据目录。
 
 ### 原始测量证据获取方式
 

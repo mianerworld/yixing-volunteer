@@ -1,0 +1,7 @@
+case,endpoint,threads,role,request
+list-50,list,50,VOLUNTEER,GET /api/activities?page=1&pageSize=20
+list-100,list,100,VOLUNTEER,GET /api/activities?page=1&pageSize=20
+detail-50,detail,50,VOLUNTEER,GET /api/activities/{frozen_activity_id}
+detail-100,detail,100,VOLUNTEER,GET /api/activities/{frozen_activity_id}
+dashboard-50,dashboard,50,ORGANIZATION,GET /api/statistics/dashboard?page=1&pageSize=20
+dashboard-100,dashboard,100,ORGANIZATION,GET /api/statistics/dashboard?page=1&pageSize=20

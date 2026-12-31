@@ -13,7 +13,12 @@ function check(){
  for(const r of matrix){assert.equal(Number(r.threads),CASES[r.case].threads);assert.equal(r.endpoint,CASES[r.case].endpoint)}
  const results=parseCsv(fs.readFileSync(path.join(ROOT,'templates/results.csv'),'utf8'));assert.equal(results.length,12);assert.ok(results.every(r=>r.verdict==='NOT_RUN'&&r.samples===''&&r.p90_ms===''))
  assert.ok(!fs.existsSync(path.join(ROOT,'freeze.json')),'Unexpected active freeze in preparation root')
- console.log(JSON.stringify({status:'PREPARATION_ONLY',cases:matrix.length,resultRows:results.length,servicesStarted:false,pressureRequests:0,checks:'local structure only; JMeter/Groovy runtime not invoked'},null,2))
+ // Every entrypoint and its in-repo dependency must exist on a clean checkout;
+ // private values are injected later via config/campaign.local.json (template only here).
+ for(const f of ['scripts/run-campaign.mjs','scripts/finalize.mjs','scripts/lab/lib.mjs','equivalence/query-parity.mjs','config/campaign.local.template.json','sql/inventory-readonly.sql'])assert.ok(fs.statSync(path.join(ROOT,f)).isFile(),'Missing '+f)
+ const localTemplate=readJson(path.join(ROOT,'config/campaign.local.template.json'))
+ for(const k of ['MYSQL_EXE','DB_NAME','DB_USER','DB_PASSWORD','TRIAL_PASSWORD','LAB_DIR','DATASET_FREEZE_FILE'])assert.match(String(localTemplate[k]),/REPLACE_ME/,'Local template must stay placeholder-only: '+k)
+ console.log(JSON.stringify({status:'PREPARATION_ONLY',selfCheck:'PASS',cases:matrix.length,resultRows:results.length,servicesStarted:false,pressureRequests:0,checks:'local structure only; JMeter/Groovy runtime not invoked',entrypoints:['scripts/perf.mjs check','scripts/finalize.mjs --check','scripts/run-campaign.mjs (dry-run; --execute for a real campaign)','equivalence/query-parity.mjs (dry-run; --execute needs local DB config)'],localConfig:'copy config/campaign.local.template.json to config/campaign.local.json (git-ignored) or set YIXING_PERF_LOCAL_CONFIG'},null,2))
 }
 function freeze(o){
  if(!o.write){console.log('DRY RUN: no GitHub request or freeze write. Fill a local config after PR64 merges; --write is required.');return}
@@ -87,5 +92,5 @@ async function run(o){
   fs.writeFileSync(lastFile,JSON.stringify({endedAt:new Date().toISOString(),case:caseId})+'\n');if(fs.existsSync(lock))fs.unlinkSync(lock)
  }
 }
-export async function main(argv){const [command,...rest]=argv,o=args(rest);for(const k of ['execute','write','enable-execution','data-restored','deployment-confirmed'])if(k in o)assert.equal(o[k],true,'Boolean flag --'+k+' takes no value');if(command==='check')return check();if(command==='freeze')return freeze(o);if(command==='run')return run(o);if(command==='summarize'){assert.ok(o['run-dir']);return summarize(path.resolve(o['run-dir']))}if(command==='compare'){assert.ok(o.before&&o.after&&o.output);const a=readJson(o.before),b=readJson(o.after);assert.equal(a.actorId,b.actorId,'Account changed');const result=compareSummaries(a,b);saveNew(path.resolve(o.output),result);console.log(JSON.stringify(result,null,2));return}throw Error('Use check | freeze | run | summarize | compare')}
+export async function main(argv){const [command,...rest]=argv,o=args(rest);for(const k of ['execute','write','enable-execution','data-restored','deployment-confirmed'])if(k in o)assert.equal(o[k],true,'Boolean flag --'+k+' takes no value');if(command==='check'||command==='self-check'||command==='--self-check')return check();if(command==='freeze')return freeze(o);if(command==='run')return run(o);if(command==='summarize'){assert.ok(o['run-dir']);return summarize(path.resolve(o['run-dir']))}if(command==='compare'){assert.ok(o.before&&o.after&&o.output);const a=readJson(o.before),b=readJson(o.after);assert.equal(a.actorId,b.actorId,'Account changed');const result=compareSummaries(a,b);saveNew(path.resolve(o.output),result);console.log(JSON.stringify(result,null,2));return}throw Error('Use check | freeze | run | summarize | compare')}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1})
