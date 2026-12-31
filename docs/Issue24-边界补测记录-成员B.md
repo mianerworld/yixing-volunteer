@@ -67,3 +67,15 @@
 ## AI与人工验收
 
 OpenAI Codex执行环境建立、测试扩展、故障定位、已知修复复用、构建、HTTP、重启与清理、脱敏证据整理。没有操作浏览器或代填非作者试用；前端ESLint未在本轮执行。成员B本人理解确认、非作者实际选图/完整三角色试用及组员评审须按真实情况填写。#24保持开放。
+
+## 发布前整合复验 · 2026-12-31
+
+用户已授权推送代码和记录、创建PR，#24仍保持开放。上文“不推送/不创建PR”是初轮补测结束时的历史状态。
+
+#68已合入main，本分支同步main 668ccda后，复用的首次驳回修复不再作为本PR新增业务改动。最新main另含#61报名查询handledAt字段，因此重新执行业务clean verify及全套独立HTTP，而不是直接沿用旧组合结果。
+
+复验源码ff35bfd：84项JUnit通过、Checkstyle0、活动包LINE400/667=59.97%；21个场景/781次HTTP/56项不变性核对通过，重启总结和图片一致；新建库账号及23624/24423/24424端口清理完成。鉴权源码未变，沿用本次已构建的正式鉴权JAR。前端及非作者人工试用没有在本轮执行。
+
+[复验汇总](evidence/issue24-boundaries/post-main-sync/summary.json)、[HTTP及源码/JAR摘要](evidence/issue24-boundaries/post-main-sync/acceptance.json)、[清理](evidence/issue24-boundaries/post-main-sync/cleanup.json)、[重启](evidence/issue24-boundaries/post-main-sync/restart-verification.json)、[JaCoCo XML](evidence/issue24-boundaries/post-main-sync/jacoco.xml)、[完整报告](evidence/issue24-boundaries/post-main-sync/jacoco-report.zip)。此前证据、失败轮及时间范围均原样保留。Muse五个保护文件摘要再次核对未变。
+
+评审分工：成员C OrangeTrees-Code主审，检查35人竞争与提交顺序、完整名单保留、到期独立事务、隔离/清理、原始证据与复现口径。仅本次新增PR请求主审，不重复请求#68已完成的评审。
