@@ -59,9 +59,9 @@
     {
       "file": "scripts/run-campaign.mjs",
       "historicalSha256": null,
-      "currentSha256": "d342a682ae8b5561b0248c8cc714016ffc945a0cf5d6c1cfe9749d25e193f267",
+      "currentSha256": "47d8092d41b277561e1bc9fa7643db63c8dfc08efec39a7a41b58d8c1e210a70",
       "match": false,
-      "note": "not part of the historical tool freeze; refreeze now writes measurement-only protocol digest"
+      "note": "not part of the historical tool freeze; refreeze writes measurement-only protocol digest; baseline comparability preflight runs before any login/load"
     },
     {
       "file": "scripts/finalize.mjs",

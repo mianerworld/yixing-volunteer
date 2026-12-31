@@ -15,7 +15,7 @@
 - 10 种筛选条件的有序完整返回值逐字段一致（排除动态 `serverTime`）。
 - 压测逐组前后 11 张表行数/内容签名均匹配，数据未被改动。
 - 优化版本在成员 B 电脑上业务 `clean verify` 62 项全通过，Checkstyle 与既有覆盖率门槛通过。
-- 本分支把同一处改动整合到当前 `main`（`f82917e`）之上；整合环境无 JDK，未在本机重跑后端测试，合并前需在有 JDK 21 的环境对 `backend/participation` 再跑一次 `clean verify` 作为整合回归。
+- 本分支已同步当前 `main`（`379f44d`，含 #66 单 JAR 部署），同步无冲突、生产 SQL 优化未变；整合环境无 JDK，未在本机重跑后端测试（成员 C 已在集成副本独立跑业务 84 项全过、Checkstyle 零违规，见 PR 评审），合并前如需可在有 JDK 21 的环境对 `backend/participation` 再跑一次 `clean verify`。
 
 ## 六组前后对照
 
@@ -74,10 +74,10 @@
 | `sql/inventory-readonly.sql` | 隔离库只读盘点 SQL（版本/行数/已发布活动数），不写共享或演示库 |
 | `config/campaign.template.json`、`config/results.properties` | 协议参数模板（30/60/120/15s、200ms 思考、超时）与 JTL 字段配置；实际 campaign 配置含本地路径与账号 ID，未入库，冻结值见下两份清单 |
 | `config/campaign.local.template.json`、`.gitignore` | 本地私有配置模板（全 `REPLACE_ME` 占位）：复制为 `config/campaign.local.json` 后只在本机填真实值，该文件与 `campaigns/`、`*.local.json` 均被忽略、切勿提交 |
-| `freeze-baseline.json`、`freeze-optimized.json` | 两轮完整冻结清单：源码 commit、数据快照 SHA256、协议 SHA256、工具哈希、环境与数据规模（本地绝对路径已脱敏为占位） |
+| `freeze-baseline.json`、`freeze-optimized.json` | 两轮完整冻结清单：源码 commit、数据快照 SHA256、协议 SHA256、工具哈希、环境与数据规模（历史记录保留当时本地 JAR/Java 绝对路径，仅作溯源，脚本不依赖这些路径；不含口令/令牌） |
 | `BASELINE.md` | 基线环境与启动说明 |
 | `results/results-comparison.csv` | 12 组测量窗机器可读结果（基线 6 + 优化 6：样本、平均、P90、TPS、错误率、断言失败、判定、证据目录） |
-| `results/comparison-summary.json` | 逐组差值与重算核对结论（优化轮逐样本重算；基线沿用归档汇总并如实标注，见下兼容流程；150 个原始证据文件哈希未变） |
+| `results/comparison-summary.json` | 逐组差值与重算核对结论（优化轮逐样本重算；基线沿用归档汇总并如实标注，见下兼容流程；150 个原始证据文件哈希未变；evidencePath 为历史归档位置记录，接收方按 --archive-root 映射） |
 | `tool-compatibility.json` | 历史冻结与入库脚本的兼容清单：逐文件历史/当前 SHA256、差异原因（脱敏/参数化改写）、historical-verify 与 refreeze 两条可复验路径 |
 | `results/comparability.json` | 两轮可比性核对（工具/JVM/连接池/DB 设置一致，仅业务 JAR 不同；PID 与本地路径已脱敏） |
 | `results/original-results-manifest.json` | 基线原始证据 150 个文件的路径与 SHA256 清单，可据此核对索取到的原始文件未被改动 |
@@ -109,7 +109,7 @@ node docs/evidence/issue23/equivalence/query-parity.mjs
 #    150 项清单（present/hashMatch/missing/mismatch 计数），不起服务、不发压
 node docs/evidence/issue23/scripts/run-campaign.mjs
 #    期望：{"status":"DRY_RUN",...,"precheck":{"mode":"historical-verify",
-#    "toolCompatibility":{...,"mismatched":["scripts/perf.mjs"]},"manifest":{...}}}
+#    "toolCompatibility":{...,"mismatched":["scripts/lib.mjs","scripts/perf.mjs"]},"manifest":{...}}}
 #    历史冻结清单保持原哈希；入库 perf.mjs/lib.mjs 因脱敏/参数化与摘要拆分改写
 #    与历史哈希不同属预期，当前脚本不再对历史清单断言。重新执行须先重新冻结当前工具：
 #    node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --refreeze-out <新冻结.json>
