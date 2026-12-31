@@ -74,3 +74,14 @@
 | 真实告警与未处理 | npm审计3个开发依赖包告警（Vitest及mocker/tinypool，2 critical/1 moderate），与原评审版本相同；生产omit=dev计数0；未force跨主版本升级，公开列为未处理项；原看板分块提示保留 |
 | 证据与隐私 | 新quality JSON/HTML、normal/optimized安全JSON、优化故障预期失败JSON及回归/审计JSON；不覆盖初次基线截图和JSON，不导出snapshot内容、令牌、口令或私有证明键 |
 | 清理与责任 | 三轮临时服务、数据库、账号和文件均清理，SQL复核yi15残留0；学生理解/手工核验及新提交组员复核仍待实际执行，不代填批准，不关闭#15 |
+
+#### A-066 修订推送及回复渠道等待恢复
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 已提交推送 | main合并提交dce60bd；修订ff37a89fddaff8e99a4cafa2ea6d4eeacff21766，10个本轮文件，成功推送origin/feature/issue-15-security-quality；源码指纹与复测一致 |
+| 回复准备 | C行内回复和面向B/D/C复测汇总已准备在other/runtime/issue15/pr65-revision；正文拟附修订提交及证据，未在未发布时声称已回复 |
+| 实际阻塞 | GitHub插件回复行内5104728032返回403 Resource not accessible by integration；Chrome控制连接不可用，读取chrome:control-chrome故障指引，进程/扩展/原生组件只读检查均正常，重试仍失败；未用其他脚本绕过浏览器控制 |
+| 用户决定 | 按技能要求询问是否打开当前配置新窗口，用户选择自行恢复Chrome后通知；等待恢复，不自行开窗口或改认证权限 |
+| 当前未完成 | 行内回复、会话复测汇总及手动请求复核尚未发布，不能当作完成；不解决C线程，不代填新提交批准，不合并或关闭#15 |
+| 原内容与责任 | 继续保留原五份个人文件及.gitignore暂存内容，未提交other/私有配置；学生理解与人工核验仍由本人确认 |
