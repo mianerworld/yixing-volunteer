@@ -1,0 +1,978 @@
+{
+  "date": "2026-12-30",
+  "branch": "feature/issue-12-verification",
+  "base": "d5532915cf298dc98696f4ef0a55770ece26c515",
+  "workingTree": "uncommitted implementation; not an approved or merged deliverable",
+  "backend": {
+    "tests": 38,
+    "passed": 36,
+    "skipped": 2,
+    "checkstyleViolations": 0,
+    "coverage": {
+      "BRANCH": {
+        "covered": 188,
+        "missed": 52
+      },
+      "LINE": {
+        "covered": 469,
+        "missed": 36
+      }
+    },
+    "verificationCoverage": {
+      "BRANCH": {
+        "covered": 118,
+        "missed": 40
+      },
+      "LINE": {
+        "covered": 223,
+        "missed": 24
+      }
+    }
+  },
+  "participation": {
+    "tests": 10,
+    "passed": 10,
+    "formalAdapter": true
+  },
+  "frontend": {
+    "tests": 49,
+    "passed": 49,
+    "lint": "PASS",
+    "apiBuild": "PASS"
+  },
+  "httpMain": {
+    "base": "d5532915cf298dc98696f4ef0a55770ece26c515",
+    "checks": [
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "admin/verifications",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 413,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs",
+        "status": 500,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      }
+    ],
+    "migration_from_previous_schema": true,
+    "failed_asset_insert_removes_file": true,
+    "concurrent_submission_statuses": [
+      201,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "publishing_integration": "pending #46 merge; not replaced by a fabricated endpoint",
+    "formal_registration_and_authentication_used": true,
+    "passed": true,
+    "temporary_database_user_processes_cleaned": true
+  },
+  "httpPublishingCombination": {
+    "base": "d5532915cf298dc98696f4ef0a55770ece26c515",
+    "checks": [
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "admin/verifications",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "activities",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 413,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "activities",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 500,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      }
+    ],
+    "migration_from_previous_schema": true,
+    "publishing_with_formal_identity": {
+      "before": 403,
+      "after_approval": 201,
+      "activityId": 104
+    },
+    "failed_asset_insert_removes_file": true,
+    "concurrent_submission_statuses": [
+      201,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "publishing_integration": "isolated #46 db87116 + current formal JWT adapter; not merged into main",
+    "formal_registration_and_authentication_used": true,
+    "passed": true,
+    "temporary_database_user_processes_cleaned": true
+  },
+  "browser": {
+    "testedAt": "2026-12-30T02:56:49.857Z",
+    "mode": "Chrome + real API + disposable MySQL; formal login",
+    "organizationId": 25,
+    "volunteerId": 24,
+    "checks": [
+      "管理员列表和组织详情可读",
+      "管理员证明Blob图像加载naturalWidth=24",
+      "退回原因在组织端可见",
+      "组织修改并重提后表单禁用",
+      "管理员看到新修订内容并批准",
+      "组织刷新显示已通过",
+      "组织可访问报名名单且为空结果",
+      "志愿者仅姓名学号且待审禁用"
+    ],
+    "filePicker": "not tested; reused HTTP uploaded proof",
+    "humanAcceptance": "pending; AI-operated browser"
+  },
+  "humanAcceptance": "pending",
+  "filePicker": "pending manual test",
+  "windows": "not run",
+  "httpMainFinal": {
+    "base": "d5532915cf298dc98696f4ef0a55770ece26c515",
+    "checks": [
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "admin/verifications",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 415,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 413,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/24/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 409,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 409,
+        "method": "PATCH"
+      },
+      {
+        "path": "admin/users/25/verification",
+        "status": 200,
+        "method": "PATCH"
+      },
+      {
+        "path": "users/me",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "activities/103/registrations",
+        "status": 403,
+        "method": "POST"
+      },
+      {
+        "path": "users/me/verification",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "participation/activities",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs",
+        "status": 500,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 403,
+        "method": "GET"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 401,
+        "method": "GET"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      },
+      {
+        "path": "files/proofs/1",
+        "status": 200,
+        "method": "GET"
+      },
+      {
+        "path": "auth/register",
+        "status": 201,
+        "method": "POST"
+      },
+      {
+        "path": "auth/login",
+        "status": 200,
+        "method": "POST"
+      }
+    ],
+    "migration_preserves_existing_accounts": true,
+    "migration_from_previous_schema": true,
+    "failed_asset_insert_removes_file": true,
+    "concurrent_submission_statuses": [
+      201,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "publishing_integration": "pending #46 merge",
+    "formal_registration_and_authentication_used": true,
+    "passed": true,
+    "temporary_database_user_processes_cleaned": true
+  },
+  "finalHttpEvidence": "final-http-20261230-110325",
+  "pr56ReviewRevision": {
+    "reviewedHead": "8b92e23e91c3390c9ff53b16b2331fc6b45bb6c2",
+    "comments": [
+      5093869800,
+      5093879352
+    ],
+    "before": {
+      "newRegressionFailures": 4,
+      "existingTestsPassed": 6
+    },
+    "after": {
+      "frontendTestsPassed": 53,
+      "eslintErrors": 0,
+      "apiBuild": "passed",
+      "realViteProxyHttpRequests": 11,
+      "filterFailureAndRetryCases": [
+        "status",
+        "role",
+        "page"
+      ]
+    },
+    "verificationScope": "AI-run frontend and temporary local HTTP marker services; no new Maven/MySQL/business browser validation",
+    "humanAcceptance": "pending",
+    "reviewerReapproval": "pending"
+  }
+}

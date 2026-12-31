@@ -1,0 +1,30 @@
+{
+  "testedAt": "2026-12-30T06:20:31.1427198Z",
+  "sourceCommit": "20e50f68f48e458d62cefd5a6126961125083823",
+  "activitySourceTree": "83436a90d316ef95badb1f1cd8ca534635feb7ee",
+  "command": "mvn -B -ntp -f backend/participation/pom.xml clean verify",
+  "tests": 47,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "activity": {
+    "counterSource": "JaCoCo XML package LINE counter",
+    "covered": 391,
+    "missed": 276,
+    "total": 667,
+    "percent": 58.62,
+    "requiredPercent": 50
+  },
+  "classCsvSum": {
+    "covered": 391,
+    "missed": 277,
+    "note": "Class totals can double-count shared source lines; not the package acceptance ratio. Matched against XML class counters."
+  },
+  "checkstyleViolations": 0,
+  "frontend": {
+    "tests": 73,
+    "eslintProblems": 0,
+    "apiBuild": "PASS"
+  },
+  "scope": "Clean JUnit/Mockito execution only. Entire activity package, including controllers/stores/images. No HTTP/browser execution merged; no formal-auth module coverage claim."
+}

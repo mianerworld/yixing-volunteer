@@ -1,0 +1,49 @@
+{
+  "conflictOrders": [
+    {
+      "order": "registration-first",
+      "activityId": 139,
+      "registeredCount": 36,
+      "remainingCapacity": 14,
+      "availability": "OPEN"
+    },
+    {
+      "order": "approval-first",
+      "activityId": 140,
+      "registeredCount": 35,
+      "remainingCapacity": 0,
+      "availability": "FULL"
+    }
+  ],
+  "result": "PASS",
+  "tag": "检索1798553603937",
+  "fixtureIds": [
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137
+  ],
+  "hiddenDraft": 138,
+  "checks": [
+    "published-only",
+    "paging-without-duplicates",
+    "combined-inclusive-dates",
+    "literal-keyword",
+    "empty-and-reset",
+    "invalid-400",
+    "unpublished-404",
+    "registration-refresh",
+    "pending-old-version",
+    "approved-full-retains-registration",
+    "CLOSED/ONGOING/ENDED-and-register-409"
+  ],
+  "detailId": 126
+}

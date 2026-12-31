@@ -1,0 +1,40 @@
+{
+  "testedAt": "2026-12-30T02:56:21.854Z",
+  "mysqlVersion": "8.0.46",
+  "mode": "real A registration/login, normal B/C service (no participation-demo)",
+  "httpChecks": 53,
+  "checks": [
+    "真实注册为UNSUBMITTED；A签发ver/issuer/audience；未实名组织业务403",
+    "同一正式令牌在A本人查询与业务本人查询均200；业务服务未启用演示登录",
+    "正式组织创建/初审发布；匿名和志愿者创建拒绝、他组织隔离；候选图管理员可读、匿名仅生效后可读",
+    "正式志愿者报名；修改复审期间展示原版，通过后换地点、非零秒与原报名保留；搜索回读本人报名状态",
+    "结束夹具的正式组织图文总结保存，组织/匿名正文及更新时间一致，成果图公开",
+    "同一正式会话停用两服务均403、恢复并增版本后旧令牌均401；虚构账号状态/版本已恢复并核对"
+  ],
+  "fixtures": {
+    "users": {
+      "owner": 2109,
+      "other": 2110,
+      "vol": 2111,
+      "admin": 2112
+    },
+    "activityId": 179,
+    "futureActivityId": 180
+  },
+  "boundary": "Verification approval, admin role and ended time prepared by SQL only for these new fictional fixtures; not verification/admin workflow or single-JAR integration.",
+  "browser": {
+    "testedAt": "2026-12-30T03:08:39.407Z",
+    "result": "PASS within stated scope",
+    "organization": "Real login, refresh restores role, load summary/image; activity180 copy draft, change location, submit application89",
+    "admin": "Real login; candidate/base read-only images loaded at width24; application89 approved",
+    "volunteer": "Real login, activity180 updated location, registration success remaining4/5; refresh retains registration; my registrations child route returns both fixtures; activity179 summary and two images loaded width24",
+    "logout": "Returned to empty login form",
+    "filePicker": "BLOCKED: Chrome extension Allow access to file URLs disabled; no permissions changed; not counted as passed",
+    "screenshots": [
+      "formal-auth-organization-b.jpg",
+      "formal-auth-review-b.jpg",
+      "formal-auth-registration-b.jpg",
+      "formal-auth-summary-b.jpg"
+    ]
+  }
+}

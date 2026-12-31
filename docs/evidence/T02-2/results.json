@@ -1,0 +1,203 @@
+{
+  "pr": 49,
+  "head": "37a300c77f0e80e477acb922c0a8292475c5c3c8",
+  "startedAt": "2026-12-30T01:04:34.644Z",
+  "mysql": "8.4.4",
+  "chrome": "Chrome/159.0.8154.112",
+  "registration": {
+    "id": 502,
+    "activityId": 103,
+    "status": "REGISTERED"
+  },
+  "states": [
+    {
+      "state": "PENDING",
+      "applicationId": 4,
+      "candidateVersionId": 1004,
+      "database": {
+        "effectiveVersionId": 1003,
+        "registeredCount": 1,
+        "registrationId": 502,
+        "status": "REGISTERED"
+      },
+      "checks": [
+        {
+          "request": "GET /api/activities",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1003,
+            "title": "校园公益集市",
+            "category": "社区服务",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:34.748722+08:00"
+          },
+          "screen": "pending-list.png",
+          "renderedText": "校园公益集市\n\n青协 · 社区服务 · 可报名\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 图书馆\n\n报名截止 2027-01-05 09:00 · 剩余 19 / 20\n\n查看报名记录 →"
+        },
+        {
+          "request": "GET /api/activities/103",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1003,
+            "title": "校园公益集市",
+            "category": "社区服务",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:35.557161+08:00",
+            "descriptionHtml": "<p>协助布展和引导</p>",
+            "summaryHtml": null
+          },
+          "screen": "pending-detail.png",
+          "renderedText": "校园公益集市\n\n可报名 · 青协 · 社区服务\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 图书馆\n\n报名截止 2027-01-05 09:00（北京时间）\n\n剩余 19 / 20 个名额 · 已报 1 人\n\n活动介绍\n\n协助布展和引导\n\n查看报名记录 →\n活动总结\n\n主办方尚未发布活动总结。"
+        }
+      ]
+    },
+    {
+      "state": "REJECTED",
+      "applicationId": 4,
+      "candidateVersionId": 1004,
+      "database": {
+        "effectiveVersionId": 1003,
+        "registeredCount": 1,
+        "registrationId": 502,
+        "status": "REGISTERED"
+      },
+      "checks": [
+        {
+          "request": "GET /api/activities",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1003,
+            "title": "校园公益集市",
+            "category": "社区服务",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:36.336344+08:00"
+          },
+          "screen": "rejected-list.png",
+          "renderedText": "校园公益集市\n\n青协 · 社区服务 · 可报名\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 图书馆\n\n报名截止 2027-01-05 09:00 · 剩余 19 / 20\n\n查看报名记录 →"
+        },
+        {
+          "request": "GET /api/activities/103",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1003,
+            "title": "校园公益集市",
+            "category": "社区服务",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:36.946775+08:00",
+            "descriptionHtml": "<p>协助布展和引导</p>",
+            "summaryHtml": null
+          },
+          "screen": "rejected-detail.png",
+          "renderedText": "校园公益集市\n\n可报名 · 青协 · 社区服务\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 图书馆\n\n报名截止 2027-01-05 09:00（北京时间）\n\n剩余 19 / 20 个名额 · 已报 1 人\n\n活动介绍\n\n协助布展和引导\n\n查看报名记录 →\n活动总结\n\n主办方尚未发布活动总结。"
+        }
+      ]
+    },
+    {
+      "state": "APPROVED",
+      "applicationId": 5,
+      "candidateVersionId": 1005,
+      "database": {
+        "effectiveVersionId": 1005,
+        "registeredCount": 1,
+        "registrationId": 502,
+        "status": "REGISTERED"
+      },
+      "checks": [
+        {
+          "request": "GET /api/activities",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1005,
+            "title": "校园公益义卖",
+            "category": "社区服务",
+            "location": "体育馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:37.693228+08:00"
+          },
+          "screen": "approved-list.png",
+          "renderedText": "校园公益义卖\n\n青协 · 社区服务 · 可报名\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 体育馆\n\n报名截止 2027-01-05 09:00 · 剩余 19 / 20\n\n查看报名记录 →"
+        },
+        {
+          "request": "GET /api/activities/103",
+          "http": 200,
+          "anonymous": true,
+          "activity": {
+            "id": 103,
+            "effectiveVersionId": 1005,
+            "title": "校园公益义卖",
+            "category": "社区服务",
+            "location": "体育馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 1,
+            "remainingCapacity": 19,
+            "startTime": "2027-01-06T09:00:00+08:00",
+            "endTime": "2027-01-06T11:00:00+08:00",
+            "registrationDeadline": "2027-01-05T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-30T09:04:38.297824+08:00",
+            "descriptionHtml": "<p>协助布展和引导</p>",
+            "summaryHtml": null
+          },
+          "screen": "approved-detail.png",
+          "renderedText": "校园公益义卖\n\n可报名 · 青协 · 社区服务\n\n2027-01-06 09:00 至 2027-01-06 11:00 · 体育馆\n\n报名截止 2027-01-05 09:00（北京时间）\n\n剩余 19 / 20 个名额 · 已报 1 人\n\n活动介绍\n\n协助布展和引导\n\n查看报名记录 →\n活动总结\n\n主办方尚未发布活动总结。"
+        }
+      ]
+    }
+  ]
+}

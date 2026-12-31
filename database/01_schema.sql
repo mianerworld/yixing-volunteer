@@ -13,6 +13,7 @@ CREATE TABLE user_account (
   status ENUM('ACTIVE','DISABLED') NOT NULL DEFAULT 'ACTIVE' COMMENT '账号状态',
   token_version BIGINT NOT NULL DEFAULT 0 COMMENT '会话版本',
   verification_status ENUM('UNSUBMITTED','PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'UNSUBMITTED' COMMENT '实名状态',
+  verification_revision BIGINT NOT NULL DEFAULT 0 COMMENT '实名提交修订号',
   rejection_reason VARCHAR(500) COMMENT '实名退回原因'
 ) DEFAULT CHARSET=utf8mb4;
 
@@ -142,4 +143,20 @@ CREATE TABLE service_record (
   CHECK (minutes > 0 AND CHAR_LENGTH(TRIM(content)) > 0),
   FOREIGN KEY (registration_id) REFERENCES registration(id),
   FOREIGN KEY (confirmed_by) REFERENCES organization_profile(user_id)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE user_role_change (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '角色变更编号',
+  user_id BIGINT NOT NULL COMMENT '被变更账号',
+  changed_by BIGINT NOT NULL COMMENT '操作管理员',
+  from_role VARCHAR(20) NOT NULL COMMENT '原角色',
+  to_role VARCHAR(20) NOT NULL COMMENT '新角色',
+  previous_verification_status VARCHAR(20) NOT NULL COMMENT '原实名状态',
+  previous_rejection_reason VARCHAR(500) COMMENT '原退回原因',
+  previous_profile_json MEDIUMTEXT NOT NULL COMMENT '原实名资料私有快照',
+  changed_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '变更时间',
+  KEY idx_role_change_user (user_id,id),
+  CHECK (from_role IN ('VOLUNTEER','ORGANIZATION') AND to_role IN ('VOLUNTEER','ORGANIZATION') AND from_role <> to_role),
+  FOREIGN KEY (user_id) REFERENCES user_account(id),
+  FOREIGN KEY (changed_by) REFERENCES user_account(id)
 ) DEFAULT CHARSET=utf8mb4;

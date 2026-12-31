@@ -1,0 +1,41 @@
+{
+  "testedAt": "2026-12-30T01:25:43.046Z",
+  "fixtures": [
+    {
+      "activityId": 155,
+      "applicationId": 61,
+      "title": "审核私图1798593942740-1",
+      "imagePath": "/api/files/activity-images/21"
+    },
+    {
+      "activityId": 156,
+      "applicationId": 62,
+      "title": "审核私图1798593942740-2",
+      "imagePath": "/api/files/activity-images/22"
+    }
+  ],
+  "passed": [
+    "两份首次送审仅图片候选",
+    "匿名图片读取401",
+    "管理员带身份读取成功"
+  ],
+  "browser": {
+    "passed": true,
+    "applicationIds": [
+      61,
+      62
+    ],
+    "imageLoaded": true,
+    "naturalWidth": 24,
+    "previewUsesBlob": true,
+    "readonlyContenteditable": "false",
+    "uploadButtons": 0,
+    "switchChangesBlobUrl": true,
+    "scope": "首次送审仅图片候选，管理员浏览器读取并切换；不包含文件选择上传"
+  },
+  "formalAuth": "等待A正式模块联调",
+  "unitTests": {
+    "frontend": 60,
+    "backend": 38
+  }
+}

@@ -29,7 +29,9 @@ const events = ref([])
 const activity = ref()
 const missingActivity = computed(() => !hall.value && !mine.value && activity.value === null)
 const keyword = ref('')
+const appliedKeyword = ref('') // 搜索后生效
 const status = ref('')
+const pageSize = 10
 const page = ref(1)
 const total = ref(0)
 const rows = ref([])
@@ -45,6 +47,15 @@ const shown = computed(() =>
 )
 const date = (value) => value.slice(0, 16).replace('T', ' ')
 let sequence = 0
+
+function search() {
+  appliedKeyword.value = keyword.value.trim()
+  return load()
+}
+
+function refresh() {
+  return load(page.value, true)
+}
 
 async function load(next = 1, refreshEvents = false) {
   const current = ++sequence
@@ -72,12 +83,13 @@ async function load(next = 1, refreshEvents = false) {
     if (hall.value || (!mine.value && !activity.value)) return
     const data = await api.registrations(mine.value ? null : activity.value, {
       page: next,
-      pageSize: 10,
+      pageSize,
       status: status.value || undefined,
-      keyword: keyword.value.trim() || undefined,
+      keyword: appliedKeyword.value || undefined,
     })
     if (current !== sequence) return
-    if (!data.items.length && next > 1) return load(next - 1)
+    const lastPage = Math.max(1, Math.ceil(data.total / pageSize))
+    if (next > lastPage) return load(lastPage)
     rows.value = data.items
     total.value = data.total
   } catch {
@@ -89,7 +101,7 @@ async function load(next = 1, refreshEvents = false) {
 watch(
   () => route.fullPath,
   () => {
-    keyword.value = status.value = ''
+    appliedKeyword.value = keyword.value = status.value = ''
     activity.value = route.query.activity == null ? undefined : Number(route.query.activity)
     events.value = []
     total.value = 0
@@ -139,7 +151,7 @@ async function save(row) {
         <h1>{{ route.meta.title }}</h1>
         <p>{{ route.meta.hint }} · 北京时间</p>
       </div>
-      <ElButton v-if="!demo" :disabled="busy || saving" @click="load(page, hall || failed)"
+      <ElButton v-if="!demo" :disabled="busy || saving" @click="refresh"
         >刷新</ElButton
       >
     </div>
@@ -147,7 +159,7 @@ async function save(row) {
       当前为导航演示模式。请使用 API 模式登录后查看真实报名与服务记录。
     </p>
     <template v-else>
-      <form v-if="!hall" class="filters" @submit.prevent="load()">
+      <form v-if="!hall" class="filters" @submit.prevent="search">
         <select v-if="!mine" aria-label="选择活动" v-model="activity" @change="load()">
           <option v-if="missingActivity" :value="null" disabled>请重新选择活动</option>
           <option v-for="e in events" :key="e.id" :value="e.id">
@@ -166,6 +178,9 @@ async function save(row) {
           <option v-for="(label, key) in states" :value="key" :key="key">{{ label }}</option>
         </select>
         <ElButton native-type="submit" type="primary">查询</ElButton>
+        <small v-if="appliedKeyword && appliedKeyword !== keyword.trim()">
+          当前姓名筛选：{{ appliedKeyword }}
+        </small>
       </form>
       <RouterLink v-else-if="activity" to="/volunteer/activities">← 全部活动</RouterLink>
       <p v-if="busy">正在读取…</p>
@@ -242,10 +257,10 @@ async function save(row) {
             </template>
           </template>
         </article>
-        <div v-if="!hall && total > 10" class="filters">
+        <div v-if="!hall && total > pageSize" class="filters">
           <ElButton :disabled="page === 1" @click="load(page - 1)">上一页</ElButton>
-          {{ page }} / {{ Math.ceil(total / 10) }}
-          <ElButton :disabled="page * 10 >= total" @click="load(page + 1)">下一页</ElButton>
+          {{ page }} / {{ Math.ceil(total / pageSize) }}
+          <ElButton :disabled="page * pageSize >= total" @click="load(page + 1)">下一页</ElButton>
         </div>
       </template>
     </template>

@@ -1,0 +1,12 @@
+{
+  "testedAt": "2026-12-30T01:33:06.248Z",
+  "activityId": 172,
+  "mode": "isolated MySQL 8.0.46 + participation-demo",
+  "writerUpdates": 200,
+  "detailReads": 100,
+  "observedVersions": 55,
+  "minVersion": 0,
+  "maxVersion": 54,
+  "result": "PASS: every observed text/timestamp pair matched",
+  "scope": "One MySQL writer session and HTTP reader, fictional fixture; not exhaustive concurrency schedules; not formal A authentication"
+}

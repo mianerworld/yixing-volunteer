@@ -1,0 +1,3 @@
+#27-29 registration, duplicate, private detail, owner roster PASS
+#30 ownership, confirmation, replay, volunteer readback PASS
+#11 issuer -> participation: role, disabled, stale and renewed sessions PASS

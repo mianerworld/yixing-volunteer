@@ -1,0 +1,46 @@
+[
+  {
+    "name": "40人后降35冲突保留待审",
+    "registered": 40,
+    "remaining": 10
+  },
+  {
+    "name": "驳回复制且独立修改起止均拒绝"
+  },
+  {
+    "name": "先审批",
+    "approval": 200,
+    "counts": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "successfulBookings": 5
+  },
+  {
+    "name": "先报名",
+    "approval": 409,
+    "counts": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "successfulBookings": 20
+  },
+  {
+    "name": "同时竞争",
+    "approval": 409,
+    "counts": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "successfulBookings": 20
+  },
+  {
+    "name": "候选过期失效历史保留原版"
+  }
+]
