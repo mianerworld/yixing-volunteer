@@ -280,10 +280,22 @@ def check_personal_and_roster(activity, rid, state, minutes=None):
     mine = get(11, f"users/me/registrations/{rid}")
     assert (mine["activityId"], mine["status"], mine.get("minutes")) == (activity, state, minutes)
     assert mine["registeredAt"] and mine["startTime"] and mine["endTime"] and mine["location"]
+    assert not {"name", "studentNumber", "proofId", "passwordHash"}.intersection(mine)
+    handled = mine.pop("handledAt", None)
+    if state in ("CONFIRMED", "ABSENT"):
+        expected = sql("SELECT handled_at FROM registration WHERE id=%s", (rid,))[0]
+        assert handled == expected.isoformat(timespec="seconds") + "+08:00"
+    else:
+        assert handled is None
     if minutes is None:
         assert mine.get("content") is None
     else:
         assert mine["content"] == "绘本导读"
+    if env.get("CHECK_STATS") == "1":
+        timeline = get(11, "users/me/timeline")
+        entries = [(r["minutes"], r["content"]) for r in timeline["records"]["items"]
+                   if r["activityId"] == activity]
+        assert entries == ([(minutes, mine["content"])] if state == "CONFIRMED" else [])
     page = get(11, "users/me/registrations?status=" + state)
     assert [r for r in page["items"] if r["id"] == rid] == [mine]
     owner = 22 if activity == 102 else 21
@@ -313,6 +325,10 @@ def check_booking_lifecycle(rid):
 
 
 def functional():
+    for user, expected in [(None, 401), (21, 403), (12, 404)]:
+        call(user, "users/me/registrations/501", (expected,), method="GET")
+    call(11, "users/me/registrations/999999", (404,), method="GET")
+    assert all(row["id"] != 501 for row in get(12, "users/me/registrations")["items"])
     check_personal_and_roster(102, 501, "PENDING")
     if env.get("CHECK_STATS") == "1":
         check_statistics(False)
