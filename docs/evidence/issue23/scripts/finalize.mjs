@@ -9,7 +9,16 @@
 // Full recompute after a local campaign:
 //   node docs/evidence/issue23/scripts/finalize.mjs --campaign <campaign-dir> \
 //     [--root <evidence-dir>] [--baseline-metrics <file>] [--manifest <file>] \
-//     [--out-dir <dir>]
+//     [--baseline-results <dir>] [--archive-root <dir>] [--out-dir <dir>]
+// Baseline per-sample recomputation: with --baseline-results pointing at
+// the archived baseline case directories (each *-baseline-<case> holding
+// raw.jtl + timing.json + summary.json), every baseline case is recomputed
+// from its raw samples and asserted against the archived summary. Without
+// it, baseline values are the archived summary only and the output says so
+// (rawBaselineMetricsRecomputed:false, baselineSource:'archived-summary');
+// manifest hash checks never substitute for per-sample recomputation.
+// --archive-root maps recorded author-machine absolute paths in the
+// manifest/evidenceDir onto the receiver's archive copy.
 // Defaults are relative to this evidence directory; outputs are written with
 // 'wx' (refuse to overwrite) into --out-dir (default <root>/results), so a
 // rerun should point --out-dir at a fresh directory. Baseline metrics default
@@ -54,6 +63,9 @@ function checkAggregation() {
     cases: summary.comparisons.map(c => ({ case: c.case, baselineVerdict: c.baselineVerdict, optimizedVerdict: c.optimizedVerdict, meanDecreasePercent: c.meanDecreasePercent, p90DecreasePercent: c.p90DecreasePercent, tpsIncreasePercent: c.tpsIncreasePercent })),
     csvRows: rows.length,
     rawJtlInRepo: false,
+    rawOptimizedMetricsRecomputed: summary.rawOptimizedMetricsRecomputed ?? null,
+    rawBaselineMetricsRecomputed: summary.rawBaselineMetricsRecomputed ?? null,
+    baselineSource: summary.baselineSource ?? 'archived-summary (legacy field rawBaselineAndOptimizedMetricsRecomputed overstated baseline recomputation; see tool-compatibility.json)',
     note: 'Deltas and CSV/JSON consistency verified from committed results only. ' +
       'Per-sample metric recomputation requires the archived raw JTL + timing.json per case ' +
       '(see the evidence index for how to obtain them), then: finalize.mjs --campaign <campaign-dir> --out-dir <fresh-dir>.'
@@ -78,14 +90,48 @@ const baselineMetricsPath = opt['baseline-metrics']
 const baseline = fs.existsSync(baselineMetricsPath)
   ? readJson(baselineMetricsPath).cases
   : readJson(path.join(resultsDir, 'comparison-summary.json')).comparisons.map(c => c.before)
+const archiveRoot = opt['archive-root'] ? path.resolve(opt['archive-root']) : null
+function mapArchivePath(recorded) {
+  const norm = String(recorded).replace(/\\/g, '/')
+  if (archiveRoot) {
+    for (const marker of ['yixing-issue23-prep/', 'yixing-issue23-optimization/']) {
+      const at = norm.indexOf(marker)
+      if (at >= 0) return path.join(archiveRoot, ...norm.slice(at + marker.length).split('/'))
+    }
+  }
+  return path.isAbsolute(recorded) ? recorded : path.join(root, recorded)
+}
 const manifestPath = path.resolve(opt.manifest || path.join(resultsDir, 'original-results-manifest.json'))
 const protections = readJson(manifestPath)
 for (const f of protections) {
-  const file = path.isAbsolute(f.Path) ? f.Path : path.join(root, f.Path)
-  assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals first): ' + f.Path)
+  const file = mapArchivePath(f.Path)
+  assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals and pass --archive-root <archive-copy-dir>): ' + f.Path + ' -> ' + file)
   assert.equal(fileSha(file).toUpperCase(), f.Hash, 'Original result changed: ' + f.Path)
 }
 
+// Baseline per-sample recomputation when the archived raw files are given.
+let rawBaselineMetricsRecomputed = false
+if (opt['baseline-results']) {
+  const baselineResultsDir = path.resolve(opt['baseline-results'])
+  for (const before of baseline) {
+    const dirs = fs.existsSync(baselineResultsDir)
+      ? fs.readdirSync(baselineResultsDir).filter(d => d.endsWith('-baseline-' + before.case))
+      : []
+    assert.equal(dirs.length, 1, 'Expected exactly one *-baseline-' + before.case + ' directory under ' + baselineResultsDir)
+    const dir = path.join(baselineResultsDir, dirs[0])
+    for (const name of ['raw.jtl', 'timing.json', 'summary.json'])
+      assert.ok(fs.existsSync(path.join(dir, name)), 'Baseline raw file missing: ' + path.join(dir, name))
+    const saved = readJson(path.join(dir, 'summary.json'))
+    const actual = metrics(parseCsv(fs.readFileSync(path.join(dir, 'raw.jtl'), 'utf8')), readJson(path.join(dir, 'timing.json')), before.case)
+    for (const [k, v] of Object.entries(actual)) {
+      assert.equal(saved[k], v, 'Baseline ' + before.case + ' archived summary ' + k + ' != raw recomputation')
+      assert.equal(before[k], v, 'Baseline ' + before.case + ' summary value ' + k + ' != raw recomputation')
+    }
+    before.rawMetricsRecomputed = true
+    before.evidenceDir = dir
+  }
+  rawBaselineMetricsRecomputed = true
+}
 const rows = [], comparisons = []
 for (const done of status.completed) {
   const dir = path.isAbsolute(done.evidenceDir) ? done.evidenceDir : path.join(root, done.evidenceDir)
@@ -100,7 +146,7 @@ for (const done of status.completed) {
   comparisons.push({ ...comparison, before, after: saved, meanDecreasePercent: 100 * (before.meanMs - saved.meanMs) / before.meanMs, p90DecreasePercent: 100 * (before.p90Ms - saved.p90Ms) / before.p90Ms, tpsIncreasePercent: 100 * (saved.tps - before.tps) / before.tps, optimizedEvidenceDir: dir })
   for (const s of [before, saved]) rows.push({ case: s.case, phase: s.phase, commit: s.commit, samples: s.samples, meanMs: s.meanMs, p90Ms: s.p90Ms, tps: s.tps, errorPercent: s.errorPercent, assertionFailures: s.assertionFailures, scenarioValid: s.scenarioValid, verdict: s.verdict, evidenceDir: s === before ? before.evidenceDir : dir })
 }
-const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: status.completed[0].summary.commit, protocolSha256: baseline[0].protocolSha256, dataSha256: baseline[0].dataSha256, rawBaselineAndOptimizedMetricsRecomputed: true, originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: true, cleanup, comparisons }
+const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: status.completed[0].summary.commit, protocolSha256: baseline[0].protocolSha256, dataSha256: baseline[0].dataSha256, rawOptimizedMetricsRecomputed: true, rawBaselineMetricsRecomputed, baselineSource: rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary', originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: true, cleanup, comparisons }
 const writeNew = (name, content) => {
   const file = path.join(outDir, name)
   assert.ok(!fs.existsSync(file), 'Refusing to overwrite ' + file + '; pass a fresh --out-dir')
@@ -122,7 +168,9 @@ const lines = [
   '| --- | --- | --- | --- | --- | --- |',
   ...table,
   '',
-  'TPS以120秒测量窗内发起请求数为分子，P90采用nearest-rank；超时、非200和业务断言失败均计错误。完整JTL含预热，测量结果只按原冻结窗口计算。原/新JTL均已独立重算；原始失败轮不删，详情/看板微小波动也如实保留。',
+  rawBaselineMetricsRecomputed
+    ? 'TPS以120秒测量窗内发起请求数为分子，P90采用nearest-rank；超时、非200和业务断言失败均计错误。完整JTL含预热，测量结果只按原冻结窗口计算。基线与优化两轮均已逐样本重算并与归档汇总核对；原始失败轮不删，详情/看板微小波动也如实保留。'
+    : 'TPS以120秒测量窗内发起请求数为分子，P90采用nearest-rank；超时、非200和业务断言失败均计错误。完整JTL含预热，测量结果只按原冻结窗口计算。本报告仅逐样本重算优化轮，基线沿用归档汇总（清单哈希核对不代替逐样本重算；传入 --baseline-results 可逐组重算基线）；原始失败轮不删，详情/看板微小波动也如实保留。',
   '',
   '## 同条件及可比性',
   '',

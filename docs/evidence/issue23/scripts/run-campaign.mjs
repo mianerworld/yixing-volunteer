@@ -7,7 +7,21 @@
 //   node docs/evidence/issue23/scripts/run-campaign.mjs --execute \
 //     [--root <evidence-dir>] [--engine <dir>] [--freeze <file>] \
 //     [--baseline-freeze <file>] [--baseline-results <dir>] \
-//     [--manifest <file>] [--out <campaign-dir>] [--local-config <file>]
+//     [--manifest <file>] [--out <campaign-dir>] [--local-config <file>] \
+//     [--mode historical-verify|refreeze] [--archive-root <dir>] \
+//     [--refreeze-out <file>]
+// Tool compatibility (see ../tool-compatibility.json): the committed
+// scripts were desensitized/parameterized after the historical freeze, so
+// scripts/perf.mjs no longer hashes to the frozen value. Two explicit
+// modes replace asserting current scripts against the historical freeze:
+//   historical-verify (dry-run default): verify the archived originals
+//     against the historical manifest/freeze hashes. --archive-root maps
+//     the manifest's author-machine absolute paths onto the receiver's
+//     copy of the archive (the directory that contains claude-run/ and
+//     results/, i.e. the former yixing-issue23-prep contents).
+//   refreeze (required for --execute): re-freeze the CURRENT tools into a
+//     new freeze file (--refreeze-out in dry-run writes it; --execute
+//     requires --freeze to already match the current tool hashes).
 // Defaults are relative to this evidence directory. Credentials, account
 // names, the lab directory and the dataset freeze file come from
 // config/campaign.local.json (git-ignored; see campaign.local.template.json)
@@ -37,8 +51,88 @@ const manifestPath = path.resolve(opt.manifest || path.join(ROOT, 'results', 'or
 const OUT = path.resolve(opt.out || path.join(ROOT, 'campaigns', new Date().toISOString().replace(/[:.]/g, '-')))
 const cases = ['list-50', 'list-100', 'detail-50', 'detail-100', 'dashboard-50', 'dashboard-100']
 
+const mode = opt.mode || (opt.execute ? 'refreeze' : 'historical-verify')
+assert.ok(['historical-verify', 'refreeze'].includes(mode), '--mode must be historical-verify or refreeze')
+const archiveRoot = opt['archive-root'] ? path.resolve(opt['archive-root']) : null
+// Map an author-machine absolute archive path onto the receiver's archive
+// copy: everything up to and including the yixing-issue23-prep segment is
+// replaced by --archive-root. Relative paths resolve under the evidence
+// root; unmapped absolute paths stay as-is (author machine only).
+function mapArchivePath(recorded) {
+  const norm = String(recorded).replace(/\\/g, '/')
+  if (archiveRoot) {
+    const marker = 'yixing-issue23-prep/'
+    const at = norm.indexOf(marker)
+    if (at >= 0) return path.join(archiveRoot, ...norm.slice(at + marker.length).split('/'))
+    const optMarker = 'yixing-issue23-optimization/'
+    const at2 = norm.indexOf(optMarker)
+    if (at2 >= 0) return path.join(archiveRoot, ...norm.slice(at2 + optMarker.length).split('/'))
+  }
+  return path.isAbsolute(recorded) ? recorded : path.join(ROOT, recorded)
+}
+function toolCompatibility(freezeDoc) {
+  const current = toolHashes()
+  const files = Object.entries(freezeDoc.toolHashes).map(([file, historicalSha256]) => ({
+    file, historicalSha256, currentSha256: current[file] || null,
+    match: current[file] === historicalSha256
+  }))
+  return { files, allMatch: files.every(f => f.match),
+    mismatched: files.filter(f => !f.match).map(f => f.file) }
+}
+function manifestPrecheck() {
+  if (!fs.existsSync(manifestPath)) return { manifestPresent: false }
+  const entries = readJson(manifestPath)
+  let present = 0, hashMatch = 0; const missing = [], mismatch = []
+  for (const f of entries) {
+    const file = mapArchivePath(f.Path)
+    if (!fs.existsSync(file)) { if (missing.length < 5) missing.push(f.Path); continue }
+    present++
+    if (fileSha(file).toUpperCase() === f.Hash) hashMatch++
+    else if (mismatch.length < 5) mismatch.push(f.Path)
+  }
+  return { manifestPresent: true, entries: entries.length, present, hashMatch,
+    missingCount: entries.length - present, mismatchCount: present - hashMatch,
+    missingSample: missing, mismatchSample: mismatch,
+    archiveRoot, pathMapping: archiveRoot
+      ? 'recorded author paths mapped by stripping through yixing-issue23-prep/ (or yixing-issue23-optimization/) onto --archive-root'
+      : 'no --archive-root: recorded author absolute paths used as-is (only resolvable on the author machine)' }
+}
+function refrozenFreeze(freezeDoc) {
+  const next = JSON.parse(JSON.stringify(freezeDoc))
+  next.toolHashes = toolHashes()
+  next.protocolSha256 = sha(canonical(protocol(next.config)))
+  next.refrozenAt = new Date().toISOString()
+  next.refreezeNote = 'Current committed tools re-frozen for a new execution; historical freeze files are unchanged. Data snapshot hash and protocol parameters are carried over; only tool hashes (and the protocol hash that embeds them) change.'
+  next.historicalProtocolSha256 = freezeDoc.protocolSha256
+  return next
+}
+function precheck() {
+  const freezeDoc = fs.existsSync(freezePath) ? readJson(freezePath) : null
+  const baseDoc = fs.existsSync(baselineFreezePath) ? readJson(baselineFreezePath) : null
+  const compat = freezeDoc ? toolCompatibility(freezeDoc) : null
+  const conclusion = mode === 'historical-verify'
+    ? 'Historical freeze/manifest hashes are the reference; current committed scripts are NOT asserted against them. Obtain the archive, pass --archive-root, and the manifest counts above verify the originals byte-for-byte.'
+    : compat?.allMatch
+      ? 'Freeze file already matches current tool hashes; formal execution may proceed once lab/config prerequisites are met.'
+      : 'Current tools differ from the supplied freeze (see mismatched). Re-freeze first: dry-run with --mode refreeze --refreeze-out <new-freeze.json>, then --execute --freeze <new-freeze.json>. Formal execution against the historical freeze is refused by design.'
+  return { mode, toolCompatibility: compat,
+    baselineFreezeToolCompatibility: baseDoc ? toolCompatibility(baseDoc) : null,
+    historicalProtocolSha256: freezeDoc?.protocolSha256 || null,
+    currentProtocolSha256: freezeDoc ? sha(canonical(protocol(freezeDoc.config))) : null,
+    manifest: manifestPrecheck(), conclusion }
+}
+
 if (!opt.execute) {
   const exists = p => fs.existsSync(p)
+  const pre = precheck()
+  let refreezeWritten = null
+  if (mode === 'refreeze' && opt['refreeze-out']) {
+    const target = path.resolve(opt['refreeze-out'])
+    assert.ok(!fs.existsSync(target), 'Refusing to overwrite ' + target)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, JSON.stringify(refrozenFreeze(readJson(freezePath)), null, 2) + '\n', { flag: 'wx' })
+    refreezeWritten = target
+  }
   console.log(JSON.stringify({
     status: 'DRY_RUN',
     networkRequests: 0,
@@ -55,7 +149,9 @@ if (!opt.execute) {
       'baseline per-case result directories under --baseline-results and the original-results manifest files present locally for hash protection',
       'JMeter and built JARs at the paths recorded in the freeze config'
     ],
-    executeCommand: 'node docs/evidence/issue23/scripts/run-campaign.mjs --execute'
+    precheck: pre,
+    refreezeWritten,
+    executeCommand: 'node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --execute --freeze <refrozen-freeze.json> --archive-root <archive-copy-dir>'
   }, null, 2))
   process.exit(0)
 }
@@ -91,8 +187,8 @@ async function get(endpoint, token) {
 }
 function protect() {
   for (const f of protectedFiles) {
-    const file = path.isAbsolute(f.Path) ? f.Path : path.join(ROOT, f.Path)
-    assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals first): ' + f.Path)
+    const file = mapArchivePath(f.Path)
+    assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals and pass --archive-root <archive-copy-dir>): ' + f.Path + ' -> ' + file)
     assert.equal(fileSha(file).toUpperCase(), f.Hash, 'Original file changed: ' + f.Path)
   }
 }
@@ -113,10 +209,13 @@ function resource(label) {
 
 let heartbeat
 try {
-  save(); protect()
-  assert.equal(freeze.protocolSha256, base.protocolSha256); assert.equal(freeze.dataSha256, base.dataSha256)
-  assert.deepEqual(toolHashes(), base.toolHashes)
-  assert.equal(sha(canonical(protocol(freeze.config))), base.protocolSha256)
+  save()
+  assert.equal(freeze.dataSha256, base.dataSha256)
+  const compat = toolCompatibility(freeze)
+  assert.ok(compat.allMatch, 'Supplied freeze does not match current tool hashes (mismatched: ' + compat.mismatched.join(', ') + '). Historical freeze files describe the original tools; re-freeze current tools first (dry-run --mode refreeze --refreeze-out <new-freeze.json>) and pass that file via --freeze. See tool-compatibility.json.')
+  assert.equal(sha(canonical(protocol(freeze.config))), freeze.protocolSha256,
+    'Freeze protocol hash does not match current tools + frozen config; re-freeze instead of editing hashes by hand')
+  protect()
   for (const a of Object.values(freeze.artifacts)) assert.equal(fileSha(a.file), a.sha256)
   const ids = readJson(servicePidsFile), ref = base.config.environment.javaVersionAndFlags
   assert.deepEqual(ids.authArgs, ref.authArgs)
