@@ -2,7 +2,7 @@
 
 #### PR #65 最新复审修订（2026-12-31）
 
-**范围与状态**：原评审提交为`0ee34a6`；已将最新main `3de4b977e543aa50e5bedec823bc51c97d05d44d`（#64）合入本分支，合并提交`dce60bd`，并修复C行内意见[5104728032](https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104728032)；修订后的源码指纹为`954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499`；验证时HEAD为合并提交，指纹覆盖未提交修订，发布提交另见AI记录
+**范围与状态**：原评审提交为`0ee34a6`；已将最新main `3de4b977e543aa50e5bedec823bc51c97d05d44d`（#64）合入本分支，合并提交`dce60bd`，并修复C行内意见[5104728032](https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104728032)；修订后的源码指纹为`954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499`；验证时HEAD为合并提交，指纹覆盖未提交修订，实际修订提交为`ff37a89fddaff8e99a4cafa2ea6d4eeacff21766`，发布过程另见AI记录
 
 **修复**：安全脚本全部运行校验由`assert`改为显式函数与失败抛错；请求及前后快照必定执行，只有两次九表快照实际相等后才返回`databaseUnchanged=true`；本人资料请求、确认后分钟查询显式执行；不依赖`__debug__`或关闭优化模式；同步main采用的`YIXING_IMAGE_DIR`
 
@@ -36,7 +36,7 @@ python3 -B -m unittest discover -s backend/tests -p 'test_*.py' -v
 
 `-B`不写缓存，`-m unittest discover`查找并执行测试，`-s`指定目录，`-p`匹配测试文件，`-v`输出用例名；新增三个测试内部实际启动四种子解释器模式，不把静态编译对比当运行结果；真实MySQL命令沿用后文环境写法，优化轮在相同命令前增加`PYTHONOPTIMIZE=1`且证据目录必须不同
 
-**评审状态**：B、D批准针对原0ee34a6，不能代签新提交；C原阻塞待提出者实际复核，未擅自解决线程或关闭#15；本轮AI任务、失败与实际检查见[A-064起](AI交互记录-成员A-Issue15.md)
+**评审状态**：[C原线程回复](https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104885813)和[复测汇总](https://github.com/mianerworld/yixing-volunteer/pull/65#issuecomment-8240480790)已发布，已向B/C/D重新请求复核；B、D原批准针对0ee34a6，不能代签新提交；C原阻塞待提出者实际复核，未擅自解决线程或关闭#15；本轮AI任务、失败与实际检查见[A-064起](AI交互记录-成员A-Issue15.md)
 
 #### 以下为初次发布的历史基线记录
 

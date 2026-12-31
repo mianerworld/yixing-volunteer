@@ -85,3 +85,14 @@
 | 用户决定 | 按技能要求询问是否打开当前配置新窗口，用户选择自行恢复Chrome后通知；等待恢复，不自行开窗口或改认证权限 |
 | 当前未完成 | 行内回复、会话复测汇总及手动请求复核尚未发布，不能当作完成；不解决C线程，不代填新提交批准，不合并或关闭#15 |
 | 原内容与责任 | 继续保留原五份个人文件及.gitignore暂存内容，未提交other/私有配置；学生理解与人工核验仍由本人确认 |
+
+#### A-067 Chrome恢复后完成评审回复与复核邀请
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 恢复依据 | 用户通知Chrome第一个标签已登录GitHub；浏览器控制连接恢复，使用该已有标签完成，不安装组件、不改认证设置 |
+| C原线程实际回复 | https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104885813 ，API核对in_reply_to_id=5104728032；附ff37a89修订、四模式40场景、两轮22HTTP及完整入口优化负例证据，未点击Resolve conversation |
+| 会话复测汇总 | https://github.com/mianerworld/yixing-volunteer/pull/65#issuecomment-8240480790 ，逐项回应C修订、B新主干复跑及Windows一行差异、D完整验证；明确列出开发依赖审计未处理项和人工验收范围 |
+| 实际复核邀请 | Chrome分别Re-request review C、D、B；REST核对requested_reviewers为mianerworld、OrangeTrees-Code、jiaxinwei39-a11y；这是邀请，不等于新提交已批准 |
+| 记录更新与推送 | 本条及验证文档链接/质量证据发布字段单独提交至同一PR；业务代码仍为ff37a89，源指纹与复测证据保持，不重复宣称运行测试 |
+| 收尾范围 | #65保持open，未合并、未关闭#15、未代填学生理解或组员批准；A-066所记渠道等待为历史状态，本条记录实际恢复完成 |

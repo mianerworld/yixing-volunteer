@@ -162,6 +162,16 @@
     "pythonTests": 9,
     "securityOptimizationTests": 3,
     "childInterpreterScenarios": 40,
-    "originalReports": "Preserved as historical baseline; this report replaces fixed counts for latest combination"
+    "originalReports": "Preserved as historical baseline; this report replaces fixed counts for latest combination",
+    "fixCommit": "ff37a89fddaff8e99a4cafa2ea6d4eeacff21766",
+    "inlineReplyUrl": "https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104885813",
+    "reviewSummaryUrl": "https://github.com/mianerworld/yixing-volunteer/pull/65#issuecomment-8240480790",
+    "requestedReviewers": [
+      "mianerworld",
+      "OrangeTrees-Code",
+      "jiaxinwei39-a11y"
+    ],
+    "newApprovalsVerified": false,
+    "threadResolvedByAuthor": false
   }
 }
