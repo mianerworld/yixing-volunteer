@@ -56,8 +56,8 @@
 | 月界与统计口径 | MySQL 8.4.13 上，UTC 与 Asia/Shanghai JVM 均正确处理 2 月最后一秒与 3 月零点。统计包历史行覆盖记录为 113/121（93.4%） | [统计开发与测试记录](Issue7-统计接口开发与测试.md)的专项基线，和 #64 的组合验证分别引用 |
 | 报名并发和重复确认 | 100 人抢 20 席仅 20 人成功，同账号并发 50 次仅成功 1 次。独立夹具确认 60 分钟后，总时长 210 → 270 分钟，人数 2 → 2，人次 2 → 3，场次 1 → 2，重复确认无新增时长 | [成员 C 测试报告](系统测试报告-成员C.md)对应的专项记录。该组总量与 #64 的 60 分钟新库验证采用不同夹具 |
 | 安全与覆盖率 | #65 已合入 `main`（`33d5cca`）。普通和优化模式下各通过 22 项真实 HTTP 检查，四个核心模块行覆盖率均达到 50% | [PR #65](https://github.com/mianerworld/yixing-volunteer/pull/65) 的专项证据，独立于上表 #64 联调基线 |
-| 活动审核专项 | #68 已合入 `main`（`068f120`），修复首次带原因驳回返回 500，归档 12 组场景、555 次真实 HTTP 请求。活动包行覆盖率 59.97% 取自 #65 的专项组合。#24 的操作说明仍待非作者实操 | [PR #68](https://github.com/mianerworld/yixing-volunteer/pull/68) · [Issue #24](https://github.com/mianerworld/yixing-volunteer/issues/24) · [PR #58](https://github.com/mianerworld/yixing-volunteer/pull/58) |
-| 接口性能基线 | 成员 B 报告六组基线均通过。活动列表 50/100 并发 P90 分别为 388/1464 ms，详情为 7/3 ms，看板为 9/10 ms。六组均零错误，优化前后对照待做 | [成员 B 的基线结果](https://github.com/mianerworld/yixing-volunteer/pull/53#pullrequestreview-6569540975) · [Issue #23](https://github.com/mianerworld/yixing-volunteer/issues/23) |
+| 活动审核与操作说明 | #68 已合入 `main`（`068f120`），修复首次带原因驳回返回 500，归档 12 组场景、555 次真实 HTTP 请求。#70 归档的活动包行覆盖率为 59.97%。#18、#24 已结项。成员 B 的结项记录注明，由 mianerworld 于 2026-12-31 上午完成非作者人工页面验收与图文操作说明试用 | [PR #68](https://github.com/mianerworld/yixing-volunteer/pull/68) · [PR #70](https://github.com/mianerworld/yixing-volunteer/pull/70) · [#18 结项记录](https://github.com/mianerworld/yixing-volunteer/issues/18#issuecomment-8243183406) · [#24 结项记录](https://github.com/mianerworld/yixing-volunteer/issues/24#issuecomment-8243185254) |
+| 接口性能基线及复测 | 成员 B 报告六组基线均通过。活动列表 50/100 并发 P90 分别为 388/1464 ms，详情为 7/3 ms，看板为 9/10 ms。六组均零错误。#71 已提交优化后对照，压测原始证据与分页等价性明细待补齐后复审 | [成员 B 的基线结果](https://github.com/mianerworld/yixing-volunteer/pull/53#pullrequestreview-6569540975) · [PR #71 评审](https://github.com/mianerworld/yixing-volunteer/pull/71#pullrequestreview-6570920440) · [Issue #23](https://github.com/mianerworld/yixing-volunteer/issues/23) |
 
 ### 四人联调与答辩演练脚本
 
