@@ -172,5 +172,21 @@
     "anotherMemberMachineExecuted": false,
     "httpsExecuted": false,
     "backupRestoreExecuted": false
+  },
+  "publication": {
+    "codeCommit": "4398fb3b1af745ec754a9319ecd9e2d7a4f3891b",
+    "replyUrl": "https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8246420620",
+    "requestedReviewersAtVerification": [
+      "OrangeTrees-Code",
+      "jiaxinwei39-a11y"
+    ],
+    "primaryApprovalAtVerification": {
+      "reviewId": 6571084712,
+      "commit": "4398fb3b1af745ec754a9319ecd9e2d7a4f3891b",
+      "state": "APPROVED"
+    },
+    "bodyAndReplyVerified": true,
+    "threadResolvedByAuthor": false,
+    "merged": false
   }
 }

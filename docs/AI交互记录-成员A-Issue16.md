@@ -142,3 +142,15 @@
 | 实际版本 | 构建HEAD65ae3cc保留未提交修改标识；交付源码1c486698fa3537c8a5bb373c7c22b866f2d4ab252eee01460161ef4300083e53，质量源码3ac18829a5b2c5c9c740c4fd7b4097fd5b790dc0939f854a7a95f4829a67bff4（不同范围）；JAR d7f3def022f2bc8c117a9aea07e641b81b5ad5b77a083c6f655d400e32e26048；ZIP 1c0f356caf392295a0f24b1943d2f21ce19522f59495f814850aecc405e2267c |
 | 证据与保护 | docs/evidence新增issue16-pr66-main构建/质量/HTML/两正常HTTP/负例/实例错配7份证据；旧证据保留且标历史；六原文件及.gitignore暂存逐字节一致；SQL核对yi16/yi16m残库及用户0/0；源码与新包一致 |
 | 责任和未验证范围 | 本轮是AI本机自动化，新包未交另一成员换机；Windows实机/HTTPS/恢复/学生理解和人工验收未执行，不代填批准或关闭#16；发布结果后续实际补记 |
+
+#### A-076 实际发布、逐项回复及复核状态
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 实际提交与推送 | 4398fb3b1af745ec754a9319ecd9e2d7a4f3891b，13份本次文件；合并main提交65ae3cc一同推送到origin/feature/issue-16-deployment，远端head已核对；原6份文件及.gitignore暂存保持 |
+| 发布通道与实际失败 | GitHub更新正文仍403 Resource not accessible by integration，按已授权chrome:control-chrome技能复用用户已登录GitHub标签；无障碍菜单未显示编辑项时用只读DOM快照定位并正常点击编辑；未改连接器权限或浏览器认证设置 |
+| 逐项实际回复 | https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8246420620；对B复审6568972376分两项回复主干最终质量组合重新产包与文档基线/待办，附4398fb3及7份新证据，C沿用事项一并覆盖；无新增行内问题，不重复刷旧7条讨论 |
+| 正文核对 | 更新main f82917e、4阶段产包、实际57/84/125/10测试结果、四核心覆盖率、同包43+43及故障/实例负例、真实新ZIP摘要和剩余人工项目；REST回读正文及回复标准化CRLF后与拟发布内容完全一致 |
+| 实际复核状态 | 推送已使B/D为待复核，保留邀请并补发C新组合复核；随后组长D独立复算当前源码和包记录并对4398fb3批准6571084712，核对时requested_reviewers为C OrangeTrees-Code、B jiaxinwei39-a11y；D未执行完整Windows产包和整包MySQL，未将其环境检查写成换机通过；C旧批准仍对应a1b5edd，不借用作新组合批准 |
+| 最后检查 | 原6份文件及.gitignore暂存逐字节一致，交付源码摘要和新包一致；更新记录不影响包内代码/说明，不改写release.json构建HEAD；仅记录发布元信息，不伪称重跑整套测试；本条及验证/构建证据另行提交推送 |
+| 边界 | PR仍open、未合并，未代为解决原讨论；#16保持开放，另一成员换机、Windows实机完整产包、HTTPS、恢复和学生理解/人工核验仍待实际完成；评审状态是发布时快照，后续提交由组员复核 |

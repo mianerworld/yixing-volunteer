@@ -30,7 +30,7 @@
 
 **本轮脱敏证据**：[构建与质量摘要](evidence/issue16-pr66-main-build-a.json)、[完整质量JSON](evidence/issue16-pr66-main-quality-a.json)、[质量报告](evidence/issue16-pr66-main-quality-report.html)、[普通运行](evidence/issue16-pr66-main-normal-a.json)、[优化运行](evidence/issue16-pr66-main-optimized-a.json)、[故障负例](evidence/issue16-pr66-main-negative-a.json)、[双实例错配](evidence/issue16-pr66-main-database-mismatch-a.json)
 
-**文档一致性**：README、部署说明当前范围、ADR当前实现段和本记录尾部交接动作均明确#64/#65已同步；旧版本结果按历史轮保留；PR正文与逐项回复在推送后据实际发布结果补记
+**文档一致性**：README、部署说明当前范围、ADR当前实现段和本记录尾部交接动作均明确#64/#65已同步；旧版本结果按历史轮保留；修订4398fb3已推送，[逐项回复](https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8246420620)和PR正文已回读一致；组长D已基于4398fb3批准（6571084712），B/C仍在新组合待复核列表；这是本轮发布时状态快照，不代填后续新提交批准，原讨论未由作者代为解决
 
 #### 历史：PR #66 首轮评审修订复测（2026-12-31，基线3de4b97）
 
