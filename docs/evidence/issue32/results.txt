@@ -1,0 +1,55 @@
+CHECK_BROWSE=1 CHECK_STATS=1 bash backend/participation/local.sh test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.228 s -- in cn.yixing.participation.ParticipationSnapshotTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in cn.yixing.participation.ParticipationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in cn.yixing.participation.ParticipationAccessTest
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-31T01:11:51Z
+> yixing-frontend@0.1.0 lint
+> yixing-frontend@0.1.0 test
+ ✓ tests/participation.test.js (8 tests) 2ms
+ ✓ tests/proxy.test.js (5 tests) 238ms
+ ✓ tests/roster.test.js (5 tests) 265ms
+ Test Files  21 passed (21)
+      Tests  118 passed (118)
+> yixing-frontend@0.1.0 build
+✓ built in 4.06s
+2026-12-31T01:12:04.003675+00:00 MySQL 8.4.4
+T02-2 SQL: original -> rejected / approved, stable registration; 3 unique keys PASS
+I10 SQL: concurrent draft, unique draft, stale PATCH, freeze and rejected copy PASS
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+P04 HTTP: 210 min, 2 volunteers, 2 visits, 1 activities; timeline 120, rankings and scoped dashboards PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+P04 HTTP: 270 min, 2 volunteers, 3 visits, 2 activities; timeline 180, rankings and scoped dashboards PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+B1 HTTP: public list and detail reflect last seat PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 113.76, "p90_ms": 166.76, "requests_per_second": 261.91, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 149.16, "p90_ms": 201.07, "requests_per_second": 442.33, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 40.22, "p90_ms": 68.63, "requests_per_second": 607.8, "http_201": 1, "http_409": 49, "codes": {"ALREADY_REGISTERED": 49, "OK": 1}}
+PASS
+exit 0
+CHECK_BROWSE=1 CHECK_STATS=1 bash backend/participation/local.sh auth-test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.295 s -- in cn.yixing.participation.ParticipationSnapshotTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in cn.yixing.participation.ParticipationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in cn.yixing.participation.ParticipationAccessTest
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-31T01:12:21Z
+#27 activity list and detail: 19 seats left, REGISTERED PASS
+#27-29 registration, duplicate, private detail, owner roster PASS
+#30 statistics: 270 min, 2 volunteers, 3 visits, 2 activities PASS
+#30 ownership, confirmation, replay, volunteer readback PASS
+#11 issuer -> participation: role, disabled, stale and renewed sessions PASS
+exit 0
