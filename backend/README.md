@@ -103,3 +103,7 @@ CurrentUserProvider 仅从 Spring Security 上下文读取 CurrentUser(userId, r
 `GET /api/users/me/profile` 为有效志愿者/组织本人读取显示名、联系方式和账号状态；`PATCH /api/users/me` 仅修改显示名和联系方式，不接收目标账号ID、角色或实名字段。既有登录和 `GET /api/users/me` 仍不包含联系方式
 
 复用现有 `user_account.display_name/contact`，本轮没有SQL迁移或新增依赖。实现、字段边界、106项真实HTTP检查及学生人工验收步骤见 [Issue14-个人中心实现与验证](../docs/Issue14-个人中心实现与验证.md)
+
+#### Issue #16 单 JAR 交付入口
+
+原账号工程及`participation/`继续支持各自开发与测试；最终交付由[`deployment/`](../deployment/pom.xml)共同编译，打包真实API前端并统一认证；使用方法、外置数据目录和组员换机要求见[部署说明书](../docs/Issue16-部署说明书.md)，实际结果见[部署验证记录](../docs/Issue16-部署验证记录.md)
