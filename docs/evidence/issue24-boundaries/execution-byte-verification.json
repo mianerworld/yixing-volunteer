@@ -1,0 +1,83 @@
+{
+  "result": "PASS",
+  "sourceCommit": "ff35bfd7d3a271dd79d9d52cb5db0bcc649959de",
+  "encoding": "UTF-8 without BOM",
+  "files": [
+    {
+      "path": "backend/participation/tests/issue24_boundaries_test.mjs",
+      "gitBlobSha256": "f826118003e9d028dbdac9e888e7c0afa7ea07ab7d0b62f7148c054bd922a006",
+      "currentGitBlobSha256": "f826118003e9d028dbdac9e888e7c0afa7ea07ab7d0b62f7148c054bd922a006",
+      "reconstructedExecutionSha256": "7a97b639485c5e415b1b7ad2bcdde8aff6c874ce9600c9d243aea5ce925bdac8",
+      "archivedExecutionSha256": "7a97b639485c5e415b1b7ad2bcdde8aff6c874ce9600c9d243aea5ce925bdac8",
+      "lineEndingRuns": [
+        {
+          "startLine": 1,
+          "endLine": 34,
+          "ending": "CRLF"
+        },
+        {
+          "startLine": 35,
+          "endLine": 51,
+          "ending": "LF"
+        },
+        {
+          "startLine": 52,
+          "endLine": 168,
+          "ending": "CRLF"
+        },
+        {
+          "startLine": 169,
+          "endLine": 268,
+          "ending": "LF"
+        },
+        {
+          "startLine": 269,
+          "endLine": 276,
+          "ending": "CRLF"
+        }
+      ],
+      "normalizedContentEqual": true,
+      "fullLfMatches": false,
+      "fullCrlfMatches": false
+    },
+    {
+      "path": "backend/participation/tests/run_issue24_boundaries.mjs",
+      "gitBlobSha256": "bf1ca326c465d6b4a4fdce972f70018139fe73da7149f1f905e8fb04dcbe5889",
+      "currentGitBlobSha256": "bf1ca326c465d6b4a4fdce972f70018139fe73da7149f1f905e8fb04dcbe5889",
+      "reconstructedExecutionSha256": "d95a5b1d23d0a3800682c4653e52f68c4c3b51366691569b831bcf2224bf4b18",
+      "archivedExecutionSha256": "d95a5b1d23d0a3800682c4653e52f68c4c3b51366691569b831bcf2224bf4b18",
+      "lineEndingRuns": [
+        {
+          "startLine": 1,
+          "endLine": 1,
+          "ending": "CRLF"
+        },
+        {
+          "startLine": 2,
+          "endLine": 2,
+          "ending": "LF"
+        },
+        {
+          "startLine": 3,
+          "endLine": 44,
+          "ending": "CRLF"
+        },
+        {
+          "startLine": 45,
+          "endLine": 52,
+          "ending": "LF"
+        },
+        {
+          "startLine": 53,
+          "endLine": 61,
+          "ending": "CRLF"
+        }
+      ],
+      "normalizedContentEqual": true,
+      "fullLfMatches": false,
+      "fullCrlfMatches": false
+    }
+  ],
+  "httpEvidenceModified": false,
+  "httpRerun": false
+}

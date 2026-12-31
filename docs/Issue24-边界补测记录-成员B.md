@@ -83,3 +83,35 @@ OpenAI Codex执行环境建立、测试扩展、故障定位、已知修复复�
 ## 实际发布记录
 
 2026-12-31，本分支代码与脱敏记录已推送，创建[PR #70](https://github.com/mianerworld/yixing-volunteer/pull/70)供评审，目标main。手动邀请成员C OrangeTrees-Code主审；仓库CODEOWNERS自动加入组长D mianerworld文档评审。#24经GitHub回读仍OPEN，未合并PR，未代填人工试用。连接器创建时网络失败，检查无重复PR后使用已登录官方GitHub CLI完成；实际发布内容基于1b02d5c，后续本条仅补记发布状态。
+
+## #70 D增量评审修订 · 2026-12-31
+
+针对mianerworld对53111ae的两项意见，本轮只改表述并补离线溯源，不改生产代码、原HTTP/JaCoCo/重启/清理记录，也不重跑MySQL或浏览器。
+
+### 35人有序提交与30人同时竞争分别成立
+
+- B24-03A/03B：恰好35人起点。先观察首个请求确实阻塞于活动行锁，放行并等待其HTTP事务完成，再发送第二个请求。分别证明“第36人先提交后审批”和“容量35先批准后报名”；**不是35人起点的两个请求同时竞争**。
+- B24-LEGACY-07：原容量50、30人起点，包含顺序对照及Promise.all同时发出审批与20个报名请求的竞争；原30条报名保持。该同时竞争结果不能移作35人初态的证据。
+- 本轮不新增35人同时竞争用例，也不声明已覆盖。若后续要扩展此声明，需独立初态和真实执行证据。非作者页面试用仍待完成。
+
+### 固定Git文件可重建执行字节
+
+独立校验器[verify_issue24_execution_bytes.mjs](../backend/participation/tests/verify_issue24_execution_bytes.mjs)只调用git show、SHA256和本地JSON，不依赖原执行工作树，也不启动服务。固定执行基线ff35bfd7d3a271dd79d9d52cb5db0bcc649959de，UTF-8无BOM、Git blob全LF；逐行转换表见[execution-byte-layout.json](evidence/issue24-boundaries/execution-byte-layout.json)。行号一基、首尾包含：
+
+| 文件 | LF行号 | 其他行 | 总行数 |
+| --- | --- | --- | --- |
+| issue24_boundaries_test.mjs | 35–51、169–268 | CRLF | 276 |
+| run_issue24_boundaries.mjs | 2、45–52 | CRLF | 61 |
+
+| 文件 | Git blob SHA256（当前与执行基线相同） | 按规则重建并匹配原acceptance.json的执行SHA256 |
+| --- | --- | --- |
+| HTTP脚本 | f826118003e9d028dbdac9e888e7c0afa7ea07ab7d0b62f7148c054bd922a006 | 7a97b639485c5e415b1b7ad2bcdde8aff6c874ce9600c9d243aea5ce925bdac8 |
+| 启动器 | bf1ca326c465d6b4a4fdce972f70018139fe73da7149f1f905e8fb04dcbe5889 | d95a5b1d23d0a3800682c4653e52f68c4c3b51366691569b831bcf2224bf4b18 |
+
+[实际重算结果](evidence/issue24-boundaries/execution-byte-verification.json)为PASS：混合换行重建摘要与原归档相同，CRLF归一后与固定Git字节完全一致；全LF/全CRLF均不匹配原执行摘要，证明不能只尝试全文件CRLF。[负例记录](evidence/issue24-boundaries/execution-byte-negative-check.json)将首段CRLF错误改成LF，校验器正确非零退出，原始HTTP未修改。
+
+仓库根目录离线复现：
+
+    node backend/participation/tests/verify_issue24_execution_bytes.mjs
+
+本轮由OpenAI Codex辅助整理D意见、记录精确换行范围并执行正反核验；不代填人工试用，仅向D请求本次增量复审，#24保持开放。
