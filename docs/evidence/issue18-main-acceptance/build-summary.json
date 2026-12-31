@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-31T01:38:14.3492454Z",
+  "sourceBaseCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+  "includesLocalProductionFix": true,
+  "modules": {
+    "auth": {
+      "command": "mvn -B -ntp -Dmaven.repo.local=<D-drive-cache> -f backend/pom.xml clean verify",
+      "result": "PASS",
+      "counts": {
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2,
+        "passed": 53
+      },
+      "checkstyleViolations": 0,
+      "configuredCoverageGates": "PASS",
+      "skippedTests": [
+        "cn.edu.hebut.yixing.system.MysqlIntegrationTest#establishesBeijingSessionTimeWithoutImportedTimezoneTables",
+        "cn.edu.hebut.yixing.system.MysqlIntegrationTest#readsTheRealMysqlDatabaseWithoutBusinessTables"
+      ],
+      "addedTests": [],
+      "privateBuildLogSha256": "c9b5c33b136342655a1cf91543dc26f3a1c1b7aba1ac207d69cd5da2607e79b5"
+    },
+    "business": {
+      "command": "mvn -B -ntp -Dmaven.repo.local=<D-drive-cache> -f backend/participation/pom.xml clean verify",
+      "result": "PASS",
+      "counts": {
+        "tests": 68,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 68
+      },
+      "checkstyleViolations": 0,
+      "configuredCoverageGates": "PASS",
+      "skippedTests": [],
+      "addedTests": [
+        {
+          "class": "cn.yixing.participation.activity.ActivityExpiryBoundaryTest",
+          "name": "oneMicrosecondAfterDeadlineExpires",
+          "result": "PASS"
+        },
+        {
+          "class": "cn.yixing.participation.activity.ActivityExpiryBoundaryTest",
+          "name": "exactCandidateEndExpiresEvenWithLaterApplicationDeadline",
+          "result": "PASS"
+        },
+        {
+          "class": "cn.yixing.participation.activity.ActivityExpiryBoundaryTest",
+          "name": "oneMicrosecondBeforeBothBoundariesStaysPending",
+          "result": "PASS"
+        },
+        {
+          "class": "cn.yixing.participation.activity.ActivityExpiryBoundaryTest",
+          "name": "reviewExpiresAtExactOriginalEnd",
+          "result": "PASS"
+        },
+        {
+          "class": "cn.yixing.participation.activity.ActivityExpiryBoundaryTest",
+          "name": "firstApplicationExpiresAtExactDeadline",
+          "result": "PASS"
+        },
+        {
+          "class": "cn.yixing.participation.activity.ActivityServiceTest",
+          "name": "rejectingFirstApplicationReturnsNoEffectiveVersion",
+          "result": "PASS"
+        }
+      ],
+      "privateBuildLogSha256": "e103a18d3771c78f081ce1f6c736c4e09cf9bcd94ea012d6fdbcff8c85d6ce87"
+    }
+  },
+  "activityPackageLineCoverage": {
+    "covered": 400,
+    "missed": 268,
+    "ratio": 0.5988023952095808,
+    "percent": 59.88
+  },
+  "regressionRedGreen": {
+    "test": "ActivityServiceTest#rejectingFirstApplicationReturnsNoEffectiveVersion",
+    "beforeFix": {
+      "result": "EXPECTED_FAIL",
+      "tests": 1,
+      "errors": 1,
+      "exception": "NullPointerException: Event.effectiveVersionId() null auto-unboxed to long",
+      "privateLogSha256": "f03d0f8166adf33fb21254d161d6ab35702a2ac689330c0c1a1e9e635eb50185"
+    },
+    "afterFix": "PASS in business clean verify and I18-01 real HTTP"
+  },
+  "limitations": [
+    "A optional MySQL tests skipped, not passed",
+    "No new frontend tests or browser run",
+    "No human acceptance",
+    "No JMeter or performance claim",
+    "MySQL 8.0.46 tested; 8.4 not tested"
+  ]
+}

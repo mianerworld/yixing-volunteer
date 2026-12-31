@@ -344,7 +344,7 @@ public class ActivityService {
             db.publish(activityId, candidate.id());
         }
         return new DecisionResult(applicationId, request.decision(),
-                "APPROVED".equals(request.decision()) ? candidate.id() : event.effectiveVersionId(),
+                "APPROVED".equals(request.decision()) ? Long.valueOf(candidate.id()) : event.effectiveVersionId(),
                 event.registeredCount());
     }
 
