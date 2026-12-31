@@ -106,13 +106,20 @@ try{
  await scenario('I18-08','首次截止：禁止迟送审、待审到期落EXPIRED且仍不公开',async()=>{
   const late=await draft('首次迟送审');sql('UPDATE activity_version SET registration_deadline=NOW(6) WHERE id='+late.draft+' AND activity_id='+late.id+';')
   await unchanged('截止后的首次送审不落申请',()=>http('business','activities/'+late.id+'/review-applications',org,'POST',submission(late),409))
-  const e=await draft('首次待审到截止');await submit(e)
+  const e=await draft('首次待审到截止');const submitted=await submit(e)
+  // Verify the original application before changing any timestamp fixture.
+  assert.equal(submitted.expiresAt,input.registrationDeadline,'首次送审响应必须采用初始报名截止')
+  const originalTimes=sql("SELECT DATE_FORMAT(a.expires_at,'%Y-%m-%dT%H:%i:%s.%f'),DATE_FORMAT(v.registration_deadline,'%Y-%m-%dT%H:%i:%s.%f') FROM activity_review_application a JOIN activity_version v ON v.id=a.candidate_version_id WHERE a.id="+e.application+' AND a.activity_id='+e.id+' AND v.id='+e.draft+';').split('\t')
+  assert.equal(originalTimes.length,2)
+  const expectedOriginalExpiry=input.registrationDeadline.replace('+08:00','.000000')
+  assert.equal(originalTimes[0],expectedOriginalExpiry,'首次申请数据库原始 expires_at 必须等于初始报名截止')
+  assert.equal(originalTimes[1],expectedOriginalExpiry,'原始候选报名截止必须保持输入值')
   sql('UPDATE activity_version SET registration_deadline=NOW(6) WHERE id='+e.draft+' AND activity_id='+e.id+'; UPDATE activity_review_application SET expires_at=(SELECT registration_deadline FROM activity_version WHERE id='+e.draft+') WHERE id='+e.application+';')
   const boundary=sql("SELECT DATE_FORMAT(expires_at,'%Y-%m-%dT%H:%i:%s.%f') FROM activity_review_application WHERE id="+e.application+';')
   await decide(e,'APPROVED',null,409);assert.equal(applicationState(e),'EXPIRED');assert.equal(sql('SELECT effective_version_id IS NULL FROM activity WHERE id='+e.id+';'),'1');await http('business','activities/'+e.id,null,'GET',undefined,404)
   await unchanged('失效首次申请重复审批不改写',()=>decide(e,'APPROVED',null,409))
   assert.equal((await http('business','admin/activity-review-applications/'+e.application,admin)).data.status,'EXPIRED')
-  evidence.invariants.push({case:active,activityId:e.id,atOrAfterDatabaseBoundary:true,boundaryBeijing:boundary,history:'EXPIRED',unpublished:true})
+  evidence.invariants.push({case:active,activityId:e.id,originalExpiryCheckedBeforeFixture:true,expectedInitialDeadline:input.registrationDeadline,submittedExpiresAt:submitted.expiresAt,originalPersistedExpiresAtBeijing:originalTimes[0],originalPersistedDeadlineBeijing:originalTimes[1],atOrAfterDatabaseBoundary:true,boundaryBeijing:boundary,history:'EXPIRED',unpublished:true})
  })
  await scenario('I18-09','复审按原版结束失效，较晚的候选结束不能延长公开版',async()=>{
   const e=await publish('原版结束复审失效');const d=await copy(e);await patch(d,{endTime:day+'T12:00:00+08:00'});const original=await detail(e);const sub=await submit(d);assert.equal(sub.expiresAt,original.endTime)

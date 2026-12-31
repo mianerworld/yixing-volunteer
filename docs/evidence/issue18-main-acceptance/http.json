@@ -1,6 +1,6 @@
 {
-  "testedAt": "2026-12-31T01:35:20.376Z",
-  "sourceBaseCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+  "testedAt": "2026-12-31T02:18:18.092Z",
+  "sourceBaseCommit": "5c9f97bc1b8f6f0295dee43bcea6123e1446ac51",
   "mysqlVersion": "8.0.46",
   "jvmTimezone": "UTC",
   "requestCount": 555,
@@ -5262,8 +5262,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "6b2e8325ae9b5482a48fff82001cc620e996da6b4a13863caf4999213f4a9047",
-      "afterSha256": "6b2e8325ae9b5482a48fff82001cc620e996da6b4a13863caf4999213f4a9047",
+      "beforeSha256": "a4c30fbcf9ec2910b7bad4ede82ee2f2d3d699881551d073fe963f2a98e5b77f",
+      "afterSha256": "a4c30fbcf9ec2910b7bad4ede82ee2f2d3d699881551d073fe963f2a98e5b77f",
       "unchanged": true
     },
     {
@@ -5281,8 +5281,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "63818f8eb258e0e2f7786a370bc6a200830ea6decd3aced079e6ea057c390523",
-      "afterSha256": "63818f8eb258e0e2f7786a370bc6a200830ea6decd3aced079e6ea057c390523",
+      "beforeSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "afterSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
       "unchanged": true
     },
     {
@@ -5300,8 +5300,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "63818f8eb258e0e2f7786a370bc6a200830ea6decd3aced079e6ea057c390523",
-      "afterSha256": "63818f8eb258e0e2f7786a370bc6a200830ea6decd3aced079e6ea057c390523",
+      "beforeSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "afterSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
       "unchanged": true
     },
     {
@@ -5319,8 +5319,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
-      "afterSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
       "unchanged": true
     },
     {
@@ -5338,8 +5338,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
-      "afterSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
       "unchanged": true
     },
     {
@@ -5357,8 +5357,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
-      "afterSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
       "unchanged": true
     },
     {
@@ -5376,8 +5376,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
-      "afterSha256": "08b956eb3e71959c0c3ed9a821dc7fe80a3051b6040a57965e665ca47dc77167",
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
       "unchanged": true
     },
     {
@@ -5395,8 +5395,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
-      "afterSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
       "unchanged": true
     },
     {
@@ -5414,8 +5414,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
-      "afterSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
       "unchanged": true
     },
     {
@@ -5433,8 +5433,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
-      "afterSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
       "unchanged": true
     },
     {
@@ -5452,8 +5452,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
-      "afterSha256": "cd6bdf614175c7f890d52ac54d474d72fd4b22cf99ff004200fae07b79f70008",
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
       "unchanged": true
     },
     {
@@ -5471,8 +5471,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "0bed3a737ff17acd0ffe10a3ad737a3ffa029f4bd7c590a1c90c0d0bd7e2c243",
-      "afterSha256": "0bed3a737ff17acd0ffe10a3ad737a3ffa029f4bd7c590a1c90c0d0bd7e2c243",
+      "beforeSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "afterSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
       "unchanged": true
     },
     {
@@ -5490,8 +5490,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "0bed3a737ff17acd0ffe10a3ad737a3ffa029f4bd7c590a1c90c0d0bd7e2c243",
-      "afterSha256": "0bed3a737ff17acd0ffe10a3ad737a3ffa029f4bd7c590a1c90c0d0bd7e2c243",
+      "beforeSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "afterSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
       "unchanged": true
     },
     {
@@ -5509,8 +5509,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "ad70eccabe98c7b49daf4c85ecc2c52677b0812d6b9c606e3b82f0d0d59a5cea",
-      "afterSha256": "ad70eccabe98c7b49daf4c85ecc2c52677b0812d6b9c606e3b82f0d0d59a5cea",
+      "beforeSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "afterSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
       "unchanged": true
     },
     {
@@ -5528,8 +5528,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "ad70eccabe98c7b49daf4c85ecc2c52677b0812d6b9c606e3b82f0d0d59a5cea",
-      "afterSha256": "ad70eccabe98c7b49daf4c85ecc2c52677b0812d6b9c606e3b82f0d0d59a5cea",
+      "beforeSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "afterSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
       "unchanged": true
     },
     {
@@ -5555,8 +5555,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "91ccd5deb0de1075f81b000c45a94593586cb25a22ccb4eb3150d34338ae3686",
-      "afterSha256": "91ccd5deb0de1075f81b000c45a94593586cb25a22ccb4eb3150d34338ae3686",
+      "beforeSha256": "5aa3a0afd3a596a7aa1caee805207041e321c9afe594c696942ba04bf7cc2e73",
+      "afterSha256": "5aa3a0afd3a596a7aa1caee805207041e321c9afe594c696942ba04bf7cc2e73",
       "unchanged": true
     },
     {
@@ -5583,8 +5583,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "32974236c1dfade967897991a1f298cde5b5431fea65037333688c869d2aaafc",
-      "afterSha256": "32974236c1dfade967897991a1f298cde5b5431fea65037333688c869d2aaafc",
+      "beforeSha256": "e768a44578f092e62e0f37859ccbe2416097fef8d70a9b97137096bb6036f11f",
+      "afterSha256": "e768a44578f092e62e0f37859ccbe2416097fef8d70a9b97137096bb6036f11f",
       "unchanged": true
     },
     {
@@ -5611,8 +5611,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "7911fc5d515a7a9854816b30973e36c18b0e87f6805327022112eaf52ec8a3ca",
-      "afterSha256": "7911fc5d515a7a9854816b30973e36c18b0e87f6805327022112eaf52ec8a3ca",
+      "beforeSha256": "632b200e9ef1aeafc5f8a07e22425d17e610a041ddd5f5876691e60433b1f8de",
+      "afterSha256": "632b200e9ef1aeafc5f8a07e22425d17e610a041ddd5f5876691e60433b1f8de",
       "unchanged": true
     },
     {
@@ -5684,8 +5684,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "dd457b34dd9aa85fbbdf604abebc907794436f31a2ec3a5b7c7c6e9d72c983c1",
-      "afterSha256": "dd457b34dd9aa85fbbdf604abebc907794436f31a2ec3a5b7c7c6e9d72c983c1",
+      "beforeSha256": "9a3909008deebe3889c53fdba928d0139edb73a1ee6233880d4fecde35ca6344",
+      "afterSha256": "9a3909008deebe3889c53fdba928d0139edb73a1ee6233880d4fecde35ca6344",
       "unchanged": true
     },
     {
@@ -5703,15 +5703,20 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "077b19ea78d69e046ab17094a9bafe23d382a9d4cab910ca81c12920b100aa59",
-      "afterSha256": "077b19ea78d69e046ab17094a9bafe23d382a9d4cab910ca81c12920b100aa59",
+      "beforeSha256": "48845a1367889388af1a3973c06ef0cd697ca4cf9f3ea2e18216b333dc99e74b",
+      "afterSha256": "48845a1367889388af1a3973c06ef0cd697ca4cf9f3ea2e18216b333dc99e74b",
       "unchanged": true
     },
     {
       "case": "I18-08",
       "activityId": 11,
+      "originalExpiryCheckedBeforeFixture": true,
+      "expectedInitialDeadline": "2027-01-07T08:00:00+08:00",
+      "submittedExpiresAt": "2027-01-07T08:00:00+08:00",
+      "originalPersistedExpiresAtBeijing": "2027-01-07T08:00:00.000000",
+      "originalPersistedDeadlineBeijing": "2027-01-07T08:00:00.000000",
       "atOrAfterDatabaseBoundary": true,
-      "boundaryBeijing": "2026-12-31T09:35:46.333635",
+      "boundaryBeijing": "2026-12-31T10:18:49.982634",
       "history": "EXPIRED",
       "unpublished": true
     },
@@ -5730,8 +5735,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "8f9c54c676bd131fe4ab8c49f8d44fc22383f328e7aec17c5df9111642427741",
-      "afterSha256": "8f9c54c676bd131fe4ab8c49f8d44fc22383f328e7aec17c5df9111642427741",
+      "beforeSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "afterSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
       "unchanged": true
     },
     {
@@ -5749,8 +5754,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "8f9c54c676bd131fe4ab8c49f8d44fc22383f328e7aec17c5df9111642427741",
-      "afterSha256": "8f9c54c676bd131fe4ab8c49f8d44fc22383f328e7aec17c5df9111642427741",
+      "beforeSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "afterSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
       "unchanged": true
     },
     {
@@ -5781,8 +5786,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "40ed13cfcc3d9c8d76dc8cc2540bba18c5a67da650d8d7374d3a7882736c3232",
-      "afterSha256": "40ed13cfcc3d9c8d76dc8cc2540bba18c5a67da650d8d7374d3a7882736c3232",
+      "beforeSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "afterSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
       "unchanged": true
     },
     {
@@ -5800,8 +5805,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "40ed13cfcc3d9c8d76dc8cc2540bba18c5a67da650d8d7374d3a7882736c3232",
-      "afterSha256": "40ed13cfcc3d9c8d76dc8cc2540bba18c5a67da650d8d7374d3a7882736c3232",
+      "beforeSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "afterSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
       "unchanged": true
     },
     {
@@ -5819,8 +5824,8 @@
         "registration",
         "service_record"
       ],
-      "beforeSha256": "eed975adc71db4f4f9298d70b4e8763ff71bdfb5a0f22ec66775ba0300cf4d58",
-      "afterSha256": "eed975adc71db4f4f9298d70b4e8763ff71bdfb5a0f22ec66775ba0300cf4d58",
+      "beforeSha256": "f3d9613ff6a9d0dfe21713ef3ee67a94ea0c2bcd2f72fd3d5cd9245df8fe7dc4",
+      "afterSha256": "f3d9613ff6a9d0dfe21713ef3ee67a94ea0c2bcd2f72fd3d5cd9245df8fe7dc4",
       "unchanged": true
     },
     {
@@ -5843,21 +5848,21 @@
     "performanceTest": false,
     "browserRun": false,
     "humanAcceptance": "NOT_COMPLETED",
-    "database": "yi18_c67d74de_test"
+    "database": "yi18_bf2bdcec_test"
   },
   "sourceFilesSha256": {
     "backend/participation/src/main/java/cn/yixing/participation/activity/ActivityService.java": "939cd9967a8d0b909d5152719139c09ee536542c73e47994a9272da0ef1c8b24",
     "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityServiceTest.java": "adffb341aba906754d3ce53f6e6f85b2a96930eec1112a010b6d94d7033f1afa",
-    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityExpiryBoundaryTest.java": "8356491e2907b80051096d068cb99968c98e1b30996c282f34d78e18f66db0e2",
-    "backend/participation/tests/issue18_acceptance_test.mjs": "430c8f6fb0245ca1ead69ff9f38481d6198427fd4522b78c2fc3fe3ebc7f09df",
-    "backend/participation/tests/issue18_acceptance_environment.mjs": "4f05ed762231cc7982c1374c83da321b0a58400e7b15539f6e0c29bf9f29ba6c",
-    "backend/participation/tests/run_issue18_acceptance.mjs": "44f94459489ec8f89b5ba494e6fb7aacd4a4c295e4c986513b4e28ff8d23895a"
+    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityExpiryBoundaryTest.java": "dc060592c5793eafbe953b87966da4a69ec76c838d33d36ff6747e1417040f8e",
+    "backend/participation/tests/issue18_acceptance_test.mjs": "9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502",
+    "backend/participation/tests/issue18_acceptance_environment.mjs": "5e0c721408ccae7ce3950357852c221f53628ebb21b676491fd5262d27189336",
+    "backend/participation/tests/run_issue18_acceptance.mjs": "00491d2b9e053ec60e69c59a8825a47412cb2382c21833b90c9e176e1dbb1c2d"
   },
   "executedJarsSha256": {
-    "backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar": "e07370a9084877bf0139e15cc6381cb9fbcdd776ab32f9a1c3cbed29b10fc051",
-    "backend/participation/target/participation-0.1.0.jar": "8e58ac26c09f16a672426baf7ac099ea74274d52275627da200fdfa87ee7f103"
+    "backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar": "ff82da923da851579c40a9d68e390e1dacd04e61fcf9d81b03e06d1606edb8e9",
+    "backend/participation/target/participation-0.1.0.jar": "3bbaedd9d0e5232f0f5e66b6c85a711d11f02c976d5a2e5a1cd7cd5bcd6f4302"
   },
-  "completedAt": "2026-12-31T01:35:51.805Z",
+  "completedAt": "2026-12-31T02:18:56.002Z",
   "fixtureControls": {
     "onlyNewRandomDatabase": true,
     "administratorRoleBootstrapSQL": true,

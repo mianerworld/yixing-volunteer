@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-31T01:38:14.3492454Z",
-  "sourceBaseCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
-  "includesLocalProductionFix": true,
+  "generatedAt": "2026-12-31T02:18:39.117Z",
+  "sourceBaseCommit": "5c9f97bc1b8f6f0295dee43bcea6123e1446ac51",
+  "includesLocalProductionFix": false,
   "modules": {
     "auth": {
       "command": "mvn -B -ntp -Dmaven.repo.local=<D-drive-cache> -f backend/pom.xml clean verify",
       "result": "PASS",
       "counts": {
-        "tests": 55,
+        "tests": 59,
         "failures": 0,
         "errors": 0,
         "skipped": 2,
-        "passed": 53
+        "passed": 57
       },
       "checkstyleViolations": 0,
       "configuredCoverageGates": "PASS",
@@ -20,7 +20,7 @@
         "cn.edu.hebut.yixing.system.MysqlIntegrationTest#readsTheRealMysqlDatabaseWithoutBusinessTables"
       ],
       "addedTests": [],
-      "privateBuildLogSha256": "c9b5c33b136342655a1cf91543dc26f3a1c1b7aba1ac207d69cd5da2607e79b5"
+      "privateBuildLogSha256": "294d167f79633fa844931f35ae53a412f087aad292ea97e1c05384c6dc4dd28a"
     },
     "business": {
       "command": "mvn -B -ntp -Dmaven.repo.local=<D-drive-cache> -f backend/participation/pom.xml clean verify",
@@ -67,7 +67,7 @@
           "result": "PASS"
         }
       ],
-      "privateBuildLogSha256": "e103a18d3771c78f081ce1f6c736c4e09cf9bcd94ea012d6fdbcff8c85d6ce87"
+      "privateBuildLogSha256": "e6f4fad5fd9a52f7f988488d871f8b9da49f57d41453aad85dc81d3e14187ba4"
     }
   },
   "activityPackageLineCoverage": {
@@ -93,5 +93,8 @@
     "No human acceptance",
     "No JMeter or performance claim",
     "MySQL 8.0.46 tested; 8.4 not tested"
-  ]
+  ],
+  "containsCommittedFirstRejectionFix": true,
+  "jdkVersion": "JBR/OpenJDK 21.0.9",
+  "revisionScope": "PR #68: original first-submission expiry assertions and JDK 21 reproduction documentation; production unchanged from 5c9f97b"
 }

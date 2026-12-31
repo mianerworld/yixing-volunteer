@@ -5,10 +5,18 @@
 ## 本轮结论与证据
 
 - 业务后端 `clean verify`：68 项，全部通过，Checkstyle 0 违规、现有覆盖率门槛通过；其中新增 5 项时间边界测试及 1 项首次驳回回归。活动包 JaCoCo 行覆盖率 400/668 = 59.88%，仅为单元测试覆盖率，不是全部分支或业务验收率。
-- A 后端 `clean verify`：55 项，53 通过、2 项可选 MySQL 测试跳过；Checkstyle、JaCoCo、打包和现有门槛通过。跳过项未记作通过。
+- A 后端 `clean verify`（本轮 #68 复审）：59 项，57 通过、2 项可选 MySQL 测试跳过；Checkstyle、JaCoCo、打包和现有门槛通过。跳过项未记作通过。
 - 独立真实 MySQL + 正式账号 HTTP：12 组场景，555 次请求，36 项持久化/人数等不变量检查通过。请求数包含正式注册、登录、实名认证准备以及预期的 400/403/404/409，不应把这些业务拒绝算成异常失败率。
 - 本轮没有启动前端或操作浏览器，没有重新执行前端测试，自动化轮次本身未开展人工验收（人工页面试用与组员验收已由成员 B 于 2026-12-31 确认完成）、未做 JMeter 压测、MySQL 8.4 或单 JAR 部署验证。既有浏览器记录保留为其当时版本的历史证据。
 - 脱敏证据：[最终 HTTP 原始结果](evidence/issue18-main-acceptance/http.json)、[构建及新增用例汇总](evidence/issue18-main-acceptance/build-summary.json)、[JaCoCo CSV](evidence/issue18-main-acceptance/jacoco.csv)、[数据库/用户清理核对](evidence/issue18-main-acceptance/database-cleanup.json)、[服务清理核对](evidence/issue18-main-acceptance/cleanup.json)。HTTP 结果含实际执行 JAR、相关源码和脚本 SHA-256，区分基线提交与本地修复。
+
+## #68 评审修订 · 2026-12-31
+
+针对 mianerworld 的两条原讨论及 OrangeTrees-Code 对相同问题的复核，基于 PR 提交 `5c9f97bc1b8f6f0295dee43bcea6123e1446ac51` 做局部修订，不更改活动业务实现：
+
+- I18-08 在任何到期时间 SQL 调整前，断言首次送审响应 `expiresAt` 等于初始报名截止，并从新申请关联其候选版本回读原始 `expires_at` 与 `registration_deadline`，按北京时间和六位微秒与输入值比较。随后才运行原到期夹具；409、EXPIRED 落库、首次仍不公开、重复审批和历史检查均保留。归档不变量记录响应与落库原值及校验顺序。
+- 整套复现最低要求更正为 JDK 21，说明账号后端的版本要求；示例使用本机实际 JBR/OpenJDK 21.0.9 路径并增加 `java -version` 核对。
+- 本轮两后端重新执行 clean verify：业务 68 项通过，账号 57 项通过/2 项条件跳过；Checkstyle 0、覆盖率门槛通过。HTTP 及清理结果见当前归档，本轮不新增浏览器或人工验收结论。人工完成确认沿用 PR 已有记录，执行人明细、实际执行版本及逐项结果仍需组员补齐，#18 保持开放。
 
 ## 七项验收对照
 
@@ -22,7 +30,7 @@
 | 4. 独立初态：3 人已报，09:00–11:00，仅开始改 09:30 | I18-04：新建并发布独立活动、真实 3 人报名，复制草稿后只提交 startTime；409 且明确“已有报名，不能修改活动开始或结束时间”；回读仍 09:00–11:00、3 人 | 通过；十表快照及原报名行哈希一致 | 已完成（成员 B 2026-12-31 确认） |
 | 5. 另起相同初态：仅结束改 11:30 | I18-05：另一场新活动按相同流程准备，唯一变更为 endTime；409 同样提示，回读仍 09:00–11:00、3 人 | 通过；独立于开始时间用例，十表快照及原报名行哈希一致 | 已完成（成员 B 2026-12-31 确认） |
 | 6. 报名与审批同活动行锁；50/30 申请 35，40 人时 409、最新 40/余 10，仍待审可驳回 | I18-06 精确业务夹具；I18-07 分别覆盖先审批、先报名、一次同时竞争；核对 registered_count、报名行数、去重人数、生效容量及原 30 条报名行 | 通过；具体结果见并发表 | 已完成（成员 B 2026-12-31 确认） |
-| 7. 北京时间、首次截止/原版结束/候选结束失效、历史保留、重复/旧版本/失效审批 409 | I18-08/09/10/11；首次 expiresAt 对应截止、复审 expiresAt 对应原版结束；真实 HTTP 导致 EXPIRED 落库，后续 409 仍保留失效历史及原指针；ActivityExpiryBoundaryTest 单独覆盖等号与微秒前后 | 通过；网络用例验证到期后，精确等号由单元测试验证 | 已完成（成员 B 2026-12-31 确认） |
+| 7. 北京时间、首次截止/原版结束/候选结束失效、历史保留、重复/旧版本/失效审批 409 | I18-08/09/10/11；首次送审先断言响应 expiresAt、回读原始 expires_at 和候选报名截止均等于初始截止，再调整到期夹具；复审 expiresAt 对应原版结束；真实 HTTP 导致 EXPIRED 落库，后续 409 仍保留失效历史及原指针；ActivityExpiryBoundaryTest 单独覆盖等号与微秒前后 | 通过；网络用例验证到期后，精确等号由单元测试验证 | 已完成（成员 B 2026-12-31 确认） |
 
 ### 本轮发现并修复：首次申请驳回返回 500
 
@@ -54,10 +62,11 @@
 
 ## 本机复现
 
-在仓库根目录 PowerShell 执行；需要 Java 17+、Maven、Node（支持内置 fetch/FormData）、MySQL 8.0+ Windows 二进制。没有新增依赖；Maven 首次取包需按本机网络配置。`MySQL bin` 与工具路径按实际安装替换。
+在仓库根目录 PowerShell 执行；需要 JDK 21、Maven、Node（支持内置 fetch/FormData）、MySQL 8.0+ Windows 二进制。没有新增依赖；Maven 首次取包需按本机网络配置。账号后端 `backend/pom.xml` 的 `java.version` 为 21，因此整套流程最低使用 JDK 21。本机示例路径中的 `jbr` 实测为 JBR/OpenJDK 21.0.9；`MySQL bin` 与工具路径按实际安装替换。
 
 ```powershell
-$env:JAVA_HOME='D:\IDEA\IntelliJ IDEA Community Edition 2025.2.4\jbr'
+$env:JAVA_HOME='D:\IDEA\IntelliJ IDEA Community Edition 2025.2.4\jbr' # 本机 JDK 21.0.9
+& "$env:JAVA_HOME\bin\java.exe" -version
 $mvn='D:\IDEA\IntelliJ IDEA Community Edition 2025.2.4\plugins\maven\lib\maven3\bin\mvn.cmd'
 & $mvn -B -ntp '-Dmaven.repo.local=D:\Codex\frontend-tools\maven-cache' -f backend/pom.xml clean verify
 & $mvn -B -ntp '-Dmaven.repo.local=D:\Codex\frontend-tools\maven-cache' -f backend/participation/pom.xml clean verify
