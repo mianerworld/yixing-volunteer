@@ -56,7 +56,7 @@
         "role": "VOLUNTEER",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-04-53-463Z-baseline-list-50",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-04-53-463Z-baseline-list-50",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "list-50",
@@ -127,7 +127,7 @@
         "role": "VOLUNTEER",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-09-19-317Z-baseline-list-100",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-09-19-317Z-baseline-list-100",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "list-100",
@@ -198,7 +198,7 @@
         "role": "VOLUNTEER",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-13-45-545Z-baseline-detail-50",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-13-45-545Z-baseline-detail-50",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "detail-50",
@@ -269,7 +269,7 @@
         "role": "VOLUNTEER",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-18-11-928Z-baseline-detail-100",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-18-11-928Z-baseline-detail-100",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "detail-100",
@@ -340,7 +340,7 @@
         "role": "ORGANIZATION",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-22-38-497Z-baseline-dashboard-50",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-22-38-497Z-baseline-dashboard-50",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "dashboard-50",
@@ -411,7 +411,7 @@
         "role": "ORGANIZATION",
         "evidencePath": "D:\\Codex\\yixing-issue23-prep\\results\\2026-12-31T02-27-02-880Z-baseline-dashboard-100",
         "evidenceDir": "D:/Codex/yixing-issue23-prep/results/2026-12-31T02-27-02-880Z-baseline-dashboard-100",
-        "rawMetricsRecomputed": true
+        "rawMetricsRecomputed": false
       },
       "after": {
         "case": "dashboard-100",

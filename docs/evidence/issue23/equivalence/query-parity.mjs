@@ -14,16 +14,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { sql, verifySignatures, sha, loadLocalConfig, localConfigPath, EVIDENCE_ROOT } from '../scripts/lab/lib.mjs'
-import { readJson } from '../scripts/lib.mjs'
+import { readJson, parseOptions } from '../scripts/lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
-const argv = process.argv.slice(2)
-const opt = {}
-for (let i = 0; i < argv.length; i++) {
-  assert.ok(argv[i].startsWith('--'), 'Use named options')
-  const k = argv[i].slice(2)
-  opt[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true
-}
+const opt = parseOptions(process.argv.slice(2), {
+  booleans: ['execute', 'overwrite'],
+  values: ['local-config', 'output', 'signatures-output', 'volunteer-id', 'detail-id']
+})
 
 // Frozen actor/detail defaults come from the committed freeze record so a
 // rerun on the same snapshot needs no extra arguments; override when the
@@ -67,6 +64,12 @@ if (!opt.execute) {
   process.exit(0)
 }
 
+for (const target of [output, signaturesOutput]) {
+  assert.ok(opt.overwrite || !fs.existsSync(target),
+    'Refusing to overwrite ' + target + ' (pass a fresh --output/--signatures-output or --overwrite)')
+  assert.ok(!/equivalence\/(query-parity|sql-equivalence)\.json$/.test(target.replace(/\\/g, '/')),
+    'Refusing to overwrite committed equivalence evidence: ' + target)
+}
 const cfg = loadLocalConfig(opt['local-config'])
 const results = cases.map(c => {
   const fields = fieldBase + ', (SELECT r.status FROM registration r WHERE r.activity_id=a.id AND r.volunteer_id=' + c.user + ') AS mine'

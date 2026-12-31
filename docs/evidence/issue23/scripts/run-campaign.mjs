@@ -37,16 +37,14 @@ import os from 'node:os'
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { sql, sha, verifySignatures, loadLocalConfig, requireFields, labDir, localConfigPath, EVIDENCE_ROOT } from './lab/lib.mjs'
-import { readJson, fileSha, toolHashes, validateBody, compareSummaries, validateComparability, refrozenFreeze, measurementProtocolSha256, toolSha256, freezeDigests, CASES } from './lib.mjs'
+import { readJson, fileSha, toolHashes, validateBody, compareSummaries, validateComparability, validateSummary, validateFreezeShape, bindSummaryToFreeze, mapArchivePath, parseOptions, refrozenFreeze, measurementProtocolSha256, toolSha256, freezeDigests, CASES } from './lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
-const argv = process.argv.slice(2)
-const opt = {}
-for (let i = 0; i < argv.length; i++) {
-  assert.ok(argv[i].startsWith('--'), 'Use named options')
-  const k = argv[i].slice(2)
-  opt[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true
-}
+const opt = parseOptions(process.argv.slice(2), {
+  booleans: ['execute'],
+  values: ['root', 'engine', 'freeze', 'baseline-freeze', 'baseline-results',
+    'manifest', 'out', 'local-config', 'mode', 'archive-root', 'refreeze-out']
+})
 const ROOT = path.resolve(opt.root || process.env.YIXING_PERF_ROOT || EVIDENCE_ROOT)
 const ENGINE = path.resolve(opt.engine || ROOT)
 const freezePath = path.resolve(opt.freeze || path.join(ENGINE, 'freeze-optimized.json'))
@@ -59,22 +57,6 @@ const cases = ['list-50', 'list-100', 'detail-50', 'detail-100', 'dashboard-50',
 const mode = opt.mode || (opt.execute ? 'refreeze' : 'historical-verify')
 assert.ok(['historical-verify', 'refreeze'].includes(mode), '--mode must be historical-verify or refreeze')
 const archiveRoot = opt['archive-root'] ? path.resolve(opt['archive-root']) : null
-// Map an author-machine absolute archive path onto the receiver's archive
-// copy: everything up to and including the yixing-issue23-prep segment is
-// replaced by --archive-root. Relative paths resolve under the evidence
-// root; unmapped absolute paths stay as-is (author machine only).
-function mapArchivePath(recorded) {
-  const norm = String(recorded).replace(/\\/g, '/')
-  if (archiveRoot) {
-    const marker = 'yixing-issue23-prep/'
-    const at = norm.indexOf(marker)
-    if (at >= 0) return path.join(archiveRoot, ...norm.slice(at + marker.length).split('/'))
-    const optMarker = 'yixing-issue23-optimization/'
-    const at2 = norm.indexOf(optMarker)
-    if (at2 >= 0) return path.join(archiveRoot, ...norm.slice(at2 + optMarker.length).split('/'))
-  }
-  return path.isAbsolute(recorded) ? recorded : path.join(ROOT, recorded)
-}
 function toolCompatibility(freezeDoc) {
   const current = toolHashes()
   const files = Object.entries(freezeDoc.toolHashes).map(([file, historicalSha256]) => ({
@@ -89,7 +71,7 @@ function manifestPrecheck() {
   const entries = readJson(manifestPath)
   let present = 0, hashMatch = 0; const missing = [], mismatch = []
   for (const f of entries) {
-    const file = mapArchivePath(f.Path)
+    const file = mapArchivePath(f.Path, archiveRoot, ROOT)
     if (!fs.existsSync(file)) { if (missing.length < 5) missing.push(f.Path); continue }
     present++
     if (fileSha(file).toUpperCase() === f.Hash) hashMatch++
@@ -121,6 +103,12 @@ function baselineSummaryPrecheck(freezeDoc, baseDoc) {
       : []
     if (dirs.length !== 1) return { case: caseId, present: false, dirs: dirs.length }
     const s = readJson(path.join(baselineResults, dirs[0], 'summary.json'))
+    let bindingError = null
+    try {
+      assert.equal(s.case, caseId, 'summary case mismatch')
+      bindSummaryToFreeze(s, baseDoc, 'baseline')
+      validateSummary(s, baseDoc)
+    } catch (e) { bindingError = e.message }
     const expectedActor = CASES[caseId].role === 'ORGANIZATION'
       ? baseDoc?.config?.actors?.organizationUserId : baseDoc?.config?.actors?.volunteerUserId
     return { case: caseId, present: true, dir: dirs[0], phase: s.phase,
@@ -129,7 +117,8 @@ function baselineSummaryPrecheck(freezeDoc, baseDoc) {
       measurementDigestMatch: s.measurementProtocolSha256 ? s.measurementProtocolSha256 === measurement : null,
       legacyProtocolSha256: s.protocolSha256 || null,
       actorMatch: expectedActor == null ? null : s.actorId === expectedActor,
-      roleMatch: s.role === CASES[caseId].role, scenarioValid: s.scenarioValid === true }
+      roleMatch: s.role === CASES[caseId].role, scenarioValid: s.scenarioValid === true,
+      bindingValid: bindingError === null, bindingError }
   })
 }
 function assertBaselineComparable(freezeDoc, baseDoc) {
@@ -140,9 +129,12 @@ function assertBaselineComparable(freezeDoc, baseDoc) {
   // digest equality requirement is NOT dropped: differing legacy digests
   // are only accepted through this parameter-level proof, with both real
   // digests retained in the returned record.
-  const comparability = validateComparability(
-    { protocolSha256: baseDoc.protocolSha256, measurementProtocolSha256: baseDoc.measurementProtocolSha256 || null },
-    { protocolSha256: freezeDoc.protocolSha256, measurementProtocolSha256: freezeDoc.measurementProtocolSha256 || null },
+  const identity = f => ({ phase: f.phase, commit: f.commit, baselineCommit: f.baselineCommit,
+    dataSha256: f.dataSha256, protocolSha256: f.protocolSha256,
+    measurementProtocolSha256: f.measurementProtocolSha256 || null,
+    historicalProtocolSha256: f.historicalProtocolSha256 || null,
+    toolSha256: f.toolSha256 || null })
+  const comparability = validateComparability(identity(baseDoc), identity(freezeDoc),
     { beforeFreeze: baseDoc, afterFreeze: freezeDoc, toolEquivalence: toolEquivalenceDecl() })
   for (const b of baselineSummaryPrecheck(freezeDoc, baseDoc)) {
     assert.ok(b.present, 'Baseline summary missing/duplicated for ' + b.case + ' under ' + baselineResults + ' (pass --baseline-results); refusing to start load against an unchecked baseline')
@@ -150,6 +142,7 @@ function assertBaselineComparable(freezeDoc, baseDoc) {
     assert.ok(b.dataSha256Match && b.baselineCommitMatch, 'Baseline summary data/commit mismatch: ' + b.case)
     assert.ok(b.measurementDigestMatch !== false, 'Baseline summary measurement digest mismatch: ' + b.case)
     assert.ok(b.actorMatch !== false && b.roleMatch && b.scenarioValid, 'Baseline summary actor/role/validity mismatch: ' + b.case)
+    assert.ok(b.bindingValid, 'Baseline summary does not bind to baseline freeze: ' + b.case + ' (' + b.bindingError + ')')
   }
   return comparability
 }
@@ -159,20 +152,28 @@ function precheck() {
   const compat = freezeDoc ? toolCompatibility(freezeDoc) : null
   const measurementEqual = freezeDoc && baseDoc
     ? measurementProtocolSha256(freezeDoc.config) === measurementProtocolSha256(baseDoc.config) : null
-  const conclusion = measurementEqual === false
+  const baselineSummaries = freezeDoc && baseDoc ? baselineSummaryPrecheck(freezeDoc, baseDoc) : null
+  const manifest = manifestPrecheck()
+  const baselineNote = !baselineSummaries ? ''
+    : baselineSummaries.every(b => b.present && b.bindingValid)
+      ? ' All six selected baseline summaries are present and bound to the baseline freeze.'
+      : ' BLOCKER for --execute: selected baseline summaries are missing/invalid (see baselineSummaries); obtain the baseline archive and pass --baseline-results. This dry-run does not verify them as comparable.'
+  const manifestNote = manifest.manifestPresent && manifest.missingCount > 0
+    ? ' Manifest originals are not all present locally (missingCount=' + manifest.missingCount + '); obtain the archive and pass --archive-root before --execute.'
+    : ''
+  const conclusion = (measurementEqual === false
     ? 'BLOCKER: measurement protocol parameters differ between the selected baseline freeze and the freeze to run; --execute refuses before any service login or JMeter request. Align the freeze configs (same timing/cases/data/environment) instead of relaxing the comparison.'
     : mode === 'historical-verify'
     ? 'Historical freeze/manifest hashes are the reference; current committed scripts are NOT asserted against them. Obtain the archive, pass --archive-root, and the manifest counts above verify the originals byte-for-byte.'
     : compat?.allMatch
       ? 'Freeze file already matches current tool hashes; formal execution may proceed once lab/config prerequisites are met.'
-      : 'Current tools differ from the supplied freeze (see mismatched). Re-freeze first: dry-run with --mode refreeze --refreeze-out <new-freeze.json>, then --execute --freeze <new-freeze.json>. Formal execution against the historical freeze is refused by design.'
+      : 'Current tools differ from the supplied freeze (see mismatched). Re-freeze first: dry-run with --mode refreeze --refreeze-out <new-freeze.json>, then --execute --freeze <new-freeze.json>. Formal execution against the historical freeze is refused by design.') + baselineNote + manifestNote
   return { mode, toolCompatibility: compat,
     baselineFreezeToolCompatibility: baseDoc ? toolCompatibility(baseDoc) : null,
     digests: freezeDoc ? freezeDigests(freezeDoc) : null,
     baselineDigests: baseDoc ? freezeDigests(baseDoc) : null,
     measurementProtocolEqual: measurementEqual,
-    baselineSummaries: freezeDoc && baseDoc ? baselineSummaryPrecheck(freezeDoc, baseDoc) : null,
-    manifest: manifestPrecheck(), conclusion }
+    baselineSummaries, manifest, conclusion }
 }
 
 if (!opt.execute) {
@@ -216,6 +217,8 @@ const servicePidsFile = cfg.SERVICE_PIDS_FILE ? path.resolve(cfg.SERVICE_PIDS_FI
 const gcLog = cfg.BUSINESS_GC_LOG ? path.resolve(cfg.BUSINESS_GC_LOG) : path.join(LAB, 'logs', 'business-gc.log')
 const stopScript = cfg.STOP_STACK_SCRIPT ? path.resolve(cfg.STOP_STACK_SCRIPT) : path.join(LAB, 'stop-stack.ps1')
 
+assert.ok(!fs.existsSync(OUT) || fs.readdirSync(OUT).length === 0,
+  'Campaign output directory already exists and is not empty: ' + OUT + ' (pass a fresh --out)')
 fs.mkdirSync(OUT, { recursive: true })
 const freeze = readJson(freezePath), base = readJson(baselineFreezePath)
 const protectedFiles = readJson(manifestPath)
@@ -239,8 +242,12 @@ async function get(endpoint, token) {
   assert.equal(r.status, 200); return r.json()
 }
 function protect() {
+  assert.ok(Array.isArray(protectedFiles) && protectedFiles.length > 0,
+    'Original-results manifest must be a non-empty array (an empty manifest protects nothing)')
+  assert.equal(new Set(protectedFiles.map(f => f.Path)).size, protectedFiles.length, 'Manifest paths must be unique')
   for (const f of protectedFiles) {
-    const file = mapArchivePath(f.Path)
+    assert.ok(typeof f.Path === 'string' && /^[0-9A-F]{64}$/.test(f.Hash || ''), 'Manifest entry invalid: ' + JSON.stringify(f))
+    const file = mapArchivePath(f.Path, archiveRoot, ROOT)
     assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals and pass --archive-root <archive-copy-dir>): ' + f.Path + ' -> ' + file)
     assert.equal(fileSha(file).toUpperCase(), f.Hash, 'Original file changed: ' + f.Path)
   }
@@ -267,6 +274,9 @@ try {
   // data/commit, metric-impacting tools and every selected baseline
   // summary digest are verified before any SQL check, service login or
   // JMeter request; an incomparable baseline stops the campaign here.
+  validateFreezeShape(freeze, 'optimized'); validateFreezeShape(base, 'baseline')
+  assert.equal(freeze.executionEnabled, true,
+    'EXECUTION_DISABLED: freeze to run has not explicitly enabled load (executionEnabled must be true in the local refrozen freeze)')
   const comparabilityPreflight = assertBaselineComparable(freeze, base)
   log('Baseline comparability preflight passed (measurement parameters equal, baseline summaries checked) before any login/load')
   const compat = toolCompatibility(freeze)
@@ -284,7 +294,7 @@ try {
   assert.equal(settings, base.config.environment.mysqlVersionAndSettings.settings.replace(/\r\n/g, '\n'))
   assert.equal(sql('SELECT VERSION();', false, cfg), base.config.environment.mysqlVersionAndSettings.version)
   assert.equal(os.totalmem(), base.config.environment.sutHostCpuMemory.physicalMemoryBytes)
-  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, measurementProtocolSha256: freeze.measurementProtocolSha256, historicalProtocolSha256: freeze.historicalProtocolSha256, baselineHistoricalProtocolSha256: base.protocolSha256, toolSha256: freeze.toolSha256, baselineToolSha256: toolSha256(base.toolHashes), dataSha256: freeze.dataSha256, measurementParametersEqualToBaseline: measurementProtocolSha256(freeze.config) === measurementProtocolSha256(base.config), comparabilityPreflight, toolsIdenticalToHistoricalFreeze: toolCompatibility(base).allMatch, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: true, newDataDirectoryAndPrivateTempPathsOnly: true, frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
+  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, measurementProtocolSha256: freeze.measurementProtocolSha256, historicalProtocolSha256: freeze.historicalProtocolSha256, baselineHistoricalProtocolSha256: base.protocolSha256, toolSha256: freeze.toolSha256, baselineToolSha256: toolSha256(base.toolHashes), dataSha256: freeze.dataSha256, measurementParametersEqualToBaseline: measurementProtocolSha256(freeze.config) === measurementProtocolSha256(base.config), comparabilityPreflight, toolsIdenticalToHistoricalFreeze: toolCompatibility(base).allMatch, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: 'operator-declared-not-independently-verified', newDataDirectoryAndPrivateTempPathsOnly: 'operator-declared-not-independently-verified', frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
   verifySignatures(path.join(OUT, 'signatures-initial.json'), { cfg })
   let vol, org
   for (let n = 0; n < 100; n++) {
@@ -346,7 +356,7 @@ try {
   let stopped = false
   try { execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', stopScript], { stdio: 'pipe', windowsHide: true }); stopped = true } catch {}
   try { protect() } catch { status.originalFileMismatch = true; process.exitCode = 1 }
-  fs.writeFileSync(path.join(OUT, 'cleanup.json'), JSON.stringify({ at: new Date().toISOString(), dataMatchesFrozenSnapshot: dataMatch, ownedStackStoppedAndPortsClosed: stopped, originalFilesUnchanged: !status.originalFileMismatch, originalDataDirectoryUntouched: true }, null, 2) + '\n')
+  fs.writeFileSync(path.join(OUT, 'cleanup.json'), JSON.stringify({ at: new Date().toISOString(), dataMatchesFrozenSnapshot: dataMatch, ownedStackStoppedAndPortsClosed: stopped, originalFilesUnchanged: !status.originalFileMismatch, originalDataDirectoryUntouched: 'operator-declared-not-independently-verified' }, null, 2) + '\n')
   if (!stopped || !dataMatch) process.exitCode = 1
   status.endedAt = new Date().toISOString(); save()
   console.log('Campaign evidence: ' + OUT)

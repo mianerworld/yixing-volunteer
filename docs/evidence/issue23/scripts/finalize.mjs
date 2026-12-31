@@ -33,46 +33,102 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import { metrics, parseCsv, readJson, fileSha, formatCsv, compareSummaries, freezeDigests, ROOT as EVIDENCE_ROOT } from './lib.mjs'
+import { metrics, parseCsv, readJson, fileSha, formatCsv, compareSummaries, validateSummary, validateCompatibilityRecord, mapArchivePath, parseOptions, CASES, ROOT as EVIDENCE_ROOT } from './lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
-const argv = process.argv.slice(2)
-const opt = {}
-for (let i = 0; i < argv.length; i++) {
-  // Accept a bare campaign directory as a positional argument too.
-  if (!argv[i].startsWith('--')) { assert.ok(!opt.campaign, 'Only one campaign directory'); opt.campaign = argv[i]; continue }
-  const k = argv[i].slice(2)
-  opt[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true
-}
+const opt = parseOptions(process.argv.slice(2), {
+  booleans: ['check'],
+  values: ['root', 'campaign', 'baseline-metrics', 'baseline-results', 'baseline-freeze',
+    'freeze', 'archive-root', 'manifest', 'out-dir'],
+  positional: 'campaign'
+})
 const root = path.resolve(opt.root || process.env.YIXING_PERF_ROOT || EVIDENCE_ROOT)
 const resultsDir = path.join(root, 'results')
 
 function checkAggregation() {
   const summary = readJson(path.join(resultsDir, 'comparison-summary.json'))
   const rows = parseCsv(fs.readFileSync(path.join(resultsDir, 'results-comparison.csv'), 'utf8'))
-  assert.equal(summary.comparisons.length, 6, 'Expected 6 case comparisons')
+  const beforeFreeze = readJson(path.join(root, 'freeze-baseline.json'))
+  const afterFreeze = readJson(path.join(root, 'freeze-optimized.json'))
+  const tc = readJson(path.join(root, 'tool-compatibility.json'))
+  validateCompatibilityRecord(tc)
+  const toolEquivalence = { ...tc, equivalent: true, basis: 'declared in tool-compatibility.json' }
+  assert.ok(Array.isArray(summary.comparisons), 'comparisons must be an array')
+  assert.deepEqual(summary.comparisons.map(c => c.case).sort(), Object.keys(CASES).sort(),
+    'Expected exactly the 6 frozen cases, each once')
   assert.equal(rows.length, 12, 'Expected 12 result rows (6 baseline + 6 optimized)')
+  assert.deepEqual(rows.map(r => r.phase + ':' + r.case).sort(),
+    Object.keys(CASES).flatMap(c => ['baseline:' + c, 'optimized:' + c]).sort(),
+    'CSV must contain each case/phase exactly once')
+  assert.equal(summary.baselineCommit, beforeFreeze.baselineCommit, 'Top-level baselineCommit mismatch')
+  assert.equal(summary.optimizedCommit, afterFreeze.commit, 'Top-level optimizedCommit mismatch')
+  assert.equal(summary.dataSha256, beforeFreeze.dataSha256, 'Top-level dataSha256 mismatch')
+  assert.equal(summary.protocolSha256, beforeFreeze.protocolSha256, 'Top-level protocolSha256 mismatch')
+  assert.equal(typeof summary.rawOptimizedMetricsRecomputed, 'boolean')
+  assert.equal(typeof summary.rawBaselineMetricsRecomputed, 'boolean')
+  assert.equal(summary.baselineSource,
+    summary.rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary',
+    'baselineSource inconsistent with rawBaselineMetricsRecomputed')
+  const manifest = readJson(path.join(resultsDir, 'original-results-manifest.json'))
+  assert.ok(Array.isArray(manifest) && manifest.length > 0, 'Original-results manifest must be non-empty')
+  assert.equal(summary.originalProtectedFiles, manifest.length, 'originalProtectedFiles != manifest length')
+  assert.equal(new Set(manifest.map(f => f.Path)).size, manifest.length, 'Manifest paths must be unique')
+  for (const f of manifest)
+    assert.ok(/^[0-9A-F]{64}$/.test(f.Hash || ''), 'Manifest hash invalid: ' + f.Path)
   const close = (a, b, label) => assert.ok(Math.abs(a - b) < 1e-9, label + ': stored ' + a + ' != recomputed ' + b)
   for (const c of summary.comparisons) {
+    // Full shared validation: metric/verdict consistency, per-side
+    // summary/freeze binding, measurement-parameter equivalence.
+    compareSummaries(c.before, c.after, { beforeFreeze, afterFreeze, toolEquivalence })
+    assert.equal(c.baselineVerdict, c.before.verdict); assert.equal(c.optimizedVerdict, c.after.verdict)
+    if (c.before.rawMetricsRecomputed !== undefined)
+      assert.equal(c.before.rawMetricsRecomputed, summary.rawBaselineMetricsRecomputed,
+        c.case + ' before.rawMetricsRecomputed inconsistent with top-level label')
     close(c.meanDecreasePercent, 100 * (c.before.meanMs - c.after.meanMs) / c.before.meanMs, c.case + ' meanDecreasePercent')
     close(c.p90DecreasePercent, 100 * (c.before.p90Ms - c.after.p90Ms) / c.before.p90Ms, c.case + ' p90DecreasePercent')
     close(c.tpsIncreasePercent, 100 * (c.after.tps - c.before.tps) / c.before.tps, c.case + ' tpsIncreasePercent')
     for (const s of [c.before, c.after]) {
       const row = rows.find(r => r.case === s.case && r.phase === s.phase)
       assert.ok(row, 'Missing CSV row ' + s.phase + ' ' + s.case)
-      assert.equal(Number(row.samples), s.samples); assert.equal(Number(row.p90Ms), s.p90Ms)
+      assert.equal(row.commit, s.commit)
+      for (const k of ['samples', 'meanMs', 'p90Ms', 'tps', 'errorPercent', 'assertionFailures'])
+        close(Number(row[k]), s[k], s.phase + ' ' + s.case + ' CSV ' + k)
+      assert.equal(row.scenarioValid, String(s.scenarioValid))
       assert.equal(row.verdict, s.verdict)
+      assert.equal(row.evidenceDir.replace(/\\/g, '/'), String(s.evidenceDir || s.evidencePath).replace(/\\/g, '/'))
     }
+  }
+  // Historical comparability record and equivalence results must agree
+  // with the committed freezes, not merely exist.
+  const comparabilityPath = path.join(resultsDir, 'comparability.json')
+  if (fs.existsSync(comparabilityPath)) {
+    const comp = readJson(comparabilityPath)
+    assert.equal(comp.protocolSha256, beforeFreeze.protocolSha256, 'comparability.json protocol mismatch')
+    assert.equal(comp.dataSha256, beforeFreeze.dataSha256, 'comparability.json data mismatch')
+    assert.equal(comp.sourceCommit, afterFreeze.commit, 'comparability.json sourceCommit mismatch')
+    assert.equal(comp.toolsIdentical,
+      JSON.stringify(beforeFreeze.toolHashes) === JSON.stringify(afterFreeze.toolHashes),
+      'comparability.json toolsIdentical does not match freeze tool hashes')
+  }
+  const parity = readJson(path.join(root, 'equivalence', 'query-parity.json'))
+  assert.equal(parity.result, 'PASS', 'query-parity result must be PASS')
+  assert.equal(parity.cases.length, 10, 'query-parity must record 10 cases')
+  assert.equal(new Set(parity.cases.map(c => c.name)).size, 10, 'query-parity case names must be unique')
+  for (const c of parity.cases) {
+    assert.equal(c.result, 'PASS', 'query-parity case not PASS: ' + c.name)
+    assert.ok(Number.isSafeInteger(c.rows) && c.rows >= 0, 'query-parity rows invalid: ' + c.name)
+    assert.ok(/^[a-f0-9]{64}$/.test(c.orderedAllFieldsSha256 || ''), 'query-parity hash invalid: ' + c.name)
   }
   console.log(JSON.stringify({
     status: 'AGGREGATION_CHECK_PASS',
     cases: summary.comparisons.map(c => ({ case: c.case, baselineVerdict: c.baselineVerdict, optimizedVerdict: c.optimizedVerdict, meanDecreasePercent: c.meanDecreasePercent, p90DecreasePercent: c.p90DecreasePercent, tpsIncreasePercent: c.tpsIncreasePercent })),
     csvRows: rows.length,
     rawJtlInRepo: false,
-    rawOptimizedMetricsRecomputed: summary.rawOptimizedMetricsRecomputed ?? null,
-    rawBaselineMetricsRecomputed: summary.rawBaselineMetricsRecomputed ?? null,
-    baselineSource: summary.baselineSource ?? 'archived-summary (legacy field rawBaselineAndOptimizedMetricsRecomputed overstated baseline recomputation; see tool-compatibility.json)',
-    note: 'Deltas and CSV/JSON consistency verified from committed results only. ' +
+    rawOptimizedMetricsRecomputed: summary.rawOptimizedMetricsRecomputed,
+    rawBaselineMetricsRecomputed: summary.rawBaselineMetricsRecomputed,
+    baselineSource: summary.baselineSource,
+    note: 'Deltas, CSV/JSON consistency, metric/verdict consistency, summary/freeze binding and ' +
+      'measurement-parameter equivalence verified from committed results and freezes. ' +
       'Per-sample metric recomputation requires the archived raw JTL + timing.json per case ' +
       '(see the evidence index for how to obtain them), then: finalize.mjs --campaign <campaign-dir> --out-dir <fresh-dir>.'
   }, null, 2))
@@ -87,12 +143,17 @@ const outDir = path.resolve(opt['out-dir'] || resultsDir)
 fs.mkdirSync(outDir, { recursive: true })
 const status = readJson(path.join(campaignPath, 'status.json'))
 const cleanup = readJson(path.join(campaignPath, 'cleanup.json'))
-assert.equal(status.stage, 'completed'); assert.equal(status.completed.length, 6)
+assert.equal(status.stage, 'completed')
+assert.ok(Array.isArray(status.completed), 'status.completed must be an array')
+assert.deepEqual(status.completed.map(d => d.case).sort(), Object.keys(CASES).sort(),
+  'Campaign must contain exactly the 6 frozen cases, each once')
 assert.equal(cleanup.ownedStackStoppedAndPortsClosed, true); assert.equal(cleanup.dataMatchesFrozenSnapshot, true)
 const baselineFreezePath = path.resolve(opt['baseline-freeze'] || path.join(root, 'freeze-baseline.json'))
 const optimizedFreezePath = path.resolve(opt.freeze || status.freezePath || path.join(root, 'freeze-optimized.json'))
-const beforeFreeze = fs.existsSync(baselineFreezePath) ? readJson(baselineFreezePath) : undefined
-const afterFreeze = fs.existsSync(optimizedFreezePath) ? readJson(optimizedFreezePath) : undefined
+assert.ok(fs.existsSync(baselineFreezePath), 'Baseline freeze not found: ' + baselineFreezePath)
+assert.ok(fs.existsSync(optimizedFreezePath), 'Optimized freeze not found: ' + optimizedFreezePath)
+const beforeFreeze = readJson(baselineFreezePath)
+const afterFreeze = readJson(optimizedFreezePath)
 const tcPath = path.join(root, 'tool-compatibility.json')
 const toolEquivalence = fs.existsSync(tcPath)
   ? { ...readJson(tcPath), equivalent: true, basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged; differing tool hashes verified exactly against the record)' }
@@ -104,21 +165,19 @@ const baselineMetricsPath = opt['baseline-metrics']
 const baseline = fs.existsSync(baselineMetricsPath)
   ? readJson(baselineMetricsPath).cases
   : readJson(path.join(resultsDir, 'comparison-summary.json')).comparisons.map(c => c.before)
+assert.ok(Array.isArray(baseline), 'Baseline metrics cases must be an array')
+assert.deepEqual(baseline.map(b => b.case).sort(), Object.keys(CASES).sort(),
+  'Baseline metrics must contain exactly the 6 frozen cases, each once')
+for (const b of baseline) validateSummary(b, beforeFreeze)
 const archiveRoot = opt['archive-root'] ? path.resolve(opt['archive-root']) : null
-function mapArchivePath(recorded) {
-  const norm = String(recorded).replace(/\\/g, '/')
-  if (archiveRoot) {
-    for (const marker of ['yixing-issue23-prep/', 'yixing-issue23-optimization/']) {
-      const at = norm.indexOf(marker)
-      if (at >= 0) return path.join(archiveRoot, ...norm.slice(at + marker.length).split('/'))
-    }
-  }
-  return path.isAbsolute(recorded) ? recorded : path.join(root, recorded)
-}
 const manifestPath = path.resolve(opt.manifest || path.join(resultsDir, 'original-results-manifest.json'))
 const protections = readJson(manifestPath)
+assert.ok(Array.isArray(protections) && protections.length > 0,
+  'Original-results manifest must be a non-empty array (an empty manifest protects nothing)')
+assert.equal(new Set(protections.map(f => f.Path)).size, protections.length, 'Manifest paths must be unique')
 for (const f of protections) {
-  const file = mapArchivePath(f.Path)
+  assert.ok(typeof f.Path === 'string' && /^[0-9A-F]{64}$/.test(f.Hash || ''), 'Manifest entry invalid: ' + JSON.stringify(f))
+  const file = mapArchivePath(f.Path, archiveRoot, root)
   assert.ok(fs.existsSync(file), 'Original evidence file not present locally (obtain the archived originals and pass --archive-root <archive-copy-dir>): ' + f.Path + ' -> ' + file)
   assert.equal(fileSha(file).toUpperCase(), f.Hash, 'Original result changed: ' + f.Path)
 }
@@ -136,6 +195,9 @@ if (opt['baseline-results']) {
     for (const name of ['raw.jtl', 'timing.json', 'summary.json'])
       assert.ok(fs.existsSync(path.join(dir, name)), 'Baseline raw file missing: ' + path.join(dir, name))
     const saved = readJson(path.join(dir, 'summary.json'))
+    assert.equal(saved.case, before.case, 'Baseline saved summary case mismatch in ' + dir)
+    assert.equal(saved.phase, 'baseline', 'Baseline saved summary phase mismatch in ' + dir)
+    validateSummary(saved, beforeFreeze)
     const actual = metrics(parseCsv(fs.readFileSync(path.join(dir, 'raw.jtl'), 'utf8')), readJson(path.join(dir, 'timing.json')), before.case)
     for (const [k, v] of Object.entries(actual)) {
       assert.equal(saved[k], v, 'Baseline ' + before.case + ' archived summary ' + k + ' != raw recomputation')
@@ -152,23 +214,27 @@ for (const done of status.completed) {
   assert.ok(fs.existsSync(path.join(dir, 'raw.jtl')),
     'Raw JTL not present locally for ' + done.case + ': ' + dir + ' (obtain the archived case directory first)')
   const saved = readJson(path.join(dir, 'summary.json'))
+  assert.equal(saved.case, done.case, 'Optimized saved summary case does not match campaign status: ' + dir)
+  assert.equal(saved.phase, 'optimized', 'Optimized saved summary phase mismatch: ' + dir)
+  if (done.summary) assert.deepEqual(done.summary, saved,
+    'Campaign status summary does not match saved summary.json for ' + done.case)
   const actual = metrics(parseCsv(fs.readFileSync(path.join(dir, 'raw.jtl'), 'utf8')), readJson(path.join(dir, 'timing.json')), saved.case)
   for (const [k, v] of Object.entries(actual)) assert.equal(saved[k], v)
   const before = baseline.find(x => x.case === saved.case); assert.ok(before)
   assert.equal(saved.actorId, before.actorId); assert.equal(saved.role, before.role)
   const comparison = compareSummaries(before, saved, { beforeFreeze, afterFreeze, toolEquivalence })
   comparisons.push({ ...comparison, before, after: saved, meanDecreasePercent: 100 * (before.meanMs - saved.meanMs) / before.meanMs, p90DecreasePercent: 100 * (before.p90Ms - saved.p90Ms) / before.p90Ms, tpsIncreasePercent: 100 * (saved.tps - before.tps) / before.tps, optimizedEvidenceDir: dir })
-  for (const s of [before, saved]) rows.push({ case: s.case, phase: s.phase, commit: s.commit, samples: s.samples, meanMs: s.meanMs, p90Ms: s.p90Ms, tps: s.tps, errorPercent: s.errorPercent, assertionFailures: s.assertionFailures, scenarioValid: s.scenarioValid, verdict: s.verdict, evidenceDir: s === before ? before.evidenceDir : dir })
+  for (const s of [before, saved]) rows.push({ case: s.case, phase: s.phase, commit: s.commit, samples: s.samples, meanMs: s.meanMs, p90Ms: s.p90Ms, tps: s.tps, errorPercent: s.errorPercent, assertionFailures: s.assertionFailures, scenarioValid: s.scenarioValid, verdict: s.verdict, evidenceDir: s === before ? (before.evidenceDir || before.evidencePath) : dir })
 }
-const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: status.completed[0].summary.commit, protocolSha256: comparisons[0].comparability.measurementProtocolSha256 || baseline[0].protocolSha256,
+const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: comparisons[0].after.commit, protocolSha256: baseline[0].protocolSha256,
   measurementProtocolSha256: comparisons[0].comparability.measurementProtocolSha256,
   baselineProtocolSha256: baseline[0].protocolSha256,
-  optimizedProtocolSha256: status.completed[0].summary.protocolSha256,
+  optimizedProtocolSha256: comparisons[0].after.protocolSha256,
   baselineHistoricalProtocolSha256: comparisons[0].comparability.baselineHistoricalProtocolSha256,
   optimizedHistoricalProtocolSha256: comparisons[0].comparability.optimizedHistoricalProtocolSha256,
   baselineToolSha256: comparisons[0].comparability.baselineToolSha256,
   optimizedToolSha256: comparisons[0].comparability.optimizedToolSha256,
-  comparability: comparisons[0].comparability, dataSha256: baseline[0].dataSha256, rawOptimizedMetricsRecomputed: true, rawBaselineMetricsRecomputed, baselineSource: rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary', originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: true, cleanup, comparisons }
+  comparability: comparisons[0].comparability, dataSha256: baseline[0].dataSha256, rawOptimizedMetricsRecomputed: true, rawBaselineMetricsRecomputed, baselineSource: rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary', originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: 'operator-declared-not-independently-verified', cleanup, comparisons }
 const writeNew = (name, content) => {
   const file = path.join(outDir, name)
   assert.ok(!fs.existsSync(file), 'Refusing to overwrite ' + file + '; pass a fresh --out-dir')

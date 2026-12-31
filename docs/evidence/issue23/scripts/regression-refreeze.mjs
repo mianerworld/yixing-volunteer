@@ -18,7 +18,7 @@ import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { ROOT, CASES, readJson, refrozenFreeze, compareSummaries, formatCsv, metrics, toolSha256 } from './lib.mjs'
+import { ROOT, CASES, readJson, refrozenFreeze, compareSummaries, formatCsv, metrics, toolSha256, fileSha, sha, canonical, legacyProtocol, measurementProtocolSha256 } from './lib.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'issue23-refreeze-regression-'))
 try {
@@ -34,13 +34,14 @@ try {
   const toolEquivalence = { ...tc, equivalent: true,
     basis: 'declared in tool-compatibility.json' }
 
-  // Synthetic raw samples: 10 in-window rows per case.
+  // Synthetic raw samples: 150 in-window rows per case (at least the
+  // frozen thread count, spanning the whole measurement window).
   const window = { measureStartMs: 100000, measureEndMs: 220000 }
   const rawRows = caseId => [
     // Coverage rows just outside the measurement window (warmup/tail).
     { timeStamp: String(window.measureStartMs - 1000), elapsed: '1000' },
-    ...Array.from({ length: 10 }, (_, i) => ({
-      timeStamp: String(window.measureStartMs + i * 1000), elapsed: '10' })),
+    ...Array.from({ length: 150 }, (_, i) => ({
+      timeStamp: String(window.measureStartMs + i * 800), elapsed: '10' })),
     { timeStamp: String(window.measureEndMs), elapsed: '1000' }
   ].map(r => ({ ...r, label: 'API-' + caseId, responseCode: '200',
     success: 'true', grpThreads: String(CASES[caseId].threads), failureMessage: '' }))
@@ -51,7 +52,10 @@ try {
     measurementProtocolSha256: freeze.measurementProtocolSha256 || null,
     historicalProtocolSha256: freeze.historicalProtocolSha256 || freeze.protocolSha256,
     toolSha256: freeze.toolSha256 || null,
-    dataSha256: freeze.dataSha256, actorId: 1, role: CASES[caseId].role,
+    dataSha256: freeze.dataSha256,
+    actorId: CASES[caseId].role === 'ORGANIZATION'
+      ? freeze.config.actors.organizationUserId : freeze.config.actors.volunteerUserId,
+    role: CASES[caseId].role,
     evidenceDir: ''
   })
 
@@ -93,7 +97,10 @@ try {
   const baselineMetrics = path.join(tmp, 'baseline-metrics.json')
   fs.writeFileSync(baselineMetrics, JSON.stringify({ cases: baselineCases }, null, 2) + '\n')
   const manifest = path.join(tmp, 'manifest.json')
-  fs.writeFileSync(manifest, '[]\n')
+  fs.writeFileSync(manifest, JSON.stringify([{
+    Path: 'freeze-baseline.json',
+    Hash: fileSha(path.join(ROOT, 'freeze-baseline.json')).toUpperCase()
+  }]) + '\n')
   const outDir = path.join(tmp, 'out')
   const runFinalize = freezePath => spawnSync(process.execPath, [
     path.join(ROOT, 'scripts', 'finalize.mjs'), '--campaign', campaign,
@@ -159,7 +166,8 @@ try {
   ], { encoding: 'utf8' })
   assert.notEqual(bindingRefused.status, 0,
     'finalize must refuse summaries not bound to their freezes')
-  assert.match(bindingRefused.stderr + bindingRefused.stdout, /summary\/freeze binding/)
+  assert.match(bindingRefused.stderr + bindingRefused.stdout,
+    /summary\/freeze binding|does not match saved summary/)
 
   // Negative: an unregistered tool-hash combination must be refused even
   // when toolSha256 is recomputed and the summary is rebound to match.
@@ -172,12 +180,112 @@ try {
     { beforeFreeze: baselineFreeze, afterFreeze: unregistered, toolEquivalence }),
     /not registered in tool-compatibility record/)
 
+
+  // --- Adversarial negatives (reviewer-style counterexamples) ---
+  const goodBefore = baselineCases[0]
+  const goodAfter = { ...completed[0].summary, dataSha256: refrozen.dataSha256 }
+  const ctx = { beforeFreeze: baselineFreeze, afterFreeze: refrozen, toolEquivalence }
+  const mustRefuse = (label, fn, pattern) => assert.throws(fn, pattern, label)
+  // Metric/verdict tampering with digests left binding-clean.
+  mustRefuse('p90 tamper', () => compareSummaries(goodBefore, { ...goodAfter, p90Ms: 99999 }, ctx), /p90Pass|verdict/)
+  mustRefuse('errors tamper', () => compareSummaries(goodBefore, { ...goodAfter, errors: 100 }, ctx), /errorPercent|errorPass|verdict/)
+  mustRefuse('samples/tps tamper', () => compareSummaries(goodBefore, { ...goodAfter, samples: 10 }, ctx), /tps|scenarioValid/)
+  mustRefuse('scenarioValid string', () => compareSummaries(goodBefore, { ...goodAfter, scenarioValid: 'false' }, ctx), /must be boolean/)
+  mustRefuse('unknown case', () => compareSummaries({ ...goodBefore, case: 'evil-999' }, { ...goodAfter, case: 'evil-999' }, ctx), /case unknown/)
+  mustRefuse('wrong role', () => compareSummaries(goodBefore, { ...goodAfter, role: 'ORGANIZATION' }, ctx), /role/)
+  mustRefuse('actor tamper', () => compareSummaries(goodBefore, { ...goodAfter, actorId: 999 }, ctx), /actor/)
+  mustRefuse('shortened window', () => compareSummaries(
+    { ...goodBefore, measureSeconds: 1, tps: goodBefore.samples },
+    { ...goodAfter, measureSeconds: 1, tps: goodAfter.samples }, ctx), /measureSeconds/)
+  // Stripped/null core identity fields must not no-op the binding.
+  for (const mode of ['delete', 'null']) {
+    const b = { ...goodBefore }, a = { ...goodAfter }
+    for (const s of [b, a]) for (const k of ['dataSha256', 'baselineCommit', 'commit', 'protocolSha256'])
+      mode === 'delete' ? delete s[k] : s[k] = null
+    mustRefuse('core fields ' + mode, () => compareSummaries(b, a, ctx), /core field|mismatch|must be/)
+  }
+  // No-freeze / one-freeze comparisons are refused outright.
+  mustRefuse('no freezes', () => compareSummaries(goodBefore, goodAfter, {}), /freezes are required/)
+  mustRefuse('one freeze', () => compareSummaries(goodBefore, goodAfter, { beforeFreeze: baselineFreeze }), /freezes are required/)
+  // Freeze shape: extra/missing tool files, empty config.
+  const extraTool = structuredClone(refrozen)
+  extraTool.toolHashes['plans/evil.groovy'] = 'c'.repeat(64)
+  extraTool.toolSha256 = toolSha256(extraTool.toolHashes)
+  mustRefuse('extra tool file', () => compareSummaries(goodBefore,
+    { ...goodAfter, toolSha256: extraTool.toolSha256 },
+    { ...ctx, afterFreeze: extraTool }), /exactly the frozen tool set/)
+  const missingToolB = structuredClone(baselineFreeze), missingToolA = structuredClone(refrozen)
+  delete missingToolB.toolHashes['plans/issue23.jmx']; delete missingToolA.toolHashes['plans/issue23.jmx']
+  missingToolB.protocolSha256 = sha(canonical(legacyProtocol(missingToolB.config, missingToolB.toolHashes)))
+  missingToolA.toolSha256 = toolSha256(missingToolA.toolHashes)
+  mustRefuse('missing impactful tool both sides', () => compareSummaries(
+    { ...goodBefore, protocolSha256: missingToolB.protocolSha256 },
+    { ...goodAfter, toolSha256: missingToolA.toolSha256 },
+    { beforeFreeze: missingToolB, afterFreeze: missingToolA, toolEquivalence }), /exactly the frozen tool set/)
+  // Tampered compatibility record cannot register an arbitrary pair:
+  // current hashes anchor to committed files, historical to the freeze.
+  const tamperedRecord = structuredClone(tc)
+  tamperedRecord.tools.find(t => t.file === 'scripts/perf.mjs').currentSha256 = 'f'.repeat(64)
+  const unreg2 = structuredClone(refrozen)
+  unreg2.toolHashes['scripts/perf.mjs'] = 'f'.repeat(64)
+  unreg2.toolSha256 = toolSha256(unreg2.toolHashes)
+  mustRefuse('tampered compatibility record', () => compareSummaries(goodBefore,
+    { ...goodAfter, toolSha256: unreg2.toolSha256 },
+    { beforeFreeze: baselineFreeze, afterFreeze: unreg2,
+      toolEquivalence: { ...tamperedRecord, equivalent: true } }),
+    /not the committed file hash|not registered/)
+  const dupRecord = structuredClone(tc)
+  dupRecord.tools.push({ ...dupRecord.tools[0] })
+  mustRefuse('duplicate compatibility entry', () => compareSummaries(goodBefore, goodAfter,
+    { ...ctx, toolEquivalence: { ...dupRecord, equivalent: true } }), /duplicate entry/)
+  // Measurement identity: actors / baseUrl / pool settings are protocol.
+  for (const [label, mutate] of [
+    ['actor config change', f => { f.config.actors.volunteerUserId = 999 }],
+    ['baseUrl change', f => { f.config.baseUrl = 'http://127.0.0.1:9999' }],
+    ['pool settings change', f => { f.config.environment.connectionPoolSettings.businessMaximum = 100 }]
+  ]) {
+    const f = structuredClone(refrozen); mutate(f)
+    f.measurementProtocolSha256 = f.protocolSha256 = measurementProtocolSha256(f.config)
+    mustRefuse(label, () => compareSummaries(goodBefore,
+      { ...goodAfter, protocolSha256: f.protocolSha256, measurementProtocolSha256: f.measurementProtocolSha256,
+        actorId: f.config.actors.volunteerUserId },
+      { ...ctx, afterFreeze: f }), /measurement protocol parameters|actorId/)
+  }
+  // Metrics: too few samples / non-integer JTL fields are not a PASS.
+  const sparse = metrics([
+    { timeStamp: '99000', elapsed: '1000' }, { timeStamp: '100000', elapsed: '10' },
+    { timeStamp: '220000', elapsed: '1000' }
+  ].map(r => ({ ...r, label: 'API-list-50', responseCode: '200', success: 'true',
+    grpThreads: '50', failureMessage: '' })), window, 'list-50')
+  assert.equal(sparse.scenarioValid, false, 'one measured sample must not be scenario-valid')
+  assert.equal(sparse.verdict, 'INVALID')
+  assert.throws(() => metrics([
+    { timeStamp: '99000', elapsed: '1000' }, { timeStamp: '100000', elapsed: '0xA' },
+    { timeStamp: '220000', elapsed: '1000' }
+  ].map(r => ({ ...r, label: 'API-list-50', responseCode: '200', success: 'true',
+    grpThreads: '50', failureMessage: '' })), window, 'list-50'), /integer expected/)
+  // Boolean flag with a value must not start a real run; unknown options refuse.
+  for (const [script, argv] of [
+    ['scripts/run-campaign.mjs', ['--execute', 'false']],
+    ['equivalence/query-parity.mjs', ['--execute', 'false']],
+    ['scripts/finalize.mjs', ['--check', '--bogus', 'x']],
+    ['scripts/perf.mjs', ['check', '--bogus']]
+  ]) {
+    const r = spawnSync(process.execPath, [path.join(ROOT, script), ...argv], { encoding: 'utf8' })
+    assert.notEqual(r.status, 0, script + ' ' + argv.join(' ') + ' must be refused')
+  }
+
   console.log(JSON.stringify({ status: 'REFREEZE_REGRESSION_PASS',
     cases: 6, baselineHistoricalProtocolSha256: baselineFreeze.protocolSha256,
     optimizedMeasurementProtocolSha256: refrozen.measurementProtocolSha256,
     negativeCases: ['measureSeconds+1 refused by compareSummaries and finalize',
       'summary digest/data mismatch vs its freeze refused (compareSummaries and finalize)',
-      'unregistered tool-hash combination refused despite recomputed toolSha256'] }))
+      'unregistered tool-hash combination refused despite recomputed toolSha256',
+      'metric/verdict/actor/role/case/window tampering refused',
+      'stripped/null core identity fields refused; no-freeze comparison refused',
+      'extra/missing freeze tool files refused; tampered/duplicate compatibility record refused',
+      'actor/baseUrl/pool measurement-identity changes refused',
+      'sparse/non-integer JTL not PASS; boolean-flag values and unknown options refused'] }))
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }

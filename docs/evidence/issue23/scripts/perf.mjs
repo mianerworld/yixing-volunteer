@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { ROOT,CASES,TOOL_FILES,readJson,sha,fileSha,canonical,args,targetPath,protocol,measurementProtocolSha256,toolSha256,MEASUREMENT_PROTOCOL_VERSION,validateCampaign,validateBody,parseCsv,formatCsv,metrics,compareSummaries,toolHashes } from './lib.mjs'
+import { ROOT,CASES,TOOL_FILES,readJson,sha,fileSha,canonical,parseOptions,targetPath,protocol,measurementProtocolSha256,toolSha256,MEASUREMENT_PROTOCOL_VERSION,validateCampaign,validateBody,validateSummary,validateFreezeShape,validateCompatibilityRecord,parseCsv,formatCsv,metrics,compareSummaries,toolHashes,isHex } from './lib.mjs'
 const git=(repo,...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
 function saveNew(file,value){assert.ok(!fs.existsSync(file),'Refusing to overwrite '+file);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n',{flag:'wx'})}
 function check(){
@@ -18,10 +18,16 @@ function check(){
  for(const f of ['scripts/run-campaign.mjs','scripts/finalize.mjs','scripts/lab/lib.mjs','equivalence/query-parity.mjs','scripts/regression-refreeze.mjs','config/campaign.local.template.json','sql/inventory-readonly.sql'])assert.ok(fs.statSync(path.join(ROOT,f)).isFile(),'Missing '+f)
  const localTemplate=readJson(path.join(ROOT,'config/campaign.local.template.json'))
  for(const k of ['MYSQL_EXE','DB_NAME','DB_USER','DB_PASSWORD','TRIAL_PASSWORD','LAB_DIR','DATASET_FREEZE_FILE'])assert.match(String(localTemplate[k]),/REPLACE_ME/,'Local template must stay placeholder-only: '+k)
+ validateCompatibilityRecord(readJson(path.join(ROOT,'tool-compatibility.json')))
+ validateFreezeShape(readJson(path.join(ROOT,'freeze-baseline.json')),'baseline')
+ validateFreezeShape(readJson(path.join(ROOT,'freeze-optimized.json')),'optimized')
+ const aggregation=spawnSync(process.execPath,[path.join(ROOT,'scripts/finalize.mjs'),'--check'],{encoding:'utf8'})
+ assert.equal(aggregation.status,0,'Aggregation check failed: '+(aggregation.stderr||aggregation.stdout))
+ assert.equal(JSON.parse(aggregation.stdout).status,'AGGREGATION_CHECK_PASS')
  const regression=spawnSync(process.execPath,[path.join(ROOT,'scripts/regression-refreeze.mjs')],{encoding:'utf8'})
  assert.equal(regression.status,0,'Refreeze regression failed: '+(regression.stderr||regression.stdout))
  const regressionResult=JSON.parse(regression.stdout)
- console.log(JSON.stringify({status:'PREPARATION_ONLY',refreezeRegression:regressionResult.status,selfCheck:'PASS',cases:matrix.length,resultRows:results.length,servicesStarted:false,pressureRequests:0,checks:'local structure only; JMeter/Groovy runtime not invoked',entrypoints:['scripts/perf.mjs check','scripts/finalize.mjs --check','scripts/run-campaign.mjs (dry-run; --execute for a real campaign)','equivalence/query-parity.mjs (dry-run; --execute needs local DB config)'],localConfig:'copy config/campaign.local.template.json to config/campaign.local.json (git-ignored) or set YIXING_PERF_LOCAL_CONFIG'},null,2))
+ console.log(JSON.stringify({status:'PREPARATION_ONLY',refreezeRegression:regressionResult.status,selfCheck:'PASS',cases:matrix.length,resultRows:results.length,servicesStarted:false,pressureRequests:0,checks:'local structure, tool-compatibility anchors, freeze shapes, committed aggregation and refreeze regression; JMeter/Groovy runtime not invoked',entrypoints:['scripts/perf.mjs check','scripts/finalize.mjs --check','scripts/run-campaign.mjs (dry-run; --execute for a real campaign)','equivalence/query-parity.mjs (dry-run; --execute needs local DB config)'],localConfig:'copy config/campaign.local.template.json to config/campaign.local.json (git-ignored) or set YIXING_PERF_LOCAL_CONFIG'},null,2))
 }
 function freeze(o){
  if(!o.write){console.log('DRY RUN: no GitHub request or freeze write. Fill a local config after PR64 merges; --write is required.');return}
@@ -59,11 +65,16 @@ function tokenFor(c,scenario){
 const property=(k,v)=>{const s=String(v);assert.ok(!/[\r\n]/.test(s),'Multiline property rejected');return k+'='+s.replace(/\\/g,'\\\\')+'\n'}
 function summarize(dir){
  const meta=readJson(path.join(dir,'run.json'));assert.equal(meta.engineExitCode,0,'No complete successful JMeter invocation')
+ assert.ok(CASES[meta.case],'run.json case unknown');assert.ok(['baseline','optimized'].includes(meta.phase),'run.json phase invalid')
+ assert.equal(meta.role,CASES[meta.case].role,'run.json role does not match case')
+ assert.ok(Number.isSafeInteger(meta.actorId)&&meta.actorId>0,'run.json actorId invalid')
+ assert.ok(isHex(meta.commit,40)&&isHex(meta.baselineCommit,40)&&isHex(meta.dataSha256,64)&&isHex(meta.protocolSha256,64),'run.json commit/digest identity invalid')
  const rows=parseCsv(fs.readFileSync(path.join(dir,'raw.jtl'),'utf8')),window=readJson(path.join(dir,'timing.json'))
  const result={...metrics(rows,window,meta.case),phase:meta.phase,commit:meta.commit,baselineCommit:meta.baselineCommit,protocolSha256:meta.protocolSha256,measurementProtocolSha256:meta.measurementProtocolSha256,historicalProtocolSha256:meta.historicalProtocolSha256,toolSha256:meta.toolSha256,dataSha256:meta.dataSha256,actorId:meta.actorId,role:meta.role,evidencePath:dir}
  const selected=rows.filter(r=>r.label==='API-'+meta.case&&Number(r.timeStamp)>=window.measureStartMs&&Number(r.timeStamp)<window.measureEndMs)
  fs.writeFileSync(path.join(dir,'measurement.jtl'),formatCsv(selected),{flag:'wx'})
  fs.writeFileSync(path.join(dir,'summary.csv'),formatCsv([result]),{flag:'wx'})
+ validateSummary(result)
  saveNew(path.join(dir,'summary.json'),result);console.log(JSON.stringify(result,null,2));return result
 }
 async function run(o){
@@ -95,5 +106,32 @@ async function run(o){
   fs.writeFileSync(lastFile,JSON.stringify({endedAt:new Date().toISOString(),case:caseId})+'\n');if(fs.existsSync(lock))fs.unlinkSync(lock)
  }
 }
-export async function main(argv){const [command,...rest]=argv,o=args(rest);for(const k of ['execute','write','enable-execution','data-restored','deployment-confirmed'])if(k in o)assert.equal(o[k],true,'Boolean flag --'+k+' takes no value');if(command==='check'||command==='self-check'||command==='--self-check')return check();if(command==='freeze')return freeze(o);if(command==='run')return run(o);if(command==='summarize'){assert.ok(o['run-dir']);return summarize(path.resolve(o['run-dir']))}if(command==='compare'){assert.ok(o.before&&o.after&&o.output);const a=readJson(o.before),b=readJson(o.after);assert.equal(a.actorId,b.actorId,'Account changed');const context={beforeFreeze:o['baseline-freeze']?readJson(path.resolve(o['baseline-freeze'])):undefined,afterFreeze:o.freeze?readJson(path.resolve(o.freeze)):undefined,toolEquivalence:o['tool-compatibility']?(()=>{const tc=readJson(path.resolve(o['tool-compatibility']));return {...tc,equivalent:true,basis:'declared in '+o['tool-compatibility']+' (differing tool hashes verified exactly against the record)'}})():undefined};const result=compareSummaries(a,b,context);saveNew(path.resolve(o.output),result);console.log(JSON.stringify(result,null,2));return}throw Error('Use check | freeze | run | summarize | compare')}
+export async function main(argv){
+ const [command,...rest]=argv
+ const specs={
+  check:{booleans:[],values:[]},'self-check':{booleans:[],values:[]},'--self-check':{booleans:[],values:[]},
+  freeze:{booleans:['write','enable-execution'],values:['config','output','phase']},
+  run:{booleans:['execute','data-restored','deployment-confirmed'],values:['case','freeze']},
+  summarize:{booleans:[],values:['run-dir']},
+  compare:{booleans:[],values:['before','after','output','baseline-freeze','freeze','tool-compatibility']}
+ }
+ assert.ok(specs[command],'Use check | freeze | run | summarize | compare')
+ const o=parseOptions(rest,specs[command])
+ if(command==='check'||command==='self-check'||command==='--self-check')return check()
+ if(command==='freeze')return freeze(o)
+ if(command==='run')return run(o)
+ if(command==='summarize'){assert.ok(o['run-dir']);return summarize(path.resolve(o['run-dir']))}
+ // compare: both freezes are mandatory (defaults are the committed
+ // historical freezes); unbound digest-string equality is never accepted.
+ assert.ok(o.before&&o.after&&o.output,'compare requires --before --after --output')
+ const a=readJson(o.before),b=readJson(o.after)
+ const tcPath=path.resolve(o['tool-compatibility']||path.join(ROOT,'tool-compatibility.json'))
+ const tc=readJson(tcPath)
+ const context={
+  beforeFreeze:readJson(path.resolve(o['baseline-freeze']||path.join(ROOT,'freeze-baseline.json'))),
+  afterFreeze:readJson(path.resolve(o.freeze||path.join(ROOT,'freeze-optimized.json'))),
+  toolEquivalence:{...tc,equivalent:true,basis:'declared in '+tcPath+' (differing tool hashes verified exactly against the record)'}}
+ const result=compareSummaries(a,b,context)
+ saveNew(path.resolve(o.output),result);console.log(JSON.stringify(result,null,2))
+}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1})

@@ -94,7 +94,8 @@ node docs/evidence/issue23/scripts/perf.mjs check
 #    自检内含回归：合成重新冻结→新结果→finalize 成功汇总，且测量参数不一致被拒绝；
 #    也可单独运行 node docs/evidence/issue23/scripts/regression-refreeze.mjs
 
-# 2) 聚合核对：仓库内 results 的 6 组对照与 12 行 CSV 逐项重算差值并核对一致
+# 2) 聚合核对：仓库内 results 的 6 组对照与 12 行 CSV 逐项重算差值，并做指标/判定自洽、
+#    summary/freeze 绑定、测量参数等价、兼容清单锚定与等价性记录核对
 node docs/evidence/issue23/scripts/finalize.mjs --check
 #    期望：{"status":"AGGREGATION_CHECK_PASS",...,"csvRows":12,"rawJtlInRepo":false,...}
 #    逐样本指标重算需归档的 raw JTL + timing.json，拿到后用：
@@ -119,7 +120,7 @@ node docs/evidence/issue23/scripts/run-campaign.mjs
 #    yixing-issue23-prep/ 后映射到 --archive-root（该目录应含 claude-run/ 与 results/）。
 ```
 
-摘要拆分与两条对照路径：历史 `protocolSha256`（`0eaa66ef…`）把测量参数与工具文件哈希混在一起，历史冻结/汇总原值保留不改。重新冻结写出的新冻结改用测量专用摘要 `protocolSha256`（`protocolVersion: measurement-v1`，只含场景/目标、时序、预期夹具、数据规模与归一化运行环境，不含工具哈希），工具身份单独记 `toolSha256`/`toolHashes`，旧值记 `historicalProtocolSha256`。对照校验不再要求两轮旧摘要字符串相等，而是先逐侧把每份 summary 与其对应 freeze 绑定核对（`dataSha256`、基线/执行 commit、`protocolSha256`/`measurementProtocolSha256`/`historicalProtocolSha256`/`toolSha256` 中 summary 实际携带的字段必须与 freeze 一致，历史记录确实没有的字段如实列为缺失不臆造，freeze 自身摘要也从其配置与 `toolHashes` 重算核对），绑定失败即拒绝——两份 summary 彼此一致、两份 freeze 配置等价也不能绕过；再从两份冻结配置逐项比对测量参数、要求两份 freeze 的数据快照与基线 commit 一致、影响指标的工具文件（JMeter 计划/Groovy/`results.properties`）未变、其余每个差异工具文件的优化前/后 SHA-256 必须与 `tool-compatibility.json` 登记的历史/当前哈希对精确匹配（只按文件名声明不够，未登记的哈希组合即使重算 `toolSha256` 也拒绝），输出同时保留两份真实摘要与逐侧绑定核对字段；测量参数不一致仍拒绝。`finalize.mjs` 与编排预检共用同一校验入口，逐侧核对同样生效。两条可走通路径：① 同一套当前工具重跑基线与优化两轮（两份冻结均为 measurement-v1、工具哈希一致）；② 新工具优化轮对照历史基线（先重新冻结，再以 `--freeze <新冻结.json>` 运行编排/finalize，按上述参数等价校验）。回归脚本以合成数据覆盖路径②全程、参数不一致负例、summary 摘要/数据与 freeze 错配负例（`compareSummaries` 与 `finalize` 均拒绝）与未登记工具哈希组合负例，并纳入 `perf.mjs check`。
+摘要拆分与两条对照路径：历史 `protocolSha256`（`0eaa66ef…`）把测量参数与工具文件哈希混在一起，历史冻结/汇总原值保留不改。重新冻结写出的新冻结改用测量专用摘要 `protocolSha256`（`protocolVersion: measurement-v1`，只含场景/目标、时序、预期夹具、数据规模、目标地址/隔离库/固定账号与归一化运行环境（含连接池与负载机），不含工具哈希），工具身份单独记 `toolSha256`/`toolHashes`，旧值记 `historicalProtocolSha256`。对照校验不再要求两轮旧摘要字符串相等，而是先逐侧把每份 summary 与其对应 freeze 绑定核对（`dataSha256`、基线/执行 commit、`protocolSha256`/`measurementProtocolSha256`/`historicalProtocolSha256`/`toolSha256` 中 summary 实际携带的字段必须与 freeze 一致，历史记录确实没有的字段如实列为缺失不臆造，freeze 自身摘要也从其配置与 `toolHashes` 重算核对），绑定失败即拒绝——两份 summary 彼此一致、两份 freeze 配置等价也不能绕过；summary 的核心身份字段（phase/数据/基线与执行 commit/协议摘要）缺失或为 null 同样拒绝（只有历史记录确实没有的测量/历史/工具摘要可缺），指标与判定还须自洽（TPS/错误率由样本重算、P90/错误判定线、scenarioValid 与 verdict 必须由原始字段推出、测量窗长与账号须为冻结值、样本数不少于并发线程数），篡改 mean/P90/错误数而保留摘要也不能误报 PASS；两份 freeze 缺一不可，只凭两份 summary 摘要字符串相等不接受对照，freeze 的 config/toolHashes 结构不完整（空配置、工具文件增删）同样拒绝，兼容清单的当前哈希锚定仓库实际文件、历史哈希锚定入库历史冻结，篡改清单登记任意哈希对会被拒绝；再从两份冻结配置逐项比对测量参数、要求两份 freeze 的数据快照与基线 commit 一致、影响指标的工具文件（JMeter 计划/Groovy/`results.properties`）未变、其余每个差异工具文件的优化前/后 SHA-256 必须与 `tool-compatibility.json` 登记的历史/当前哈希对精确匹配（只按文件名声明不够，未登记的哈希组合即使重算 `toolSha256` 也拒绝），输出同时保留两份真实摘要与逐侧绑定核对字段；测量参数不一致仍拒绝。`finalize.mjs` 与编排预检共用同一校验入口，逐侧核对同样生效。两条可走通路径：① 同一套当前工具重跑基线与优化两轮（两份冻结均为 measurement-v1、工具哈希一致）；② 新工具优化轮对照历史基线（先重新冻结，再以 `--freeze <新冻结.json>` 运行编排/finalize，按上述参数等价校验）。回归脚本以合成数据覆盖路径②全程、参数不一致负例、summary 摘要/数据与 freeze 错配负例（`compareSummaries` 与 `finalize` 均拒绝）与未登记工具哈希组合负例，并纳入 `perf.mjs check`。
 
 路径①完整步骤（同一当前工具/协议生成兼容基线与优化轮，历史冻结与历史指标不动、新结果写新目录）：
 
@@ -128,7 +129,11 @@ node docs/evidence/issue23/scripts/run-campaign.mjs
 # 1) 用当前工具分别重新冻结两轮（只写新文件，仓库内历史 freeze-*.json 不改）
 node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --freeze docs/evidence/issue23/freeze-baseline.json --refreeze-out <新目录>/freeze-baseline-current.json
 node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --freeze docs/evidence/issue23/freeze-optimized.json --refreeze-out <新目录>/freeze-optimized-current.json
-#    两份新冻结 protocolVersion 均为 measurement-v1、toolHashes 一致、measurementProtocolSha256 一致
+#    两份新冻结 protocolVersion 均为 measurement-v1、toolHashes 一致、measurementProtocolSha256 一致。
+#    注意：仓库内历史冻结含脱敏本地路径且基线 executionEnabled=false，重新冻结只更新工具/摘要，
+#    不能直接执行；执行前须在本地副本中把 repoPath/JAR/快照/JMeter 路径换成本机真实路径
+#    （这些路径不进测量摘要），核对 commit/数据/环境无误后把 executionEnabled 明确改为 true，
+#    否则 perf run 与编排 --execute 都会以 EXECUTION_DISABLED 拒绝。
 # 2) 部署基线 commit 的 JAR 并启动隔离服务，逐组生成基线轮（每组新目录、summary.json 自动生成；
 #    令牌经环境变量注入，不入库；六组依次 list-50/list-100/detail-50/detail-100/dashboard-50/dashboard-100）
 $env:YIXING_PERF_VOLUNTEER_TOKEN='<志愿者令牌>'; $env:YIXING_PERF_ORGANIZATION_TOKEN='<组织令牌>'
@@ -154,7 +159,7 @@ node docs/evidence/issue23/scripts/finalize.mjs --campaign <优化轮 campaign �
 
 `query-parity.mjs` 在同一快照上对原/新 SQL 逐组断言有序完整返回值字节一致（`serverTime` 以固定值替代），覆盖：第一页（已登录，offset 0）、第二页（offset 20）、后续页匿名（limit 100、offset 500）、越界页（offset 10000，0 行）、关键词/地点筛选、无匹配字面 `%`、日期+类别多条件组合（offset 20）、历史区间匿名、单行页（limit 1、offset 1）、未知志愿者空 `mine`。每组输入（where/user/limit/offset）见脚本，结果行数与全字段哈希见 `query-parity.json`，10 组均 PASS、差异为零。
 
-如实说明缺口：现有 10 组未单独构造"同开始时间多行、靠 ID 打破平局"的定向用例——排序键 `start_time DESC, id DESC` 在原/新 SQL 中保持一致且大页（100 行）与多页用例已覆盖有序性，但平局场景没有独立断言记录；如评审要求，可补一组同 `start_time` 数据的定向用例再跑。等价性在 SQL 层验证，未做 HTTP 层逐字段对照。
+如实说明缺口：现有 10 组未单独构造"同开始时间多行、靠 ID 打破平局"的定向用例——排序键 `start_time DESC, id DESC` 在原/新 SQL 中保持一致且大页（100 行）与多页用例已覆盖有序性，但平局场景没有独立断言记录；类别单独筛选、关键词+类别组合、仅开始/仅结束时间也未单独成组（日期+类别组合已覆盖多条件 AND 的参数顺序）。派生表回表联查的等价性依赖 `activity.id`/`activity_version.id` 主键与 `organization_profile.user_id` 主键的唯一性（联查不增行）；若组织资料出现重复 user_id，原/新分页截取点会不同，当前 schema 以主键排除该情形。等价性在 SQL 层验证，未做 HTTP 层逐字段对照。
 
 ## AI 使用说明
 
