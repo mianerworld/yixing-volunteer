@@ -16,6 +16,10 @@ export async function registrations(activityId, params) {
   return (await request.get(path + '/registrations', { params })).data
 }
 
+export async function registrationDetail(id) {
+  return (await request.get('/users/me/registrations/' + id)).data
+}
+
 export const register = (id) => request.post('/activities/' + id + '/registrations')
 export const confirm = (id, body) => request.post('/registrations/' + id + '/confirmation', body)
 

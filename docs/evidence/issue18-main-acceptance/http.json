@@ -1,0 +1,5875 @@
+{
+  "testedAt": "2026-12-31T02:18:18.092Z",
+  "sourceBaseCommit": "5c9f97bc1b8f6f0295dee43bcea6123e1446ac51",
+  "mysqlVersion": "8.0.46",
+  "jvmTimezone": "UTC",
+  "requestCount": 555,
+  "checks": [
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "files/proofs",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/2/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "files/proofs",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/3/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/5/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/6/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/7/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/8/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/9/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/10/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/11/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/12/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/13/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/14/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/15/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/16/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/17/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/18/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/19/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/20/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/21/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/22/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/23/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/24/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/25/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/26/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/27/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/28/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/29/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/30/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/31/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/32/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/33/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/34/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/35/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/36/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/37/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/38/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/39/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/40/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/41/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/42/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/43/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/44/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/45/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/46/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/47/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/48/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/49/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/50/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/51/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/52/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/53/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/54/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/1/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/1/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/1",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/1/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/2/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/2/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/3/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/2/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/2/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/2/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/2/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/2",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/2",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/2",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-02",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/2",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/4/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/3",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/drafts",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/review-applications",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/3",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/5/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/3/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/6/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-03",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/3",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/4/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/7/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/4/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/4/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/4/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/4/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/4",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/4",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-04",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/4",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/5/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/8/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/5/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/5/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/5/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/5/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/5",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/5",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-05",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/5",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/9/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/6",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/6/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/10/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "CAPACITY_CONFLICT"
+    },
+    {
+      "case": "I18-06",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/10/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/11/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/7",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/12/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/7/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 409,
+      "code": "FULL"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/13/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/8",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/8/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/14/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "CAPACITY_CONFLICT"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/15/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/9",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/9/registrations",
+      "expected": [
+        201,
+        409
+      ],
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-07",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/16/decision",
+      "expected": [
+        200,
+        409
+      ],
+      "actual": 409,
+      "code": "CAPACITY_CONFLICT"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/10/review-applications",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/11/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/17/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/11",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/17/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-08",
+      "service": "business",
+      "method": "GET",
+      "path": "admin/activity-review-applications/17",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/12/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/18/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/12/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/12",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/12",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/12/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/19/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/12",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/12/drafts",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/19/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-09",
+      "service": "business",
+      "method": "GET",
+      "path": "admin/activity-review-applications/19",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/13/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/20/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/13/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/13/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/21/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-10",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/13",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/14/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/22/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/14/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/14",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/14/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/23/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/23/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/23/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/14",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/23/decision",
+      "expected": 409,
+      "actual": 409,
+      "code": "ACTIVITY_CONFLICT"
+    },
+    {
+      "case": "I18-11",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/14",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/24/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/registrations",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/15",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/drafts",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "PATCH",
+      "path": "activities/15",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/15/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/25/decision",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "I18-12",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/15",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    }
+  ],
+  "cases": [
+    {
+      "id": "I18-01",
+      "title": "真实已认证组织建稿、仅管理员审核、首次驳回及修改重提",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-02",
+      "title": "非法时间及名额拒绝、落库内容不变",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-03",
+      "title": "归属、唯一草稿/待审、原公开版、批准后报名保留",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-04",
+      "title": "已有3人，仅开始09:00改09:30被拒绝",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-05",
+      "title": "另起相同初态，已有3人，仅结束11:00改11:30被拒绝",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-06",
+      "title": "原50名额、30人申请降35，40人后审批409并可驳回",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-07",
+      "title": "同活动审批/报名行锁：两种确定顺序及一次同时竞争",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-08",
+      "title": "首次截止：禁止迟送审、待审到期落EXPIRED且仍不公开",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-09",
+      "title": "复审按原版结束失效，较晚的候选结束不能延长公开版",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-10",
+      "title": "候选已结束但原版仍有效，审批失效且保留原版",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-11",
+      "title": "错误候选、错误基线及重复审批409，不覆盖当前生效版",
+      "result": "PASS"
+    },
+    {
+      "id": "I18-12",
+      "title": "仅改地点时完整秒/微秒与原报名在复审后保持",
+      "result": "PASS"
+    }
+  ],
+  "invariants": [
+    {
+      "case": "I18-01",
+      "label": "未实名组织不能建稿",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "a4c30fbcf9ec2910b7bad4ede82ee2f2d3d699881551d073fe963f2a98e5b77f",
+      "afterSha256": "a4c30fbcf9ec2910b7bad4ede82ee2f2d3d699881551d073fe963f2a98e5b77f",
+      "unchanged": true
+    },
+    {
+      "case": "I18-01",
+      "label": "普通志愿者不能审批",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "afterSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "unchanged": true
+    },
+    {
+      "case": "I18-01",
+      "label": "驳回必须提供原因",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "afterSha256": "505c5da3fbec670acb7f14d2928686ef9b71a7fb07416b6b25ec3dca779fdc3e",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法新建endTime",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法新建registrationDeadline",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法新建capacity",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法新建capacity",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "afterSha256": "4fda6bfe7d20d8f1ce9b292198c33f015072d44207cdffdf8fb50403a85f3fa3",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "名额2不能覆盖3人",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法草稿保存endTime",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法草稿保存registrationDeadline",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "unchanged": true
+    },
+    {
+      "case": "I18-02",
+      "label": "非法草稿保存capacity",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "afterSha256": "1116bca3d5c6a2ec9b7e2ced9ebf51fbfbb2b8a79bf5c9a57eaf4114d1663df0",
+      "unchanged": true
+    },
+    {
+      "case": "I18-03",
+      "label": "他组织不得改写",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "afterSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "unchanged": true
+    },
+    {
+      "case": "I18-03",
+      "label": "禁止第二份草稿",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "afterSha256": "6d23d1551e95aa7def02ec3771aa74461b07d8501cb842fbf99810873ff9cd5d",
+      "unchanged": true
+    },
+    {
+      "case": "I18-03",
+      "label": "禁止重复送审",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "afterSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "unchanged": true
+    },
+    {
+      "case": "I18-03",
+      "label": "冻结候选不能保存",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "afterSha256": "013bb59db170db955ffb4b4555a233804c14131ec53ad9c57b185e5d3701e9cd",
+      "unchanged": true
+    },
+    {
+      "case": "I18-03",
+      "activityId": 3,
+      "registeredCount": 3,
+      "registrationRowsUnchanged": true,
+      "originalDuringPendingAndRejected": true,
+      "approvedVersion": 7
+    },
+    {
+      "case": "I18-04",
+      "label": "3人仅改startTime",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "5aa3a0afd3a596a7aa1caee805207041e321c9afe594c696942ba04bf7cc2e73",
+      "afterSha256": "5aa3a0afd3a596a7aa1caee805207041e321c9afe594c696942ba04bf7cc2e73",
+      "unchanged": true
+    },
+    {
+      "case": "I18-04",
+      "activityId": 4,
+      "onlyChangedField": "startTime",
+      "registeredCount": 3,
+      "originalStartTime": "2027-01-07T09:00:00+08:00",
+      "originalEndTime": "2027-01-07T11:00:00+08:00",
+      "unchangedAfterRejection": true
+    },
+    {
+      "case": "I18-05",
+      "label": "3人仅改endTime",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "e768a44578f092e62e0f37859ccbe2416097fef8d70a9b97137096bb6036f11f",
+      "afterSha256": "e768a44578f092e62e0f37859ccbe2416097fef8d70a9b97137096bb6036f11f",
+      "unchanged": true
+    },
+    {
+      "case": "I18-05",
+      "activityId": 5,
+      "onlyChangedField": "endTime",
+      "registeredCount": 3,
+      "originalStartTime": "2027-01-07T09:00:00+08:00",
+      "originalEndTime": "2027-01-07T11:00:00+08:00",
+      "unchangedAfterRejection": true
+    },
+    {
+      "case": "I18-06",
+      "label": "40人审批降35不改变数据",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "632b200e9ef1aeafc5f8a07e22425d17e610a041ddd5f5876691e60433b1f8de",
+      "afterSha256": "632b200e9ef1aeafc5f8a07e22425d17e610a041ddd5f5876691e60433b1f8de",
+      "unchanged": true
+    },
+    {
+      "case": "I18-06",
+      "activityId": 6,
+      "counts": [
+        40,
+        40,
+        40,
+        50
+      ],
+      "pendingAfter409": true,
+      "rejectionAfterConflict": true
+    },
+    {
+      "case": "I18-07",
+      "mode": "APPROVAL_FIRST",
+      "activityId": 7,
+      "approvalHttp": 200,
+      "acceptedNewBookings": 5,
+      "counts": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "originalThirtyRowsUnchanged": true
+    },
+    {
+      "case": "I18-07",
+      "mode": "BOOKING_FIRST",
+      "activityId": 8,
+      "approvalHttp": 409,
+      "acceptedNewBookings": 20,
+      "counts": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "originalThirtyRowsUnchanged": true
+    },
+    {
+      "case": "I18-07",
+      "mode": "SIMULTANEOUS",
+      "activityId": 9,
+      "approvalHttp": 409,
+      "acceptedNewBookings": 20,
+      "counts": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "originalThirtyRowsUnchanged": true
+    },
+    {
+      "case": "I18-08",
+      "label": "截止后的首次送审不落申请",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "9a3909008deebe3889c53fdba928d0139edb73a1ee6233880d4fecde35ca6344",
+      "afterSha256": "9a3909008deebe3889c53fdba928d0139edb73a1ee6233880d4fecde35ca6344",
+      "unchanged": true
+    },
+    {
+      "case": "I18-08",
+      "label": "失效首次申请重复审批不改写",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "48845a1367889388af1a3973c06ef0cd697ca4cf9f3ea2e18216b333dc99e74b",
+      "afterSha256": "48845a1367889388af1a3973c06ef0cd697ca4cf9f3ea2e18216b333dc99e74b",
+      "unchanged": true
+    },
+    {
+      "case": "I18-08",
+      "activityId": 11,
+      "originalExpiryCheckedBeforeFixture": true,
+      "expectedInitialDeadline": "2027-01-07T08:00:00+08:00",
+      "submittedExpiresAt": "2027-01-07T08:00:00+08:00",
+      "originalPersistedExpiresAtBeijing": "2027-01-07T08:00:00.000000",
+      "originalPersistedDeadlineBeijing": "2027-01-07T08:00:00.000000",
+      "atOrAfterDatabaseBoundary": true,
+      "boundaryBeijing": "2026-12-31T10:18:49.982634",
+      "history": "EXPIRED",
+      "unpublished": true
+    },
+    {
+      "case": "I18-09",
+      "label": "原版结束后不能再建延后草稿",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "afterSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "unchanged": true
+    },
+    {
+      "case": "I18-09",
+      "label": "失效复审不能再次批准",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "afterSha256": "2ce8b4bc95490434364d98ab27954416e423edffdfcac13581c1f93025be80ab",
+      "unchanged": true
+    },
+    {
+      "case": "I18-09",
+      "activityId": 12,
+      "candidateEndsLater": true,
+      "originalPointerRetained": true,
+      "history": "EXPIRED"
+    },
+    {
+      "case": "I18-10",
+      "activityId": 13,
+      "originalPointerRetained": true,
+      "history": "EXPIRED"
+    },
+    {
+      "case": "I18-11",
+      "label": "错误候选版本不能审批",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "afterSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "unchanged": true
+    },
+    {
+      "case": "I18-11",
+      "label": "错误基线不能审批",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "afterSha256": "8e897e1a7581c95f74a43761c96db80d5906d8749ff034a1c148d489d0a6e7f6",
+      "unchanged": true
+    },
+    {
+      "case": "I18-11",
+      "label": "已批准重复审批",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "f3d9613ff6a9d0dfe21713ef3ee67a94ea0c2bcd2f72fd3d5cd9245df8fe7dc4",
+      "afterSha256": "f3d9613ff6a9d0dfe21713ef3ee67a94ea0c2bcd2f72fd3d5cd9245df8fe7dc4",
+      "unchanged": true
+    },
+    {
+      "case": "I18-12",
+      "activityId": 15,
+      "registeredCount": 3,
+      "timestampsPreserved": [
+        "registrationDeadline",
+        "startTime",
+        "endTime"
+      ],
+      "precision": "microseconds",
+      "registrationRowsUnchanged": true
+    }
+  ],
+  "result": "PASS",
+  "scope": {
+    "formalRegistrationLoginVerification": true,
+    "handSignedTokens": false,
+    "performanceTest": false,
+    "browserRun": false,
+    "humanAcceptance": "NOT_COMPLETED",
+    "database": "yi18_bf2bdcec_test"
+  },
+  "sourceFilesSha256": {
+    "backend/participation/src/main/java/cn/yixing/participation/activity/ActivityService.java": "939cd9967a8d0b909d5152719139c09ee536542c73e47994a9272da0ef1c8b24",
+    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityServiceTest.java": "adffb341aba906754d3ce53f6e6f85b2a96930eec1112a010b6d94d7033f1afa",
+    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityExpiryBoundaryTest.java": "dc060592c5793eafbe953b87966da4a69ec76c838d33d36ff6747e1417040f8e",
+    "backend/participation/tests/issue18_acceptance_test.mjs": "9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502",
+    "backend/participation/tests/issue18_acceptance_environment.mjs": "5e0c721408ccae7ce3950357852c221f53628ebb21b676491fd5262d27189336",
+    "backend/participation/tests/run_issue18_acceptance.mjs": "00491d2b9e053ec60e69c59a8825a47412cb2382c21833b90c9e176e1dbb1c2d"
+  },
+  "executedJarsSha256": {
+    "backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar": "ff82da923da851579c40a9d68e390e1dacd04e61fcf9d81b03e06d1606edb8e9",
+    "backend/participation/target/participation-0.1.0.jar": "3bbaedd9d0e5232f0f5e66b6c85a711d11f02c976d5a2e5a1cd7cd5bcd6f4302"
+  },
+  "completedAt": "2026-12-31T02:18:56.002Z",
+  "fixtureControls": {
+    "onlyNewRandomDatabase": true,
+    "administratorRoleBootstrapSQL": true,
+    "verificationStatusOrProfilesChangedBySQL": false,
+    "expiryStatusChangedBySQL": false,
+    "timeBoundaries": "Only specific newly created test activity/version/application timestamp fields are shifted to server NOW(6); expiry status/decisions are changed by real application HTTP only. Exact equality is separately tested by JUnit.",
+    "concurrencyScope": "Functional correctness: 20 requests at most; not JMeter/performance or exhaustive scheduling.",
+    "requestBodiesOrTokensRecorded": false
+  }
+}

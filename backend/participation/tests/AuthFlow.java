@@ -91,6 +91,8 @@ public class AuthFlow {
         check(confirmed.path("total").asInt() == 1 && confirmed.at("/items/0/id").asLong() == 501);
         JsonNode record = call(volunteer, mine + "/501", 200, null);
         check(record.path("minutes").asInt() == 60 && "CONFIRMED".equals(record.path("status").asText()));
+        check("绘本导读".equals(record.path("content").asText()));
+        check(record.required("handledAt").asText().endsWith("+08:00"));
         if ("1".equals(System.getenv("CHECK_STATS"))) {
             String admin = issue(1, UserRole.ADMIN, 0);
             var summary = call(admin, "statistics/dashboard", 200, null);
