@@ -37,7 +37,8 @@ def sql(statement, args=()):
 def call(user, path, expected, body=None, method="POST"):
     headers = {"Content-Type": "application/json"}
     if user:
-        claims = {"sub": str(user), "exp": int(time.time()) + 300, "tokenVersion": 0}
+        claims = {"sub": str(user), "iat": int(time.time()), "exp": int(time.time()) + 300,
+                  "iss": "yixing", "aud": "yixing-web", "ver": 0}
         headers["Authorization"] = "Bearer " + jwt.encode(claims, env["JWT_SECRET"], algorithm="HS256")
     client = HTTPConnection("127.0.0.1", int(env.get("API_PORT", 8080)), timeout=20)
     try:
@@ -276,6 +277,11 @@ def check_personal_and_roster(activity, rid, state, minutes=None):
         assert mine.get("content") is None
     else:
         assert mine["content"] == "绘本导读"
+    if env.get("CHECK_STATS") == "1":
+        timeline = get(11, "users/me/timeline")
+        entries = [(r["minutes"], r["content"]) for r in timeline["records"]["items"]
+                   if r["activityId"] == activity]
+        assert entries == ([(minutes, mine["content"])] if state == "CONFIRMED" else [])
     page = get(11, "users/me/registrations?status=" + state)
     assert [r for r in page["items"] if r["id"] == rid] == [mine]
     owner = 22 if activity == 102 else 21
@@ -305,6 +311,10 @@ def check_booking_lifecycle(rid):
 
 
 def functional():
+    for user, expected in [(None, 401), (21, 403), (12, 404)]:
+        call(user, "users/me/registrations/501", (expected,), method="GET")
+    call(11, "users/me/registrations/999999", (404,), method="GET")
+    assert all(row["id"] != 501 for row in get(12, "users/me/registrations")["items"])
     check_personal_and_roster(102, 501, "PENDING")
     if env.get("CHECK_STATS") == "1":
         check_statistics(False)

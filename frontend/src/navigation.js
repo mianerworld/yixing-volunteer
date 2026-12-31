@@ -26,7 +26,7 @@ export const pages = {
       icon: Calendar,
       hint: '寻找适合自己的公益活动',
       issue: 20,
-      component: () => import('./views/ParticipationView.vue'),
+      component: () => import('./views/ActivityBrowseView.vue'),
     },
     {
       path: 'registrations',
@@ -58,7 +58,7 @@ export const pages = {
       icon: User,
       hint: '维护个人资料与实名认证',
       issue: 14,
-      component: () => import('./views/VerificationView.vue'),
+      component: () => import('./views/ProfileView.vue'),
     },
   ],
   organization: [
@@ -69,6 +69,7 @@ export const pages = {
       icon: EditPen,
       hint: '创建、编辑和发布公益活动',
       issue: 18,
+      component: () => import('./views/ActivityManageView.vue'),
     },
     {
       path: 'registrations',
@@ -92,6 +93,7 @@ export const pages = {
       icon: DataAnalysis,
       hint: '了解本组织的服务成果',
       issue: 6,
+      component: () => import('./views/DashboardView.vue'),
     },
     {
       path: 'profile',
@@ -99,7 +101,7 @@ export const pages = {
       icon: OfficeBuilding,
       hint: '维护组织资料与认证材料',
       issue: 14,
-      component: () => import('./views/VerificationView.vue'),
+      component: () => import('./views/ProfileView.vue'),
     },
   ],
   admin: [
@@ -110,6 +112,7 @@ export const pages = {
       icon: Tickets,
       hint: '审核首次发布和活动修改',
       issue: 18,
+      component: () => import('./views/ActivityReviewView.vue'),
     },
     {
       path: 'verification',
@@ -119,13 +122,21 @@ export const pages = {
       issue: 12,
       component: () => import('./views/VerificationReviewView.vue'),
     },
-    { path: 'users', title: '用户管理', icon: User, hint: '管理用户状态和角色权限', issue: 13 },
+    {
+      path: 'users',
+      title: '用户管理',
+      icon: User,
+      hint: '管理用户状态和角色权限',
+      issue: 13,
+      component: () => import('./views/UserManagementView.vue'),
+    },
     {
       path: 'dashboard',
       title: '平台看板',
       icon: DataAnalysis,
       hint: '查看各组织的公益贡献',
       issue: 6,
+      component: () => import('./views/DashboardView.vue'),
     },
   ],
 }

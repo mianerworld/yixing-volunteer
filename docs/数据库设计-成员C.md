@@ -11,6 +11,8 @@ erDiagram
   user_account ||--o| volunteer_profile : "志愿者资料"
   user_account ||--o| organization_profile : "组织资料"
   user_account ||--o{ file_asset : "上传"
+  user_account ||--o{ user_role_change : "被变更角色"
+  user_account ||--o{ user_role_change : "管理员执行变更"
   file_asset o|--o| organization_profile : "证明"
   organization_profile ||--o{ activity : "主办"
   activity ||--o{ activity_version : "保存版本"
@@ -55,6 +57,7 @@ erDiagram
 | 8 | 图片引用 | activity_image | B 的介绍和总结用图 |
 | 9 | 报名 | registration | C 的参与关系与出勤结果 |
 | 10 | 服务记录 | service_record | C 确认写入，D 实时聚合 |
+| 11 | 角色变更归档 | user_role_change | A 的#13私有资料归档；新增设计待C专项复核 |
 
 ## 3.3 字段详细清单
 
@@ -289,11 +292,11 @@ A 实测组织 22 引用组织 21 的证明时触发外键错误 1452，组织 2
 
 2026-12-30，基于 main 的 `905ceb0` 复核 [#56](https://github.com/mianerworld/yixing-volunteer/pull/56) 引入的实名修订号。提交与审批事务都锁定目标账号。提交时在同一事务写资料、置为 PENDING 并递增修订号。审批要求状态仍为 PENDING 且修订号相同，过期决定返回 409。账号的 `token_version` 用于会话失效，和实名修订号分别维护。当前仅保存最新资料及退回原因，未提供完整审核历史。详见 [#12 说明](Issue12-实名认证实现与验证.md)。
 
-在两个独立的 MySQL 8.4.4 测试库核对以下路径。实际升级前先备份并确认缺少该字段，新库不要重复执行迁移。
+以下 10 表、73 列仅对应 `905ceb0`，在两个独立的 MySQL 8.4.4 测试库复验。当前结构包含下节的角色变更归档表。实际升级前先备份并确认缺少该字段，新库不要重复执行迁移。
 
 | 路径 | 操作 | 结果 |
 |---|---|---|
-| 新建库 | 执行 [01](../database/01_schema.sql) | 10 表、73 列 |
+| 新建库 | 执行 `git show 905ceb0:database/01_schema.sql` 导出的建表脚本 | 10 表、73 列 |
 | 已有库 | 使用 `git show d553291:database/01_schema.sql` 获取旧结构，导入 [02](../database/02_demo.sql) 虚构数据，再执行一次 [04](../database/04_verification_revision.sql) | 10 表、73 列，6 个账号原有字段值全部保留，修订号均为 0。4 条报名、2 条服务记录，共 210 分钟 |
 
 复验时在两库分别运行下方查询并逐行比较，结果一致。04 在表尾追加字段，01 将其放在实名状态之后，故按字段名比较。业务读写应显式指定列名。原 72 列记录对应升级前版本。
@@ -305,3 +308,24 @@ FROM information_schema.columns
 WHERE table_schema = DATABASE()
 ORDER BY table_name, column_name;
 ```
+
+### #13 角色变更归档补充，待成员 C 复核
+
+本分支在#12基础上新增user_role_change，空库01已包含，已有库由维护者备份检查后执行一次05；本轮随机MySQL空库实测11表82列，原有10表72列及#12的73列记录是历史版本，不改写历史结果
+
+| 字段 | 类型及约束 | 用途 |
+| --- | --- | --- |
+| id | BIGINT主键自增 | 归档编号 |
+| user_id | BIGINT非空，外键user_account.id | 被变更普通账号 |
+| changed_by | BIGINT非空，外键user_account.id | 操作管理员，角色由服务层校验 |
+| from_role / to_role | VARCHAR(20)非空 | CHECK限定两类普通角色且前后不同 |
+| previous_verification_status | VARCHAR(20)非空 | 原实名状态 |
+| previous_rejection_reason | VARCHAR(500)可空 | 原退回原因 |
+| previous_profile_json | MEDIUMTEXT非空 | 原角色资料、修订号、审核结果及proofId私有快照，无密码/联系方式/存储路径 |
+| changed_at | DATETIME(6)非空，默认CURRENT_TIMESTAMP(6) | 归档时间 |
+
+账号/编号联合索引idx_role_change_user；同一次角色变更中先锁定账号、检查最新业务关联，再归档、清空当前角色资料、更新角色/UNSUBMITTED、递增会话版本和实名修订号；事务失败时全部回滚，原证明文件和元数据保留且归属不变。报名写事务已有用户FOR SHARE，与变更FOR UPDATE互斥；READ_COMMITTED下取得锁后检查业务关联，外键继续兜底禁止破坏历史引用
+
+归档不提供HTTP读取/导出接口，私有性按核验材料保护，维护者仅按授权查库；该表只记录角色互转前快照，不替代完整实名审批历史。迁移、关联检查、锁顺序和保留策略尚待C评审，未代填已通过
+
+具体权限及实测见[Issue13说明](Issue13-用户管理实现与验证.md)及[AI记录](AI交互记录-成员A-Issue13.md)

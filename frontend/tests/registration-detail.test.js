@@ -1,10 +1,14 @@
-import { createSSRApp, effectScope, ssrContextKey } from 'vue'
+import { createSSRApp, effectScope, h, ssrContextKey } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ElMessage } from 'element-plus'
 import request from '../src/utils/request'
 import ParticipationView from '../src/views/ParticipationView.vue'
 
-vi.mock('element-plus', () => ({ ElMessage: { info: vi.fn() }, ElButton: {} }))
+vi.mock('element-plus', () => ({
+  ElMessage: { info: vi.fn() },
+  ElButton: (_, { slots }) => h('button', slots.default?.()),
+}))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ meta: { issue: 28 }, query: {}, fullPath: '/volunteer/registrations' }),
 }))
@@ -26,6 +30,39 @@ beforeEach(async () => {
   await vi.waitFor(() => expect(view.busy.value).toBe(false))
 })
 afterEach(() => scope.stop())
+
+it.each([
+  ['PENDING', '等待主办方确认出勤'],
+  ['ABSENT', '不累计服务时长'],
+  ['CONFIRMED', '本次计入服务时长 60 分钟'],
+])('报名详情 %s 直达对应活动，只有确认后显示服务内容和分钟数', async (status, hint) => {
+  const data = {
+    ...first,
+    status,
+    title: '陪伴阅读',
+    location: '阅览室',
+    registeredAt: '2026-12-01T10:00:00+08:00',
+    startTime: '2026-12-02T10:00:00+08:00',
+    endTime: '2026-12-02T11:00:00+08:00',
+    minutes: 60,
+    content: '绘本导读',
+  }
+  view.rows.value = [first]
+  request.get.mockResolvedValueOnce({ data })
+  await view.openDetail(first)
+  const app = createSSRApp({ ...ParticipationView, setup: () => view })
+  app.component('RouterLink', {
+    props: ['to'],
+    setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()),
+  })
+  const html = await renderToString(app)
+  expect(html).toContain('href="/volunteer/activities/102"')
+  expect(html).toContain('报名时间 2026-12-01 10:00')
+  expect(html).toContain('2026-12-02 10:00 至 2026-12-02 11:00 · 阅览室')
+  expect(html).toContain(hint)
+  expect(html.includes('绘本导读')).toBe(status === 'CONFIRMED')
+  expect(html.includes('60 分钟')).toBe(status === 'CONFIRMED')
+})
 
 it('按报名编号重读本人记录，确认后同步卡片和处理时间', async () => {
   const data = {

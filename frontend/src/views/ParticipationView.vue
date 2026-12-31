@@ -242,9 +242,7 @@ async function save(row) {
                 >
                   {{ detail?.id === r.id ? '收起详情' : '报名详情' }}
                 </ElButton>
-                <RouterLink
-                  :to="{ path: '/volunteer/activities', query: { activity: r.activityId } }"
-                >
+                <RouterLink :to="`/volunteer/activities/${r.activityId}`">
                   查看活动详情 →
                 </RouterLink>
               </div>
