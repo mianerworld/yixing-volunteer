@@ -19,7 +19,7 @@ def digest(path):
 
 def source_digest():
     paths = []
-    for directory in ("backend/src", "backend/participation/src", "frontend/src", "frontend/tests", "frontend/public", "deployment"):
+    for directory in ("backend/src", "backend/participation/src", "backend/tests", "frontend/src", "frontend/tests", "frontend/public", "deployment"):
         for path in (ROOT / directory).rglob("*"):
             relative = path.relative_to(ROOT)
             if path.is_file() and not {"target", "__pycache__"}.intersection(relative.parts):
@@ -53,11 +53,10 @@ def build(output):
     commands = [
         ("deployment-python", [sys.executable, "-B", "-m", "unittest", "discover", "-s",
                                "deployment/tests", "-p", "test_*.py", "-v"], ROOT),
-        ("account", ["mvn", "-B", "-f", "backend/pom.xml", "clean", "verify"], ROOT),
-        ("business", ["mvn", "-B", "-f", "backend/participation/pom.xml", "clean", "verify"], ROOT),
-        ("frontend-lint", ["npm", "run", "lint"], ROOT / "frontend"),
-        ("frontend-test", ["npm", "test"], ROOT / "frontend"),
-        ("frontend-build", ["npm", "run", "build"], ROOT / "frontend"),
+        ("quality-python", [sys.executable, "-B", "-m", "unittest", "discover", "-s",
+                            "backend/tests", "-p", "test_*.py", "-v"], ROOT),
+        ("core-quality", [sys.executable, "-B", "backend/tests/quality_check.py",
+                          "--output", str(output / "core-quality")], ROOT),
         ("distribution", ["mvn", "-B", "-f", "deployment/pom.xml", "clean", "verify"], ROOT),
     ]
     environment = os.environ.copy()
@@ -74,6 +73,10 @@ def build(output):
             report["commands"].append({"name": name, "exitCode": result.returncode})
             if result.returncode:
                 raise RuntimeError(f"{name} failed; see build-logs/{name}.log")
+        quality = json.loads((output / "core-quality/quality.json").read_text(encoding="utf-8"))
+        if not quality["passed"]:
+            raise RuntimeError("Core quality gates did not pass; refusing to package")
+        report["quality"] = {key: quality[key] for key in ("sourceSha256", "modules", "tests", "static")}
         if source_digest() != before:
             raise RuntimeError("Source changed during the build; rerun with a new output directory")
         jar = ROOT / "deployment/target/yixing.jar"

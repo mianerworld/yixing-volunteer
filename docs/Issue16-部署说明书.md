@@ -2,7 +2,7 @@
 
 **核心意思**：交付包内一个 `yixing.jar` 同时提供真实API前端、账号、活动、报名和统计；MySQL及上传目录外置，运行不需要Vite、Node、Maven或作者的other目录
 
-**当前范围**：PR #66 修订已同步 main `3de4b97`（含 #64 活动图片与总结）；#65 仍未合并，最终质量配置同步及复验待其合入；本次提供本机包验证，Windows 完整产包及另一成员换机仍须独立执行，不能代填通过
+**当前范围**：PR #66 已同步 main `f82917e`，包含 #64 活动图片与总结、#65 最终质量配置及最新报名/边界测试修订；本版产包强制执行统一四模块质量门槛，并为同一源码组合重新生成交付包；实际结果与摘要见部署验证记录；Windows 完整产包、另一成员换机、HTTPS、备份恢复及学生人工核验仍须独立执行，#16 保持开放
 
 #### 环境与交付内容
 
@@ -32,13 +32,13 @@ python3 -B deployment/build.py --output other/runtime/issue16/release-new
 
 `cd`切换工作目录；`npm ci`按锁文件安装前端依赖，不改锁文件；`python3`运行Python，`-B`避免产生字节码缓存；`--output`指定新的输出目录，已存在时拒绝覆盖
 
-构建入口先执行部署Python回归，再依次执行账号及业务工程的`clean verify`、前端lint/test、强制`VITE_AUTH_MODE=api`构建、交付工程`clean verify`；失败即停止，不把失败包标记为通过；每步输出在build-logs目录
+构建入口执行四个阶段：部署Python回归、#65质量Python回归、统一四模块质量检查、交付工程`clean verify`；统一质量入口内部重新执行账号/业务`clean verify`、前端测试、ESLint及强制`VITE_AUTH_MODE=api`构建，按JaCoCo的PACKAGE LINE计数核对A/B/C/D四模块均至少50%，同时验证覆盖率数据与报告实际存在；任一失败即停止，不生成通过包；阶段日志在build-logs目录，原始质量报告及JSON在core-quality目录，build-result.json同步保存四模块/测试/静态检查摘要
 
 `mvn -B -f 路径 clean verify`中，`-B`为非交互，`-f`选择工程POM，`clean`清理旧产物，`verify`执行编译测试、Checkstyle、JaCoCo及报告存在检查；新增适配器覆盖率门槛独立检查，不代替#15四核心模块结果
 
 Windows在同样的仓库根目录使用`python -B deployment/build.py --output other/runtime/issue16/release-new`，`python`为本机Python入口，其他参数含义相同；构建脚本通过PATH解析`mvn.cmd`和`npm.cmd`的绝对路径，POSIX解析`mvn`和`npm`，参数仍分别传递；无需关闭系统安全设置或授予符号链接权限，只有符号链接专项在确实不支持或无权限时明确显示跳过，其余测试继续执行
 
-成功生成`yixing.zip`、解包目录`yixing/`和`build-result.json`；只把ZIP发给换机组员，构建日志保留在本机供排错；构建入口只按白名单收录文件；源码摘要包含 frontend/index.html、frontend/public 的全部文件、源码、测试和构建配置，构建产物不参与摘要
+成功生成`yixing.zip`、解包目录`yixing/`和`build-result.json`；只把ZIP发给换机组员，构建日志保留在本机供排错；构建入口只按白名单收录文件；源码摘要包含 frontend/index.html、frontend/public 的全部文件、源码、测试和构建配置，包含backend/tests质量与安全回归脚本，构建产物不参与摘要
 
 #### 准备数据库与私有配置
 

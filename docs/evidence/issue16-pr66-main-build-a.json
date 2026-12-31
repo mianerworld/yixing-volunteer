@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "sourceSha256": "1c486698fa3537c8a5bb373c7c22b866f2d4ab252eee01460161ef4300083e53",
+  "commands": [
+    {
+      "name": "deployment-python",
+      "exitCode": 0
+    },
+    {
+      "name": "quality-python",
+      "exitCode": 0
+    },
+    {
+      "name": "core-quality",
+      "exitCode": 0
+    },
+    {
+      "name": "distribution",
+      "exitCode": 0
+    }
+  ],
+  "quality": {
+    "sourceSha256": "3ac18829a5b2c5c9c740c4fd7b4097fd5b790dc0939f854a7a95f4829a67bff4",
+    "modules": [
+      {
+        "module": "A-account",
+        "covered": 545,
+        "missed": 34,
+        "total": 579,
+        "linePercent": 94.13,
+        "minimumPercent": 50,
+        "passed": true,
+        "packages": [
+          {
+            "package": "cn/edu/hebut/yixing/verification",
+            "covered": 223,
+            "missed": 24
+          },
+          {
+            "package": "cn/edu/hebut/yixing/users",
+            "covered": 119,
+            "missed": 2
+          },
+          {
+            "package": "cn/edu/hebut/yixing/profile",
+            "covered": 41,
+            "missed": 0
+          },
+          {
+            "package": "cn/edu/hebut/yixing/auth",
+            "covered": 121,
+            "missed": 7
+          },
+          {
+            "package": "cn/edu/hebut/yixing/security",
+            "covered": 41,
+            "missed": 1
+          }
+        ]
+      },
+      {
+        "module": "B-activity",
+        "covered": 400,
+        "missed": 267,
+        "total": 667,
+        "linePercent": 59.97,
+        "minimumPercent": 50,
+        "passed": true,
+        "packages": [
+          {
+            "package": "cn/yixing/participation/activity",
+            "covered": 400,
+            "missed": 267
+          }
+        ]
+      },
+      {
+        "module": "C-participation",
+        "covered": 108,
+        "missed": 49,
+        "total": 157,
+        "linePercent": 68.79,
+        "minimumPercent": 50,
+        "passed": true,
+        "packages": [
+          {
+            "package": "cn/yixing/participation/controller",
+            "covered": 29,
+            "missed": 49
+          },
+          {
+            "package": "cn/yixing/participation/mapper",
+            "covered": 5,
+            "missed": 0
+          },
+          {
+            "package": "cn/yixing/participation/service",
+            "covered": 74,
+            "missed": 0
+          }
+        ]
+      },
+      {
+        "module": "D-statistics",
+        "covered": 114,
+        "missed": 7,
+        "total": 121,
+        "linePercent": 94.21,
+        "minimumPercent": 50,
+        "passed": true,
+        "packages": [
+          {
+            "package": "cn/yixing/participation/statistics",
+            "covered": 114,
+            "missed": 7
+          }
+        ]
+      }
+    ],
+    "tests": {
+      "primary": {
+        "tests": 59,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "business": {
+        "tests": 84,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "frontend": {
+        "numTotalTests": 125,
+        "numPassedTests": 125,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      }
+    },
+    "static": {
+      "primaryCheckstyle": {
+        "problems": 0
+      },
+      "businessCheckstyle": {
+        "problems": 0
+      },
+      "eslint": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  },
+  "jarSha256": "d7f3def022f2bc8c117a9aea07e641b81b5ad5b77a083c6f655d400e32e26048",
+  "zipSha256": "1c0f356caf392295a0f24b1943d2f21ce19522f59495f814850aecc405e2267c",
+  "revision": {
+    "main": "f82917e11d9181c9b5d982c033752a256cdd3374",
+    "verificationHead": "65ae3cc2c9eee8fc63dda748e1c728e0a34d9ab2",
+    "reviewedHead": "a1b5edda914fabbfc011f0ddde8aafd1590f3166",
+    "reviewId": 6568972376,
+    "scope": "Main integration plus final #65 quality gates; fresh release and MySQL verification",
+    "sourceState": "uncommitted build/docs changes at verification, mapped by sourceSha256",
+    "deploymentPythonTests": 8,
+    "qualityPythonTests": 9,
+    "optimizationSubprocessCases": 64,
+    "deploymentJUnit": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windowsExecuted": false,
+    "anotherMemberMachineExecuted": false,
+    "httpsExecuted": false,
+    "backupRestoreExecuted": false
+  }
+}
