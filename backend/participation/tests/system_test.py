@@ -246,8 +246,22 @@ def check_statistics(confirmed):
     assert dashboard["monthlyTrend"] == [{"month": month, "totalMinutes": total}]
     assert dashboard["categories"] == [{"category": "公益阅读", "totalMinutes": total}]
     assert dashboard["details"]["total"] == events and len(dashboard["details"]["items"]) == 1
-    assert get(21, "statistics/dashboard")["totalMinutes"] == 210
-    assert get(22, "statistics/dashboard")["totalMinutes"] == total - 210
+    # Compare the admin filter with each organization's own dashboard, including empty results.
+    for owner, metrics, rows in (
+        (21, (210, 2, 2, 1), [(101, 210)]),
+        (22, (60, 1, 1, 1) if confirmed else (0, 0, 0, 0), [(102, 60)] if confirmed else []),
+    ):
+        filtered = get(1, f"statistics/dashboard?organizationId={owner}")
+        scoped = get(owner, "statistics/dashboard")
+        for view in (filtered, scoped):
+            actual = (view["totalMinutes"], view["volunteerCount"],
+                      view["participationCount"], view["activityCount"])
+            assert actual == metrics, (owner, actual)
+            details = view["details"]
+            items = [(row["activityId"], row["totalMinutes"]) for row in details["items"]]
+            assert details["total"] == len(rows) and items == rows, (owner, details)
+        print(f"T06 confirmed={confirmed} admin filter + org {owner}: "
+              f"minutes/people/visits/events={metrics}, activity/minutes={rows} PASS")
     timeline = get(11, "users/me/timeline")
     assert (timeline["totalMinutes"], timeline["participationCount"]) == (total - 90, visits - 1)
     expected = [(102, 60, "绘本导读"), (101, 120, "图书归架")]
