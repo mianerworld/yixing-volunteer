@@ -30,6 +30,7 @@ it('keeps the B AUTH_TARGET pair without intercepting registration children', ()
   for (const path of [
     '/api/activities',
     '/api/users/me/registrations?page=1',
+    '/api/users/me/registrations/501',
     '/api/organization/activities',
     '/api/admin/activity-review-applications?status=PENDING',
     '/api/files/activity-images/1',
@@ -82,6 +83,7 @@ it.each(['PARTICIPATION_TARGET', 'AUTH_TARGET', 'single'])(
       const base = `http://127.0.0.1:${vite.httpServer.address().port}`
       const cases = [
         ['/api/users/me/registrations', 'participation'],
+        ['/api/users/me/registrations/501', 'participation'],
         ['/api/users/me/registrations?page=1&pageSize=20', 'participation'],
         ['/api/users/me/registrations?status=REGISTERED&page=2', 'participation'],
         ['/api/activities?keyword=test&page=1', 'participation'],

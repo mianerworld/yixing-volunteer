@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "sourceCommit": "bbc43f2d8aba5f1248be7e768dcbc2b499bf0641",
+  "sourcePath": "backend/participation/tests/issue18_acceptance_test.mjs",
+  "encoding": "UTF-8 without BOM",
+  "gitBlobLineEndings": "LF",
+  "gitBlobSha256": "ac08059a0e0c3ce038bc1285d8811010e89baf5416945509cecc3f7d400c3e28",
+  "executionConversion": {
+    "lineNumbering": "one-based",
+    "lfOnlyLineNumbers": [
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115
+    ],
+    "otherLines": "CRLF",
+    "totalLines": 159
+  },
+  "reconstructedExecutionSha256": "9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502",
+  "archivedExecutionSha256": "9f4b30bf09618a2f43193525cac638c6e5f9a5af72ff0628b6376e82eef20502",
+  "normalizedContentEqual": true,
+  "normalizedSha256": "ac08059a0e0c3ce038bc1285d8811010e89baf5416945509cecc3f7d400c3e28",
+  "httpEvidenceModified": false,
+  "mysqlHttpRerun": false
+}

@@ -1,0 +1,19 @@
+2026-12-31 09:38 Asia/Shanghai | deab9df + T06 check_statistics | selected output
+CHECK_BROWSE=1 CHECK_STATS=1 bash backend/participation/local.sh test
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+      Tests  118 passed (118)
+T06 confirmed=False admin filter + org 21: minutes/people/visits/events=(210, 2, 2, 1), activity/minutes=[(101, 210)] PASS
+T06 confirmed=False admin filter + org 22: minutes/people/visits/events=(0, 0, 0, 0), activity/minutes=[] PASS
+P04 HTTP: 210 min, 2 volunteers, 2 visits, 1 activities; timeline 120, rankings and scoped dashboards PASS
+T06 confirmed=True admin filter + org 21: minutes/people/visits/events=(210, 2, 2, 1), activity/minutes=[(101, 210)] PASS
+T06 confirmed=True admin filter + org 22: minutes/people/visits/events=(60, 1, 1, 1), activity/minutes=[(102, 60)] PASS
+P04 HTTP: 270 min, 2 volunteers, 3 visits, 2 activities; timeline 180, rankings and scoped dashboards PASS
+exit 0
+CHECK_BROWSE=1 CHECK_STATS=1 bash backend/participation/local.sh auth-test
+[INFO] Tests run: 76, Failures: 0, Errors: 0, Skipped: 0
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+#30 statistics: 270 min, 2 volunteers, 3 visits, 2 activities PASS
+exit 0

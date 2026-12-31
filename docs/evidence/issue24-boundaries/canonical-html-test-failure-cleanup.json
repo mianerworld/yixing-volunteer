@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-31T02:47:38.452Z",
+  "taskDatabaseAndUserRemoved": true,
+  "taskPortsClosed": {
+    "mysql": true,
+    "auth": true,
+    "business": true
+  },
+  "originalDataModified": false,
+  "errors": [
+    "Acceptance checks failed; see sanitized acceptance.json"
+  ]
+}

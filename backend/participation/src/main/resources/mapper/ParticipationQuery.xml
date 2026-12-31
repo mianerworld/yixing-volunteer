@@ -31,6 +31,9 @@
   </select>
   <select id="rows" resultType="map">
     SELECT r.id,r.activity_id AS activityId,v.title,v.location,
+      <if test="registration != null">
+        CONCAT(DATE_FORMAT(r.handled_at,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS handledAt,
+      </if>
       <if test="owner != null">p.real_name AS name,</if>
       CONCAT(DATE_FORMAT(v.start_time,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS startTime,
       CONCAT(DATE_FORMAT(v.end_time,'%Y-%m-%dT%H:%i:%s'),'+08:00') AS endTime,

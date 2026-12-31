@@ -1,0 +1,24 @@
+{
+  "taskPortsClosed": {
+    "mysql": true,
+    "auth": true,
+    "business": true
+  },
+  "requests": 781,
+  "includedMain": "668ccda79fa05237e9fbce2b713c07688158c1bf",
+  "invariants": 56,
+  "sourceCommit": "ff35bfd7d3a271dd79d9d52cb5db0bcc649959de",
+  "unitTests": 84,
+  "restartResult": "PASS",
+  "activityTotal": 667,
+  "checkedAt": "2026-12-31T03:07:43.2063212Z",
+  "httpResult": "PASS",
+  "activityPercent": 59.97,
+  "protectedMuseFilesUnchanged": true,
+  "humanTrial": "NOT_RUN",
+  "privateDatabaseAndUserRemoved": true,
+  "checkstyleViolations": 0,
+  "activityCovered": 400,
+  "cases": 21,
+  "frontendRerun": false
+}

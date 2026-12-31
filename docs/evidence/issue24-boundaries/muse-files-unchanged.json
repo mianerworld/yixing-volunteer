@@ -1,0 +1,22 @@
+[
+  {
+    "Path": "D:\\Codex\\yixing-issue23-prep\\claude-run\\2026-12-31T02-04-36-471Z\\report-baseline-filled.md",
+    "Hash": "3761652A6965CDEBE3AEB2A2AB260E37AF9B3EEBB881F8E82A72A494A49625E4"
+  },
+  {
+    "Path": "D:\\Codex\\yixing-issue23-prep\\claude-run\\2026-12-31T02-04-36-471Z\\results-baseline-filled.csv",
+    "Hash": "2F555E9E271CE497B9758AE229EE55720BBB6E205931EA84D8EEF256ADB220D1"
+  },
+  {
+    "Path": "D:\\Codex\\yixing-issue23-prep\\freeze-baseline.json",
+    "Hash": "86058FD8F65C2941205B952414314E80A16A29D91A3E3AB360DA832D350F634E"
+  },
+  {
+    "Path": "D:\\Codex\\yixing-issue23-prep\\templates\\report.md",
+    "Hash": "62B71783AE177500509CDE7F5DB690360ACB80D6198726B3A737F134F694FF55"
+  },
+  {
+    "Path": "D:\\Codex\\yixing-issue23-prep\\templates\\results.csv",
+    "Hash": "42E5A67A255EB051454552997D27C2D4BC37696E9345BECE6F50C987E77EDA45"
+  }
+]

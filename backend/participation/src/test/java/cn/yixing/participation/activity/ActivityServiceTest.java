@@ -162,6 +162,22 @@ class ActivityServiceTest {
     }
 
     @Test
+    void rejectingFirstApplicationReturnsNoEffectiveVersion() {
+        when(db.applicationActivity(801)).thenReturn(101L);
+        when(db.event(101, true)).thenReturn(new Event(101, 21, 0, null, null));
+        when(db.application(801, true)).thenReturn(new Application(801, 101, 1002,
+                "PENDING", deadline, null, null, null));
+        when(db.version(1002)).thenReturn(version(1002, 1, null, "FROZEN", 50, start, end));
+        when(db.decide(801, "REJECTED", 1, "请补充介绍")).thenReturn(1);
+        var result = service.decide(admin, 801,
+                new ActivityService.Decision(1002L, null, "REJECTED", "请补充介绍"), true);
+        assertEquals("REJECTED", result.status());
+        assertNull(result.effectiveVersionId());
+        assertEquals(0, result.registeredCount());
+        verify(db, never()).publish(org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong());
+    }
+    @Test
     void firstSubmissionCannotPassDeadline() {
         when(db.event(101, true)).thenReturn(new Event(101, 21, 0, null, 1002L));
         when(db.version(1002)).thenReturn(version(1002, 1, null, "DRAFT", 35, start, end));
