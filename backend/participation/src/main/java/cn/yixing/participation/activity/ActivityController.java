@@ -92,6 +92,14 @@ public class ActivityController {
         return Api.ok(result);
     }
 
+    public record SummaryInput(String contentHtml) {}
+
+    @org.springframework.web.bind.annotation.PutMapping("/activities/{id}/summary")
+    public Api summary(@AuthenticationPrincipal Jwt jwt, @PathVariable long id,
+                       @RequestBody SummaryInput input) {
+        return Api.ok(service.saveSummary(ParticipationController.identity(jwt), valid(id), input.contentHtml()));
+    }
+
     @GetMapping("/activities/{id}")
     public Api published(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
         return Api.ok(browse.detail(jwt == null ? null : ParticipationController.identity(jwt), valid(id)));

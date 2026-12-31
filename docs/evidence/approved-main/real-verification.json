@@ -1,0 +1,458 @@
+{
+  "testedAt": "2026-12-30T15:33:41.152Z",
+  "mysqlVersion": "8.0.46",
+  "database": "yixing_rv_553d3dff_test",
+  "requestCount": 71,
+  "checks": [
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "admin/verifications",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "files/proofs",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "files/proofs",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "files/proofs",
+      "method": "POST",
+      "expected": 415,
+      "actual": 415
+    },
+    {
+      "path": "files/proofs/7",
+      "method": "GET",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "path": "files/proofs/7",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "files/proofs/7",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "files/proofs/7",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "files/activity-images/7",
+      "method": "GET",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "admin/verifications?status=PENDING&role=ORGANIZATION&page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "PATCH",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "PATCH",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "users/me",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "files/activity-images",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/7",
+      "method": "GET",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "activities/7/review-applications",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "admin/activity-review-applications/5",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/activity-review-applications/5/decision",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "files/activity-images/8",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities/7/registrations",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/7/registrations",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "admin/users/15/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "admin/users/15/verification",
+      "method": "PATCH",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "admin/users/15/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities/7/registrations",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/7/registrations",
+      "method": "POST",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "path": "users/me/registrations?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities/7",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/8",
+      "method": "GET",
+      "expected": 404,
+      "actual": 404
+    },
+    {
+      "path": "activities/8/review-applications",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "admin/activity-review-applications/6",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/activity-review-applications/6/decision",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "users/me/verification",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "organization/activities?page=1",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "activities/8/registrations",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "path": "users/me/registrations?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/14/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "admin/users/15/verification",
+      "method": "PATCH",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "activities",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "activities/8/registrations",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "users/me/registrations?page=1&pageSize=20",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "path": "auth/register",
+      "method": "POST",
+      "expected": 201,
+      "actual": 201
+    }
+  ],
+  "flow": [
+    "两类真实注册UNSUBMITTED，无实名档案；未通过组织发布403，普通账号访问实名管理403",
+    "组织证明私有上传/逐次鉴权；真实提交→退回→查看原因→修改重提→批准，旧revision和重复审批409",
+    "通过组织真实图文发布审核；志愿者提交→退回→重提→通过后报名201，未通过403，分页本人记录与公开余量一致",
+    "已通过资料修改再次PENDING时发布/报名即时403；已有报名保留，管理员再次批准后同一登录令牌恢复业务权限"
+  ],
+  "result": "PASS",
+  "verificationStateChanges": "Only real submit/decision HTTP endpoints; no SQL changes to verification_status, revision or profiles.",
+  "bootstrap": "One newly registered account made ADMIN by isolated setup SQL only; not an admin-management implementation.",
+  "fixtures": {
+    "users": {
+      "admin": 13,
+      "org": 14,
+      "vol": 15,
+      "other": 16,
+      "ui_org": 17,
+      "ui_vol": 18
+    },
+    "activities": [
+      7,
+      8
+    ]
+  },
+  "scope": "A authentication/verification + C/B business JARs through actual Vite proxy; no participation-demo; not single-JAR deployment or MySQL8.4 validation."
+}
