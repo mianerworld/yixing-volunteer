@@ -1,0 +1,7 @@
+{
+  "positive": "PASS",
+  "tamperedLineEndingRejected": true,
+  "negativeExitCode": 1,
+  "mysqlOrBrowserRerun": false,
+  "originalHttpModified": false
+}

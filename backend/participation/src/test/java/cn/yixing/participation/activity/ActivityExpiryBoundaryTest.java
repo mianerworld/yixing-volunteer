@@ -60,4 +60,18 @@ class ActivityExpiryBoundaryTest {
         verify(db).expire(801);
         verify(db, never()).publish(101, 1002);
     }
+    @Test
+    void firstApplicationOneMicrosecondBeforeDeadlineStaysPending() {
+        given(boundary.minusNanos(1000), boundary, boundary.plusHours(2), null);
+        expiry.expire(101);
+        verify(db, never()).expire(801);
+    }
+
+    @Test
+    void reviewOneMicrosecondAfterOriginalEndExpires() {
+        given(boundary.plusNanos(1000), boundary, boundary.plusHours(2), 1001L);
+        expiry.expire(101);
+        verify(db).expire(801);
+        verify(db, never()).publish(101, 1002);
+    }
 }

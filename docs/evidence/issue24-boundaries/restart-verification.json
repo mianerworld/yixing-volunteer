@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-31T02:49:41.227Z",
+  "result": "PASS",
+  "sameDatabaseAndImageDirectory": true,
+  "activityId": 28,
+  "summaryIdentical": true,
+  "imageBytesSha256Identical": true,
+  "oldBusinessPid": 37204,
+  "newBusinessPid": 25508,
+  "browserAndHumanTrial": false
+}
