@@ -60,3 +60,15 @@
 | 验证策略 | 未改业务源码，复用已执行通过的最终包证据；本轮复查指纹、格式与原文件保护，不伪称重新运行全部测试 |
 | PR与评审计划 | 目标main；主审D mianerworld，专项B jiaxinwei39-a11y和C OrangeTrees-Code；说明#64/#65及组员换机仍待完成，不添加关闭#16指令；创建及推送实际结果待后续记录 |
 | 责任边界 | 用户已授权提交发布；学生理解与人工验证、组员复核和换机结果不由AI代填 |
+
+#### A-063 PR #66 实际发布与评审邀请
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 实现提交与推送 | 2da045fc0a66ff5d5653e240b1a8ae4983a351b6，24个#16文件；成功推送origin/feature/issue-16-deployment并设置同名跟踪分支 |
+| 创建渠道与真实失败 | GitHub插件创建PR返回403 Resource not accessible by integration；按chrome:control-chrome技能复用已登录Chrome标签页创建成功；插件补邀B同样403，改用Chrome Reviewers菜单成功；未修改连接器权限、账号或认证设置 |
+| PR状态 | https://github.com/mianerworld/yixing-volunteer/pull/66 ，base main，head feature/issue-16-deployment，open且draft=false，已关联本对话 |
+| 实际邀请 | REST核对requested_reviewers为mianerworld（D主审）、OrangeTrees-Code（C专项）、jiaxinwei39-a11y（B专项）；邀请不等于批准，未代填组员复核 |
+| 已披露范围 | 正文附源码/文档、真实测试结果及#64/#65依赖；不使用关闭#16关键词；另一成员换机及学生理解责任仍待实际核验 |
+| 证据版本 | 验收包仍保留开发当时基线4cbb3f4及真实JAR/ZIP摘要；源码指纹与实现提交一致，不把旧包元数据改成新提交；本次仅更新发布记录，不冒充重新构建 |
+| 提交隔离 | 原五份未提交文件及.gitignore暂存状态保持，other/ZIP/私有配置未提交；本条与验证记录、证据发布字段另行提交推送至同一PR |

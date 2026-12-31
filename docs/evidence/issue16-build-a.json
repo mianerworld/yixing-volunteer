@@ -81,5 +81,25 @@
     "PR #65 final quality changes",
     "Another member actual second-machine deployment",
     "Student manual understanding and verification"
-  ]
+  ],
+  "publication": {
+    "implementationCommit": "2da045fc0a66ff5d5653e240b1a8ae4983a351b6",
+    "branch": "feature/issue-16-deployment",
+    "branchPushed": true,
+    "prNumber": 66,
+    "prUrl": "https://github.com/mianerworld/yixing-volunteer/pull/66",
+    "base": "main",
+    "state": "open",
+    "draft": false,
+    "creationMethod": "Chrome GitHub web UI after connector 403",
+    "requestedReviewers": [
+      "mianerworld",
+      "OrangeTrees-Code",
+      "jiaxinwei39-a11y"
+    ],
+    "approvalsVerified": false,
+    "issueClosed": false,
+    "manualAcceptance": "pending",
+    "artifactMetadata": "Unchanged development-package baseline; source fingerprint matches implementation commit"
+  }
 }
