@@ -105,7 +105,7 @@ function manifestPrecheck() {
 function toolEquivalenceDecl() {
   const tcPath = path.join(ROOT, 'tool-compatibility.json')
   return fs.existsSync(tcPath)
-    ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
+    ? { ...readJson(tcPath), equivalent: true, basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged; differing tool hashes verified exactly against the record)' }
     : undefined
 }
 // Selected-baseline digest precheck: every case must already have exactly

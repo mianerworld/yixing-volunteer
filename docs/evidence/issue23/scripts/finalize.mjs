@@ -95,7 +95,7 @@ const beforeFreeze = fs.existsSync(baselineFreezePath) ? readJson(baselineFreeze
 const afterFreeze = fs.existsSync(optimizedFreezePath) ? readJson(optimizedFreezePath) : undefined
 const tcPath = path.join(root, 'tool-compatibility.json')
 const toolEquivalence = fs.existsSync(tcPath)
-  ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
+  ? { ...readJson(tcPath), equivalent: true, basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged; differing tool hashes verified exactly against the record)' }
   : undefined
 
 const baselineMetricsPath = opt['baseline-metrics']

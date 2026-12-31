@@ -7,7 +7,9 @@
 // carry the measurement-only digest. compareSummaries/finalize must accept
 // the pair by field-by-field measurement-parameter equivalence from the
 // freeze configs (retaining both real digests), and must refuse when a
-// measurement parameter (here measureSeconds) differs.
+// measurement parameter (here measureSeconds) differs, when a summary's
+// digests/data do not bind to its own freeze, or when a differing tool
+// hash pair is not the exact pair registered in tool-compatibility.json.
 //
 //   node docs/evidence/issue23/scripts/regression-refreeze.mjs
 // Also run by `perf.mjs check`.
@@ -16,7 +18,7 @@ import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { ROOT, CASES, readJson, refrozenFreeze, compareSummaries, formatCsv, metrics } from './lib.mjs'
+import { ROOT, CASES, readJson, refrozenFreeze, compareSummaries, formatCsv, metrics, toolSha256 } from './lib.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'issue23-refreeze-regression-'))
 try {
@@ -29,8 +31,7 @@ try {
   const refrozenPath = path.join(tmp, 'freeze-refrozen.json')
   fs.writeFileSync(refrozenPath, JSON.stringify(refrozen, null, 2) + '\n')
   const tc = readJson(path.join(ROOT, 'tool-compatibility.json'))
-  const toolEquivalence = { equivalent: true,
-    differingFiles: tc.tools.filter(t => !t.match).map(t => t.file),
+  const toolEquivalence = { ...tc, equivalent: true,
     basis: 'declared in tool-compatibility.json' }
 
   // Synthetic raw samples: 10 in-window rows per case.
@@ -115,18 +116,68 @@ try {
   bad.config.timing.measureSeconds += 1
   const badPath = path.join(tmp, 'freeze-bad.json')
   fs.writeFileSync(badPath, JSON.stringify(bad, null, 2) + '\n')
+  // Refused either by freeze internal-consistency binding (digest no
+  // longer recomputes from the tampered config) or parameter comparison.
   assert.throws(() => compareSummaries(baselineCases[0], completed[0].summary,
     { beforeFreeze: baselineFreeze, afterFreeze: bad, toolEquivalence }),
-    /measurement protocol parameters/)
+    /measurement protocol parameters|does not recompute from its config/)
   fs.rmSync(outDir, { recursive: true, force: true })
   const refused = runFinalize(badPath)
   assert.notEqual(refused.status, 0, 'finalize must refuse mismatched measurement parameters')
-  assert.match(refused.stderr + refused.stdout, /measurement protocol parameters/)
+  assert.match(refused.stderr + refused.stdout, /measurement protocol parameters|does not recompute from its config/)
+
+  // Negative: summary digests that do not belong to the supplied freeze
+  // must be refused by per-side binding, even with legal freezes and
+  // mutually agreeing summaries.
+  const bogus = '0'.repeat(64)
+  const tamperedAfter = { ...completed[0].summary, protocolSha256: bogus,
+    measurementProtocolSha256: bogus, toolSha256: bogus }
+  assert.throws(() => compareSummaries(baselineCases[0], tamperedAfter,
+    { beforeFreeze: baselineFreeze, afterFreeze: refrozen, toolEquivalence }),
+    /summary\/freeze binding/)
+  const tamperedBefore = { ...baselineCases[0], dataSha256: bogus }
+  const tamperedAfterData = { ...completed[0].summary, dataSha256: bogus }
+  assert.throws(() => compareSummaries(tamperedBefore, tamperedAfterData,
+    { beforeFreeze: baselineFreeze, afterFreeze: refrozen, toolEquivalence }),
+    /summary\/freeze binding/)
+  // finalize shares the same entry point: tamper both sides' dataSha256
+  // on disk (summaries agree with each other, not with their freezes).
+  const tamperedMetrics = path.join(tmp, 'baseline-metrics-tampered.json')
+  fs.writeFileSync(tamperedMetrics, JSON.stringify(
+    { cases: baselineCases.map(c => ({ ...c, dataSha256: bogus })) }, null, 2) + '\n')
+  for (const done of completed) {
+    const file = path.join(done.evidenceDir, 'summary.json')
+    const saved = readJson(file); saved.dataSha256 = bogus
+    fs.writeFileSync(file, JSON.stringify(saved, null, 2) + '\n')
+  }
+  fs.rmSync(outDir, { recursive: true, force: true })
+  const bindingRefused = spawnSync(process.execPath, [
+    path.join(ROOT, 'scripts', 'finalize.mjs'), '--campaign', campaign,
+    '--baseline-metrics', tamperedMetrics, '--baseline-results', baselineResults,
+    '--baseline-freeze', path.join(ROOT, 'freeze-baseline.json'),
+    '--freeze', refrozenPath, '--manifest', manifest, '--out-dir', outDir
+  ], { encoding: 'utf8' })
+  assert.notEqual(bindingRefused.status, 0,
+    'finalize must refuse summaries not bound to their freezes')
+  assert.match(bindingRefused.stderr + bindingRefused.stdout, /summary\/freeze binding/)
+
+  // Negative: an unregistered tool-hash combination must be refused even
+  // when toolSha256 is recomputed and the summary is rebound to match.
+  const unregistered = JSON.parse(JSON.stringify(refrozen))
+  unregistered.toolHashes['scripts/perf.mjs'] = 'f'.repeat(64)
+  unregistered.toolSha256 = toolSha256(unregistered.toolHashes)
+  const reboundAfter = { ...completed[0].summary, dataSha256: refrozen.dataSha256,
+    toolSha256: unregistered.toolSha256 }
+  assert.throws(() => compareSummaries(baselineCases[0], reboundAfter,
+    { beforeFreeze: baselineFreeze, afterFreeze: unregistered, toolEquivalence }),
+    /not registered in tool-compatibility record/)
 
   console.log(JSON.stringify({ status: 'REFREEZE_REGRESSION_PASS',
     cases: 6, baselineHistoricalProtocolSha256: baselineFreeze.protocolSha256,
     optimizedMeasurementProtocolSha256: refrozen.measurementProtocolSha256,
-    negativeCase: 'measureSeconds+1 refused by compareSummaries and finalize' }))
+    negativeCases: ['measureSeconds+1 refused by compareSummaries and finalize',
+      'summary digest/data mismatch vs its freeze refused (compareSummaries and finalize)',
+      'unregistered tool-hash combination refused despite recomputed toolSha256'] }))
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }

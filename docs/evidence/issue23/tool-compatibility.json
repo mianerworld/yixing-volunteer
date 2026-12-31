@@ -38,14 +38,14 @@
     {
       "file": "scripts/lib.mjs",
       "historicalSha256": "334d943e933cffcf1a029c46e3bdd0077b53096985184ffdbc9355a5363f6984",
-      "currentSha256": "df307d95ed6c481bb82c0f5cd06a3ddb16f37221e914f073f1cdb2c05f137f3c",
+      "currentSha256": "87f1eb7e19266d0581f915f538a31f2d2af84001ad317207d8f8fa784bce23f0",
       "match": false,
-      "note": "measurement/tool digest split and comparability validation added after the freeze; metrics() computation unchanged"
+      "note": "measurement/tool digest split, comparability validation, per-side summary/freeze binding and exact registered tool-hash verification added after the freeze; metrics() computation unchanged"
     },
     {
       "file": "scripts/perf.mjs",
       "historicalSha256": "952c92314927b113ef0b61f309d8add6fd298eb852199d137a802c2a006b6463",
-      "currentSha256": "7ed42f688a5e58184a52c7ac3b41932ad6c52b66d54879f8fc78409746f921a1",
+      "currentSha256": "56c011332e39294166976c826a2d497dc74a5851546f4506093f5f73deca66e4",
       "match": false,
       "note": "rewritten for desensitization/parameterization after the freeze, then measurement/tool digest split; measurement logic unchanged"
     },
@@ -59,16 +59,16 @@
     {
       "file": "scripts/run-campaign.mjs",
       "historicalSha256": null,
-      "currentSha256": "47d8092d41b277561e1bc9fa7643db63c8dfc08efec39a7a41b58d8c1e210a70",
+      "currentSha256": "253d5477686db37d0bb9787b628b6fbd9a1879d2452374dfccaa216d5e709ed5",
       "match": false,
-      "note": "not part of the historical tool freeze; refreeze writes measurement-only protocol digest; baseline comparability preflight runs before any login/load"
+      "note": "not part of the historical tool freeze; refreeze writes measurement-only protocol digest; baseline comparability preflight (incl. summary/freeze binding) runs before any login/load; full compatibility record passed for exact hash verification"
     },
     {
       "file": "scripts/finalize.mjs",
       "historicalSha256": null,
-      "currentSha256": "88c1dd755d128e837c2535900790c5517ea43573870d9c8f2873d1dd4d321644",
+      "currentSha256": "028253ca3cab914e9b0615d79d04388cc8b0063d0188453aed69e94c05eb5553",
       "match": false,
-      "note": "not part of the historical tool freeze; comparability validation added"
+      "note": "not part of the historical tool freeze; comparability validation incl. per-side summary/freeze binding; full compatibility record passed for exact hash verification"
     },
     {
       "file": "scripts/lab/lib.mjs",
@@ -87,9 +87,9 @@
     {
       "file": "scripts/regression-refreeze.mjs",
       "historicalSha256": null,
-      "currentSha256": "b4d5f8a14534da7491445079783e2f99c6e04accca8c043be36f14aaf53ea5ed",
+      "currentSha256": "0110ec78a8cde75a4677f09ad7bd057f64d73c0b2ad1215662e3c61b33e7b68f",
       "match": false,
-      "note": "not part of the historical tool freeze; synthetic refreeze-to-finalize regression"
+      "note": "not part of the historical tool freeze; synthetic refreeze-to-finalize regression incl. summary/freeze binding and unregistered tool-hash negatives"
     }
   ],
   "modes": {
@@ -113,11 +113,11 @@
     "historical": "legacy protocolSha256 embeds tool hashes (planSha256) plus measurement fields; historical freeze/summary values are preserved unchanged",
     "measurementProtocolSha256": "measurement-v1 digest over cases/targets, timing, expected fixture, dataset counts and normalized runtime environment only; no tool file hashes",
     "toolSha256": "digest of per-file toolHashes, recorded separately in refrozen freezes and new summaries",
-    "comparison": "compareSummaries/finalize compare measurement parameters field-by-field from both freeze configs, require identical dataSha256/baselineCommit, require metric-impacting tool files (plans/*.jmx, plans/*.groovy, config/results.properties) unchanged, and require any other tool difference to be declared here; both real digests are retained in outputs. A measurement-parameter mismatch is refused.",
+    "comparison": "compareSummaries/finalize first bind each summary to its own freeze (dataSha256, baseline/execution commit, protocol/measurement/historical/tool digests verified for fields the summary carries; historical missing fields reported, freeze digests recomputed from config/toolHashes), then compare measurement parameters field-by-field from both freeze configs, require identical freeze dataSha256/baselineCommit, require metric-impacting tool files (plans/*.jmx, plans/*.groovy, config/results.properties) unchanged, and require every other differing tool file's before/after SHA-256 pair to exactly match the historical/current pair registered here (unregistered combinations refused even if toolSha256 is recomputed); both real digests are retained in outputs. A measurement-parameter mismatch is refused.",
     "paths": [
       "same current tools rerun both rounds (both freezes measurement-v1, identical tool hashes)",
       "new tools vs historical baseline (refreeze optimized, compare by parameter equivalence + declared tool equivalence)"
     ],
-    "regression": "node docs/evidence/issue23/scripts/regression-refreeze.mjs (also run by perf.mjs check): synthetic refreeze -> new results -> finalize succeeds; measureSeconds+1 is refused"
+    "regression": "node docs/evidence/issue23/scripts/regression-refreeze.mjs (also run by perf.mjs check): synthetic refreeze -> new results -> finalize succeeds; measureSeconds+1, summary/freeze digest-or-data mismatch, and unregistered tool-hash combination are refused"
   }
 }

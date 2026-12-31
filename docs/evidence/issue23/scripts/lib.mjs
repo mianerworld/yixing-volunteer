@@ -54,8 +54,49 @@ export function refrozenFreeze(freezeDoc){
  next.refreezeNote='Current committed tools re-frozen for a new execution; historical freeze files are unchanged. protocolSha256 is now the measurement-only digest (measurement-v1, no tool hashes); tool identity is toolSha256/toolHashes; historicalProtocolSha256 preserves the original legacy digest.'
  return next
 }
+// Bind one summary to its own freeze before any cross-round equivalence
+// judgement. Fields the summary actually carries must match the freeze;
+// fields historical records genuinely lack (measurementProtocolSha256 /
+// historicalProtocolSha256 / toolSha256 on legacy summaries) are skipped
+// and reported as missing, never invented. The freeze itself is also
+// checked for internal consistency (digests recomputed from its config
+// and toolHashes), so a summary cannot be bound to a doctored freeze by
+// editing only the summary side.
+export function bindSummaryToFreeze(summary,freeze,side){
+ if(!freeze)return {side,bound:false,checkedFields:[],missingFields:[],basis:'no freeze supplied for this side'}
+ const digests=freezeDigests(freeze)
+ if(freeze.config){
+  const measurement=measurementProtocolSha256(freeze.config)
+  if(freeze.measurementProtocolSha256)assert.equal(freeze.measurementProtocolSha256,measurement,side+' freeze measurementProtocolSha256 does not recompute from its config')
+  if(freeze.protocolVersion===MEASUREMENT_PROTOCOL_VERSION)assert.equal(freeze.protocolSha256,measurement,side+' freeze protocolSha256 is not the measurement-v1 digest of its config')
+  else if(freeze.protocolSha256)assert.equal(freeze.protocolSha256,sha(canonical(legacyProtocol(freeze.config,freeze.toolHashes||{}))),side+' freeze legacy protocolSha256 does not recompute from its config and toolHashes')
+ }
+ if(freeze.toolSha256&&freeze.toolHashes)assert.equal(toolSha256(freeze.toolHashes),freeze.toolSha256,side+' freeze toolSha256 does not recompute from its toolHashes')
+ const expected={phase:freeze.phase,dataSha256:freeze.dataSha256,baselineCommit:freeze.baselineCommit,
+  commit:freeze.commit,protocolSha256:freeze.protocolSha256,
+  measurementProtocolSha256:digests.measurementProtocolSha256,
+  historicalProtocolSha256:digests.historicalProtocolSha256,
+  toolSha256:digests.toolSha256}
+ const checkedFields=[],missingFields=[]
+ for(const[k,want]of Object.entries(expected)){
+  const got=summary?.[k]
+  if(got===undefined||got===null){missingFields.push(k);continue}
+  assert.equal(got,want,side+' summary '+k+' does not match its freeze (summary/freeze binding): summary='+got+' freeze='+want)
+  checkedFields.push(k)
+ }
+ return {side,bound:true,checkedFields,missingFields,
+  basis:'summary fields present on this side verified against its freeze; absent historical fields listed in missingFields'}
+}
 export function validateComparability(before,after,context={}){
  const bf=context.beforeFreeze,af=context.afterFreeze
+ // Per-side binding first: a summary whose digests/data/commits do not
+ // belong to the supplied freeze is refused even if the two summaries
+ // agree with each other and the two freeze configs are equivalent.
+ const summaryBinding=[bindSummaryToFreeze(before,bf,'baseline'),bindSummaryToFreeze(after,af,'optimized')]
+ if(bf&&af){
+  assert.equal(bf.dataSha256,af.dataSha256,'Before/after mismatch: freeze dataSha256')
+  assert.equal(bf.baselineCommit,af.baselineCommit,'Before/after mismatch: freeze baselineCommit')
+ }
  const beforeDigests=bf?freezeDigests(bf):null,afterDigests=af?freezeDigests(af):null
  let measurementEqual=false,basis=null
  if(bf&&af){
@@ -77,11 +118,29 @@ export function validateComparability(before,after,context={}){
    assert.deepEqual(impactful,[],'Before/after mismatch: metric-impacting tool files differ: '+impactful.join(', '))
    const declared=context.toolEquivalence
    assert.ok(declared?.equivalent===true,'Before/after mismatch: tool files differ ('+differing.join(', ')+') without a declared equivalence record')
-   for(const f of differing)assert.ok((declared.differingFiles||[]).includes(f),'Tool difference not declared equivalent: '+f)
-   toolEquivalence={equivalent:true,basis:declared.basis||'declared in tool-compatibility.json',differingFiles:differing}
+   // Exact-hash check against the full compatibility record, not just
+   // the file name: each differing file's before/after SHA-256 pair must
+   // be the registered historical/current pair. An unregistered digest
+   // combination is refused even if toolSha256 was recomputed to match.
+   const recordTools=declared.tools||declared.record?.tools
+   assert.ok(Array.isArray(recordTools),'Tool equivalence declaration must carry the full tool-compatibility record (tools with historical/current SHA-256), not only file names')
+   const verified=[]
+   for(const f of differing){
+    const entry=recordTools.find(t=>t.file===f)
+    assert.ok(entry,'Tool difference not declared equivalent: '+f)
+    const beforeHash=bf.toolHashes?.[f],afterHash=af.toolHashes?.[f]
+    const registered=(beforeHash===entry.historicalSha256&&afterHash===entry.currentSha256)||
+      (beforeHash===entry.currentSha256&&afterHash===entry.historicalSha256)
+    assert.ok(registered,'Tool hash combination not registered in tool-compatibility record: '+f+
+     ' before='+beforeHash+' after='+afterHash+
+     ' registered historical='+entry.historicalSha256+' current='+entry.currentSha256)
+    verified.push({file:f,beforeSha256:beforeHash,afterSha256:afterHash,
+     historicalSha256:entry.historicalSha256,currentSha256:entry.currentSha256})
+   }
+   toolEquivalence={equivalent:true,basis:declared.basis||'declared in tool-compatibility.json',differingFiles:differing,verifiedHashes:verified}
   }
  }
- return {measurementProtocolEqual:measurementEqual,measurementBasis:basis,
+ return {measurementProtocolEqual:measurementEqual,measurementBasis:basis,summaryBinding,
   measurementProtocolSha256:afterDigests?.measurementProtocolSha256||after.measurementProtocolSha256||beforeDigests?.measurementProtocolSha256||before.measurementProtocolSha256||null,
   baselineProtocolSha256:before.protocolSha256,optimizedProtocolSha256:after.protocolSha256,
   baselineHistoricalProtocolSha256:beforeDigests?.historicalProtocolSha256||before.historicalProtocolSha256||before.protocolSha256,
