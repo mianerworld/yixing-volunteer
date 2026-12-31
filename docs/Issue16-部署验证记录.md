@@ -28,7 +28,7 @@
 
 **脱敏证据**：[构建](evidence/issue16-pr66-build-a.json)、[普通运行](evidence/issue16-pr66-normal-a.json)、[优化运行](evidence/issue16-pr66-optimized-a.json)、[优化故障](evidence/issue16-pr66-negative-a.json)、[双实例错配](evidence/issue16-pr66-database-mismatch-a.json)
 
-**评审复核**：已读取C新增旧提交复审6568852692，无新增问题；修订推送及逐项回复结果后续据实追加，不代填评审人批准或代为解决其讨论
+**评审复核**：已读取C新增旧提交复审6568852692，无新增问题；修订提交4d7bf27已推送，7项原讨论均逐项回复，[复测汇总](https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8240999134)已发布；REST确认D mianerworld、C OrangeTrees-Code、B jiaxinwei39-a11y均已重新请求评审，正文已更新为本轮结果；未代为解决讨论、未代填批准，PR和#16仍open
 
 #### 原始包历史结果
 

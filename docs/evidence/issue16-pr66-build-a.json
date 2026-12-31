@@ -69,5 +69,53 @@
     "eslintErrors": 0,
     "eslintWarnings": 0,
     "retainedWarning": "Dashboard chunk exceeds 500kB"
+  },
+  "publication": {
+    "codeCommit": "4d7bf278a82edb09d09eaa51e33ad7329984da75",
+    "inlineReplies": [
+      {
+        "parent": 5104724278,
+        "id": 5105063256,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105063256"
+      },
+      {
+        "parent": 5104724284,
+        "id": 5105067000,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067000"
+      },
+      {
+        "parent": 5104724293,
+        "id": 5105067434,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067434"
+      },
+      {
+        "parent": 5104731129,
+        "id": 5105067898,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067898"
+      },
+      {
+        "parent": 5104731134,
+        "id": 5105068328,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105068328"
+      },
+      {
+        "parent": 5104731139,
+        "id": 5105068663,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105068663"
+      },
+      {
+        "parent": 5104734547,
+        "id": 5105069107,
+        "url": "https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105069107"
+      }
+    ],
+    "summary": "https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8240999134",
+    "requestedReviewers": [
+      "mianerworld",
+      "OrangeTrees-Code",
+      "jiaxinwei39-a11y"
+    ],
+    "threadResolvedByAuthor": false,
+    "newApprovalsClaimed": false
   }
 }

@@ -107,3 +107,15 @@
 | 包版本 | 源码84a8cda0a16d90df88c0d027cc1fd5b83fb5038a11bf1426099276425a6a8db5；JAR ef116e337355b1de10c302adc42079f387c81bf61ff63510ffc0bf38895e4a8c；ZIP 104520094b5b35f7cf88547138c373abea74772d1291d507972428cd7c023e45；构建时HEAD b6feb1a和未提交标识如实保留 |
 | 证据与保护 | 5份issue16-pr66-*-a.json按真实结果归档；原包历史证据不覆盖，原五文件/.gitignore暂存逐字节不变；发布前源码摘要与实际包一致 |
 | 最新复审与边界 | 刷新到C复审6568852692仍针对ac7d1d8重复原7项，无新问题；本轮修改待推送复核；Windows本机只做命令解析夹具，不冒充Windows完整产包；另一成员换机/HTTPS/恢复/#65最终同步及学生责任仍待完成 |
+
+#### A-071 实际推送、逐项回复与重新复核
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 实际提交与推送 | 4d7bf278a82edb09d09eaa51e33ad7329984da75，18份本轮文件；推送origin/feature/issue-16-deployment成功，远端PR head一致；原.gitignore暂存及其他记录未提交 |
+| 真实通道失败 | GitHub插件行内回复及更新PR正文均403 Resource not accessible by integration，未假报修复；按已授权Chrome及chrome:control-chrome技能复用用户已登录标签页，连接正常；无障碍菜单未显示编辑项时读取DOM菜单后正常点击编辑 |
+| 逐项回复 | 5104724278 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105063256; 5104724284 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067000; 5104724293 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067434; 5104731129 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105067898; 5104731134 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105068328; 5104731139 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105068663; 5104734547 → https://github.com/mianerworld/yixing-volunteer/pull/66#discussion_r5105069107 |
+| 汇总与正文 | https://github.com/mianerworld/yixing-volunteer/pull/66#issuecomment-8240999134；正文替换旧#64未合入说明，反映main3de4b97和实际修订；REST回读与待发布文本在标准化CRLF后完全一致，GitHub将换行保存为CRLF，不是正文漏改 |
+| 实际复核邀请 | REST核对requested_reviewers包含mianerworld、OrangeTrees-Code、jiaxinwei39-a11y；邀请不等于批准，未点击Resolve，PR未合并且未关闭#16 |
+| 最后核验 | 原5文件及.gitignore暂存内容逐字节一致，源码摘要与实际包一致，SQL核对yi16/yi16m临时数据库及账号残留均0；仅补充发布记录，不冒充又跑全部测试；发布记录另行提交同分支 |
+| 学生责任 | Windows完整产包、另一成员换机、HTTPS、备份恢复、#65最终合入后同步复验及成员A理解/人工核验仍待实际完成，不代填 |
