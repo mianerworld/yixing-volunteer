@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-31T06:20:55.950435+00:00",
+  "head": "65ae3cc2c9eee8fc63dda748e1c728e0a34d9ab2",
+  "sourceSha256": "3ac18829a5b2c5c9c740c4fd7b4097fd5b790dc0939f854a7a95f4829a67bff4",
+  "trackedDiffSha256": "354dbdecd9af351cb24974128ee096adb843eb9b8ffa8b4e84165f2ce897c453",
+  "commands": [
+    {
+      "name": "primary",
+      "exitCode": 0
+    },
+    {
+      "name": "business",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-tests",
+      "exitCode": 0
+    },
+    {
+      "name": "eslint",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-build",
+      "exitCode": 0
+    }
+  ],
+  "passed": true,
+  "failures": [],
+  "modules": [
+    {
+      "module": "A-account",
+      "covered": 545,
+      "missed": 34,
+      "total": 579,
+      "linePercent": 94.13,
+      "minimumPercent": 50,
+      "passed": true,
+      "packages": [
+        {
+          "package": "cn/edu/hebut/yixing/verification",
+          "covered": 223,
+          "missed": 24
+        },
+        {
+          "package": "cn/edu/hebut/yixing/users",
+          "covered": 119,
+          "missed": 2
+        },
+        {
+          "package": "cn/edu/hebut/yixing/profile",
+          "covered": 41,
+          "missed": 0
+        },
+        {
+          "package": "cn/edu/hebut/yixing/auth",
+          "covered": 121,
+          "missed": 7
+        },
+        {
+          "package": "cn/edu/hebut/yixing/security",
+          "covered": 41,
+          "missed": 1
+        }
+      ]
+    },
+    {
+      "module": "B-activity",
+      "covered": 400,
+      "missed": 267,
+      "total": 667,
+      "linePercent": 59.97,
+      "minimumPercent": 50,
+      "passed": true,
+      "packages": [
+        {
+          "package": "cn/yixing/participation/activity",
+          "covered": 400,
+          "missed": 267
+        }
+      ]
+    },
+    {
+      "module": "C-participation",
+      "covered": 108,
+      "missed": 49,
+      "total": 157,
+      "linePercent": 68.79,
+      "minimumPercent": 50,
+      "passed": true,
+      "packages": [
+        {
+          "package": "cn/yixing/participation/controller",
+          "covered": 29,
+          "missed": 49
+        },
+        {
+          "package": "cn/yixing/participation/mapper",
+          "covered": 5,
+          "missed": 0
+        },
+        {
+          "package": "cn/yixing/participation/service",
+          "covered": 74,
+          "missed": 0
+        }
+      ]
+    },
+    {
+      "module": "D-statistics",
+      "covered": 114,
+      "missed": 7,
+      "total": 121,
+      "linePercent": 94.21,
+      "minimumPercent": 50,
+      "passed": true,
+      "packages": [
+        {
+          "package": "cn/yixing/participation/statistics",
+          "covered": 114,
+          "missed": 7
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "primary": {
+      "tests": 59,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "business": {
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "frontend": {
+      "numTotalTests": 125,
+      "numPassedTests": 125,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    }
+  },
+  "static": {
+    "primaryCheckstyle": {
+      "problems": 0
+    },
+    "businessCheckstyle": {
+      "problems": 0
+    },
+    "eslint": {
+      "errors": 0,
+      "warnings": 0
+    }
+  }
+}

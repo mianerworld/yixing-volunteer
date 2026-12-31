@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: yixing-volunteer
+  datasource:
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:yixing_volunteer}?connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED}
+    username: ${DB_USERNAME:yixing_app}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 3000
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 6MB
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    time-zone: Asia/Shanghai
+  sql:
+    init:
+      mode: never
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    local-cache-scope: statement
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+logging:
+  pattern:
+    level: "%5p [requestId:%X{requestId:-}]"
+security:
+  jwt:
+    secret-base64: ${JWT_SECRET_BASE64}
+    ttl-seconds: ${JWT_TTL_SECONDS:3600}
+    issuer: yixing
+    audience: yixing-web
+verification:
+  proofs:
+    directory: ${PROOF_STORAGE_DIR:}
+    max-bytes: ${PROOF_MAX_BYTES:5242880}
+
+yixing:
+  activity-images:
+    directory: ${YIXING_IMAGE_DIR:}
