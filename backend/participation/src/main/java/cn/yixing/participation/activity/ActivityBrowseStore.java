@@ -13,7 +13,7 @@ public class ActivityBrowseStore {
                       String organizationDisplayName, int capacity, int registeredCount,
                       LocalDateTime startTime, LocalDateTime endTime, LocalDateTime registrationDeadline,
                       LocalDateTime serverTime, String descriptionHtml, String summaryHtml,
-                      String myRegistrationStatus) {}
+                      String myRegistrationStatus, LocalDateTime summaryUpdatedAt) {}
     private final JdbcTemplate jdbc;
 
     public ActivityBrowseStore(JdbcTemplate jdbc) {
@@ -65,7 +65,7 @@ public class ActivityBrowseStore {
         return jdbc.query("""
                 SELECT a.id,a.effective_version_id,v.title,v.category,v.location,o.organization_name,
                   v.capacity,a.registered_count,v.start_time,v.end_time,v.registration_deadline,NOW(6) AS server_time,
-                  v.description_html,a.summary_html,
+                  v.description_html,a.summary_html,a.summary_updated_at,
                   (SELECT r.status FROM registration r WHERE r.activity_id=a.id AND r.volunteer_id=?) AS mine
                 """ + FROM + scope + " ORDER BY v.start_time DESC,a.id DESC LIMIT ? OFFSET ?", (rs, number) ->
                 new Row(rs.getLong("id"), rs.getLong("effective_version_id"), rs.getString("title"),
@@ -74,6 +74,7 @@ public class ActivityBrowseStore {
                         rs.getObject("start_time", LocalDateTime.class), rs.getObject("end_time", LocalDateTime.class),
                         rs.getObject("registration_deadline", LocalDateTime.class),
                         rs.getObject("server_time", LocalDateTime.class), rs.getString("description_html"),
-                        rs.getString("summary_html"), rs.getString("mine")), args.toArray());
+                        rs.getString("summary_html"), rs.getString("mine"),
+                        rs.getObject("summary_updated_at", LocalDateTime.class)), args.toArray());
     }
 }

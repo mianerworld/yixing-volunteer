@@ -24,7 +24,7 @@ public class StatisticsController {
         try {
             if (jwt == null || jwt.getExpiresAt() == null) throw Problem.unauthorized();
             return new Identity(Long.parseLong(jwt.getSubject()),
-                    Long.parseLong(String.valueOf(jwt.getClaims().get("tokenVersion"))));
+                    Long.parseLong(String.valueOf(jwt.getClaims().get("ver"))));
         } catch (NumberFormatException error) {
             throw Problem.unauthorized();
         }

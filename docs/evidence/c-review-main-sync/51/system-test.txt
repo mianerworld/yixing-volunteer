@@ -1,0 +1,19 @@
+2026-12-30T15:32:03.838512+08:00 MySQL 8.0.46
+T02-2 SQL: original -> rejected / approved, stable registration; 3 unique keys PASS
+I10 SQL: concurrent draft, unique draft, stale PATCH, freeze and rejected copy PASS
+T04: activity 102 personal detail, filtered list and roster PENDING PASS
+T05/P04: 210 -> 270 min, 2 volunteers, 3 visits; 401/403/404/400/409 PASS
+T04: activity 102 personal detail, filtered list and roster CONFIRMED PASS
+T04: activity 203 personal detail, filtered list and roster UPCOMING PASS
+B1 HTTP: public list and detail reflect last seat PASS
+T04: activity 203 personal detail, filtered list and roster ONGOING PASS
+T04: activity 203 personal detail, filtered list and roster PENDING PASS
+T04: activity 203 personal detail, filtered list and roster ABSENT PASS
+T04/T05: scope, name/status filter, private fields, deadline, unpublished, last seat PASS
+{"registration": 508, "concurrency": 50, "mean_ms": 97.38, "p90_ms": 139.7, "requests_per_second": 322.79, "http_201": 1, "http_409": 49, "codes": {"ALREADY_HANDLED": 49, "OK": 1}}
+S1-S6: minutes 1/120, absence, concurrent confirmation PASS
+B6: forced insert failure -> rollback (0,0,0) PASS
+B4: lock wait across deadline -> 409 (0,0,0) PASS
+{"activity": 201, "sql_counts": [20, 20, 20], "concurrency": 100, "mean_ms": 301.15, "p90_ms": 395.87, "requests_per_second": 231.43, "http_201": 20, "http_409": 80, "codes": {"FULL": 80, "OK": 20}}
+{"activity": 202, "sql_counts": [1, 1, 1], "concurrency": 50, "mean_ms": 99.19, "p90_ms": 146.1, "requests_per_second": 301.54, "http_201": 1, "http_409": 49, "codes": {"OK": 1, "ALREADY_REGISTERED": 49}}
+PASS

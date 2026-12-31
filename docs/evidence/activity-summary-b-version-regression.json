@@ -1,0 +1,21 @@
+{
+  "testedAt": "2026-12-30T01:48:09.148Z",
+  "mode": "isolated MySQL 8.0.46 + participation-demo",
+  "fixtures": {
+    "activityA": 173,
+    "activityB": 174,
+    "future": 175,
+    "unpublished": 176,
+    "imageA": "/api/files/activity-images/23",
+    "imageB": "/api/files/activity-images/24"
+  },
+  "checks": [
+    "未总结返回null；未结束/未发布409、非主办方403、匿名401，数据库快照不变",
+    "主办方首次发布图文、清洗、公开图片及组织/匿名详情更新时间一致；甲乙活动各自保存",
+    "空白/仅脚本/超长400；跨组织/错误用途/PROOF引用403，外链及证明路径400；原正文、更新时间、图片引用完全不变",
+    "修改后重读为25册与新图；乙活动不变；旧图撤回匿名权限，新图公开；未结束活动仍未总结",
+    "公开详情仅成果字段，无证明、磁盘路径等字段，PROOF图片入口对本人/管理员/匿名均404"
+  ],
+  "passed": 5,
+  "formalAuth": "待A完成后联调，未验证"
+}

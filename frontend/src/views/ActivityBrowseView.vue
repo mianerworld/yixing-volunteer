@@ -120,6 +120,11 @@ watch(
             <div class="description" v-html="result.descriptionHtml" />
             <RegisterButton :activity="result" stay @refresh="load" />
             <h3>活动总结</h3>
+            <p v-if="result.summaryHtml">
+              已发布总结<span v-if="result.summaryUpdatedAt">
+                · 最近更新 {{ date(result.summaryUpdatedAt) }}（北京时间）</span
+              >
+            </p>
             <div v-if="result.summaryHtml" class="description" v-html="result.summaryHtml" />
             <p v-else>主办方尚未发布活动总结。</p>
           </article>
@@ -191,5 +196,9 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;
+}
+:deep(img) {
+  max-width: 100%;
+  height: auto;
 }
 </style>

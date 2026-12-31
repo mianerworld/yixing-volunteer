@@ -2,7 +2,6 @@ package cn.yixing.participation;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
 import javax.crypto.SecretKey;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -36,9 +35,7 @@ final class FormalJwtDecoder implements JwtDecoder {
             if (version < 0 || Long.parseLong(jwt.getSubject()) < 1) {
                 throw new NumberFormatException();
             }
-            var claims = new HashMap<>(jwt.getClaims());
-            claims.put("tokenVersion", version);
-            return new Jwt(jwt.getTokenValue(), jwt.getIssuedAt(), jwt.getExpiresAt(), jwt.getHeaders(), claims);
+            return jwt;
         } catch (NumberFormatException exception) {
             throw new JwtException("Invalid formal identity");
         }
