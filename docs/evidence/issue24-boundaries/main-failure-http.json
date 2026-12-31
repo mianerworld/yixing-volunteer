@@ -1,0 +1,2108 @@
+{
+  "testedAt": "2026-12-31T02:39:09.409Z",
+  "sourceBaseCommit": "32aac396fa36c6de886e569ad4c574191a1c4de0",
+  "mysqlVersion": "8.0.46",
+  "jvmTimezone": "UTC",
+  "requestCount": 222,
+  "checks": [
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "files/proofs",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/2/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "files/proofs",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/3/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/5/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/6/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/7/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/8/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/9/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/10/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/11/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/12/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/13/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/14/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/15/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/16/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/17/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/18/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/19/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/20/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/21/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/22/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/23/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/24/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/25/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/26/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/27/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/28/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/29/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/30/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/31/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/32/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/33/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/34/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/35/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/36/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/37/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/38/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/39/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/40/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/41/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/42/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/43/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/44/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/45/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/46/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/47/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/48/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/49/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/50/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/51/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/52/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/53/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/register",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "auth/login",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "POST",
+      "path": "users/me/verification",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "SETUP",
+      "service": "auth",
+      "method": "PATCH",
+      "path": "admin/users/54/verification",
+      "expected": 200,
+      "actual": 200,
+      "code": "OK"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "activities/1/review-applications",
+      "expected": 201,
+      "actual": 201,
+      "code": "OK"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "GET",
+      "path": "activities/1",
+      "expected": 404,
+      "actual": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 403,
+      "actual": 403,
+      "code": "FORBIDDEN"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 400,
+      "actual": 400,
+      "code": "INVALID_INPUT"
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "service": "business",
+      "method": "POST",
+      "path": "admin/activity-review-applications/1/decision",
+      "expected": 200,
+      "actual": 500,
+      "code": "INTERNAL"
+    }
+  ],
+  "cases": [
+    {
+      "id": "B24-LEGACY-01",
+      "title": "真实已认证组织建稿、仅管理员审核、首次驳回及修改重提",
+      "result": "FAIL"
+    }
+  ],
+  "invariants": [
+    {
+      "case": "B24-LEGACY-01",
+      "label": "未实名组织不能建稿",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "b236639ef0b0429e251dc216d0dfcc1d1c0e4ec5fe8feb0560f58ca6fa76f31f",
+      "afterSha256": "b236639ef0b0429e251dc216d0dfcc1d1c0e4ec5fe8feb0560f58ca6fa76f31f",
+      "unchanged": true
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "label": "普通志愿者不能审批",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "65234942f903be64fe4341744599223e881848d406bf851f424b6a9d60d9f6ca",
+      "afterSha256": "65234942f903be64fe4341744599223e881848d406bf851f424b6a9d60d9f6ca",
+      "unchanged": true
+    },
+    {
+      "case": "B24-LEGACY-01",
+      "label": "驳回必须提供原因",
+      "tables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "activity_image",
+        "registration",
+        "service_record"
+      ],
+      "beforeSha256": "65234942f903be64fe4341744599223e881848d406bf851f424b6a9d60d9f6ca",
+      "afterSha256": "65234942f903be64fe4341744599223e881848d406bf851f424b6a9d60d9f6ca",
+      "unchanged": true
+    }
+  ],
+  "result": "FAIL",
+  "scope": {
+    "formalRegistrationLoginVerification": true,
+    "handSignedTokens": false,
+    "performanceTest": false,
+    "browserRun": false,
+    "humanAcceptance": "NOT_COMPLETED",
+    "database": "yi24_d53a13e1_test"
+  },
+  "sourceFilesSha256": {
+    "backend/participation/src/main/java/cn/yixing/participation/activity/ActivityService.java": "68b53d320288860844078dbd99dd2f50da5f391b00e10fb75a0f5539582c90ee",
+    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityServiceTest.java": "99c41ceab4f6c28c83aeefd6f95099036b13fd6add8e1808741dce0c0abd9141",
+    "backend/participation/src/test/java/cn/yixing/participation/activity/ActivityExpiryBoundaryTest.java": "dc060592c5793eafbe953b87966da4a69ec76c838d33d36ff6747e1417040f8e",
+    "backend/participation/tests/issue24_boundaries_test.mjs": "0d872798d9cba6b50610d06f33edbc4da7081e9aced6dae1436fe9a5824f0384",
+    "backend/participation/tests/issue24_boundaries_environment.mjs": "09a14d2ed59dbc1d4481fb4647492c799592926715a814e7d6059cdeeb5a8856",
+    "backend/participation/tests/run_issue24_boundaries.mjs": "0b807c4d5f11e6be5a1525aa1d64146de48e39e76e7caf60cedaab606d67336a"
+  },
+  "executedJarsSha256": {
+    "backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar": "8b89cf9acd2755ba0991c1508b55623cffbd4c7dc8fd2d6986af1f0491bfb4d2",
+    "backend/participation/target/participation-0.1.0.jar": "546b32f6653efa9cc89aa391760285ddb0c6ee7826ff61d92277dbd168fa0fd9"
+  },
+  "failure": {
+    "case": "B24-LEGACY-01",
+    "message": "business POST admin/activity-review-applications/1/decision unexpected HTTP 500"
+  },
+  "completedAt": "2026-12-31T02:39:21.905Z",
+  "fixtureControls": {
+    "onlyNewRandomDatabase": true,
+    "administratorRoleBootstrapSQL": true,
+    "verificationStatusOrProfilesChangedBySQL": false,
+    "expiryStatusChangedBySQL": false,
+    "timeBoundaries": "Only specific newly created test activity/version/application timestamp fields are shifted to server NOW(6); expiry status/decisions are changed by real application HTTP only. Exact equality is separately tested by JUnit.",
+    "concurrencyScope": "Functional correctness: 20 requests at most; not JMeter/performance or exhaustive scheduling.",
+    "requestBodiesOrTokensRecorded": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "java": "21.0.9",
+  "githubPublished": false,
+  "activityLine": {
+    "missed": 267,
+    "percent": 59.97,
+    "total": 667,
+    "minimum": 50,
+    "covered": 400
+  },
+  "eslintRerun": false,
+  "automatedImageUploadAndRestart": "PASS",
+  "mysqlVersion": "8.0.46",
+  "sourceChanges": "Main base plus PR68 one-line rejection fix, regression, seven expiry tests and #24 scripts; not pristine main",
+  "http": {
+    "requests": 781,
+    "invariants": 56,
+    "result": "PASS",
+    "cases": 21
+  },
+  "browserRun": false,
+  "finalPortsClosed": true,
+  "allFiveRunsDatabaseAndUserRemoved": true,
+  "protectedMuseFileHashesUnchanged": true,
+  "businessUnit": {
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "tests": 84
+  },
+  "sourceBaseCommit": "32aac396fa36c6de886e569ad4c574191a1c4de0",
+  "taskPorts": {
+    "mysql": 23624,
+    "auth": 24423,
+    "business": 24424
+  },
+  "nonAuthorHumanTrial": "NOT_RUN",
+  "authUnit": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "passed": 57,
+    "tests": 59
+  },
+  "checkedAt": "2026-12-31T02:50:09.2795420Z"
+}

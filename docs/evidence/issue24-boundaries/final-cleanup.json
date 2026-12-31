@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-31T02:49:43.724Z",
+  "taskDatabaseAndUserRemoved": true,
+  "taskPortsClosed": {
+    "mysql": true,
+    "auth": true,
+    "business": true
+  },
+  "originalDataModified": false,
+  "errors": []
+}
