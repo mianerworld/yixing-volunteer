@@ -121,6 +121,29 @@ node docs/evidence/issue23/scripts/run-campaign.mjs
 
 摘要拆分与两条对照路径：历史 `protocolSha256`（`0eaa66ef…`）把测量参数与工具文件哈希混在一起，历史冻结/汇总原值保留不改。重新冻结写出的新冻结改用测量专用摘要 `protocolSha256`（`protocolVersion: measurement-v1`，只含场景/目标、时序、预期夹具、数据规模与归一化运行环境，不含工具哈希），工具身份单独记 `toolSha256`/`toolHashes`，旧值记 `historicalProtocolSha256`。对照校验不再要求两轮旧摘要字符串相等，而是从两份冻结配置逐项比对测量参数、要求数据快照与基线 commit 一致、影响指标的工具文件（JMeter 计划/Groovy/`results.properties`）未变、其余工具差异已在 `tool-compatibility.json` 声明等价，输出同时保留两份真实摘要；测量参数不一致仍拒绝。两条可走通路径：① 同一套当前工具重跑基线与优化两轮（两份冻结均为 measurement-v1、工具哈希一致）；② 新工具优化轮对照历史基线（先重新冻结，再以 `--freeze <新冻结.json>` 运行编排/finalize，按上述参数等价校验）。回归脚本以合成数据覆盖路径②全程与参数不一致负例，并纳入 `perf.mjs check`。
 
+路径①完整步骤（同一当前工具/协议生成兼容基线与优化轮，历史冻结与历史指标不动、新结果写新目录）：
+
+```powershell
+# 0) 前置：隔离 lab 恢复同一数据快照、本地私有配置填好（见下），两轮共用同一配置与账号
+# 1) 用当前工具分别重新冻结两轮（只写新文件，仓库内历史 freeze-*.json 不改）
+node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --freeze docs/evidence/issue23/freeze-baseline.json --refreeze-out <新目录>/freeze-baseline-current.json
+node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --freeze docs/evidence/issue23/freeze-optimized.json --refreeze-out <新目录>/freeze-optimized-current.json
+#    两份新冻结 protocolVersion 均为 measurement-v1、toolHashes 一致、measurementProtocolSha256 一致
+# 2) 部署基线 commit 的 JAR 并启动隔离服务，逐组生成基线轮（每组新目录、summary.json 自动生成；
+#    令牌经环境变量注入，不入库；六组依次 list-50/list-100/detail-50/detail-100/dashboard-50/dashboard-100）
+$env:YIXING_PERF_VOLUNTEER_TOKEN='<志愿者令牌>'; $env:YIXING_PERF_ORGANIZATION_TOKEN='<组织令牌>'
+node docs/evidence/issue23/scripts/perf.mjs run --case list-50 --freeze <新目录>/freeze-baseline-current.json --execute --data-restored --deployment-confirmed
+#    ……其余五组同理换 --case，组间等冷却；基线 summary 的 protocolSha256 即 measurement-v1 摘要
+# 3) 换优化 commit 的 JAR（其余环境不变），跑优化轮编排；--execute 在任何 SQL 核对/服务登录/
+#    JMeter 请求之前先做基线可比性预检：测量参数逐项等价、数据/commit 一致、影响指标工具
+#    文件未变、六组所选基线 summary 的数据/commit/测量摘要/账号/角色逐一核对，不可比立即停
+node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --execute --freeze <新目录>/freeze-optimized-current.json --baseline-freeze <新目录>/freeze-baseline-current.json --baseline-results <基线轮 results 目录> --archive-root <归档副本目录>
+# 4) 汇总对照（两份当前冻结传入，输出保留两轮真实摘要）
+node docs/evidence/issue23/scripts/finalize.mjs --campaign <优化轮 campaign 目录> --baseline-freeze <新目录>/freeze-baseline-current.json --freeze <新目录>/freeze-optimized-current.json --baseline-results <基线轮 results 目录> --out-dir <新汇总目录>
+```
+
+路径②同理只跑优化轮、基线沿用历史归档；两种路径下相同协议的比较要求都不放宽——旧摘要不同只允许经测量参数逐项等价+数据/commit 一致+影响指标工具文件未变+其余差异已声明等价来证明，参数不一致在预检阶段即拒绝，不会跑完一组才发现不可比。dry-run（不带 `--execute`）的 `precheck` 同样报告 `measurementProtocolEqual` 与六组 `baselineSummaries` 核对结果，参数不等时结论明确标 BLOCKER。
+
 真实复测（等价性 `--execute`、六组编排 `--execute`）仍需本地私有材料，缺一不可：① 按冻结清单在独立目录恢复的同一数据快照与隔离 MySQL；② 未入库的本地私有配置——复制 `config/campaign.local.template.json` 为 `config/campaign.local.json`（已被 `.gitignore` 忽略）并填 `MYSQL_EXE`/`DB_*`/`AUTH_BASE_URL`/压测账号与口令/`LAB_DIR`/`DATASET_FREEZE_FILE`，或把私有配置放仓库外并设 `YIXING_PERF_LOCAL_CONFIG`；占位未替换时脚本明确报错拒绝运行；③ 快照冻结时记录的 `dataset-freeze.json`（`tableSignatures`，供逐组签名核对）；④ 冻结的鉴权/业务 JAR、JMeter 与已启动的实验服务；⑤ 基线各组原始结果目录（`--baseline-results` 指定）与原始证据文件（供哈希保护核对）。路径参数：`run-campaign.mjs` 支持 `--root/--engine/--freeze/--baseline-freeze/--baseline-results/--manifest/--out/--local-config/--mode/--archive-root/--refreeze-out`，`finalize.mjs` 支持 `--root/--campaign/--baseline-metrics/--baseline-results/--baseline-freeze/--freeze/--archive-root/--manifest/--out-dir`（`--baseline-results` 指向归档基线组目录时逐组重算基线 raw JTL+timing 并断言与汇总一致，否则输出标注基线沿用归档汇总），`query-parity.mjs` 支持 `--local-config/--output/--signatures-output/--volunteer-id/--detail-id`；默认值均相对证据目录。
 
 ### 原始测量证据获取方式

@@ -37,7 +37,7 @@ import os from 'node:os'
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { sql, sha, verifySignatures, loadLocalConfig, requireFields, labDir, localConfigPath, EVIDENCE_ROOT } from './lab/lib.mjs'
-import { readJson, fileSha, toolHashes, validateBody, compareSummaries, refrozenFreeze, measurementProtocolSha256, toolSha256, freezeDigests } from './lib.mjs'
+import { readJson, fileSha, toolHashes, validateBody, compareSummaries, validateComparability, refrozenFreeze, measurementProtocolSha256, toolSha256, freezeDigests, CASES } from './lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
 const argv = process.argv.slice(2)
@@ -102,11 +102,66 @@ function manifestPrecheck() {
       ? 'recorded author paths mapped by stripping through yixing-issue23-prep/ (or yixing-issue23-optimization/) onto --archive-root'
       : 'no --archive-root: recorded author absolute paths used as-is (only resolvable on the author machine)' }
 }
+function toolEquivalenceDecl() {
+  const tcPath = path.join(ROOT, 'tool-compatibility.json')
+  return fs.existsSync(tcPath)
+    ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
+    : undefined
+}
+// Selected-baseline digest precheck: every case must already have exactly
+// one baseline summary whose data/baseline-commit/measurement digest is
+// compatible with the freeze about to run. Checked before any service
+// login or JMeter request so an incomparable baseline fails immediately,
+// not after the first case has run.
+function baselineSummaryPrecheck(freezeDoc, baseDoc) {
+  const measurement = freezeDoc ? measurementProtocolSha256(freezeDoc.config) : null
+  return cases.map(caseId => {
+    const dirs = fs.existsSync(baselineResults)
+      ? fs.readdirSync(baselineResults).filter(d => d.endsWith('-baseline-' + caseId) && fs.existsSync(path.join(baselineResults, d, 'summary.json')))
+      : []
+    if (dirs.length !== 1) return { case: caseId, present: false, dirs: dirs.length }
+    const s = readJson(path.join(baselineResults, dirs[0], 'summary.json'))
+    const expectedActor = CASES[caseId].role === 'ORGANIZATION'
+      ? baseDoc?.config?.actors?.organizationUserId : baseDoc?.config?.actors?.volunteerUserId
+    return { case: caseId, present: true, dir: dirs[0], phase: s.phase,
+      dataSha256Match: s.dataSha256 === freezeDoc?.dataSha256,
+      baselineCommitMatch: s.baselineCommit === freezeDoc?.baselineCommit,
+      measurementDigestMatch: s.measurementProtocolSha256 ? s.measurementProtocolSha256 === measurement : null,
+      legacyProtocolSha256: s.protocolSha256 || null,
+      actorMatch: expectedActor == null ? null : s.actorId === expectedActor,
+      roleMatch: s.role === CASES[caseId].role, scenarioValid: s.scenarioValid === true }
+  })
+}
+function assertBaselineComparable(freezeDoc, baseDoc) {
+  assert.equal(freezeDoc.dataSha256, baseDoc.dataSha256, 'Before/after mismatch: dataSha256')
+  assert.equal(freezeDoc.baselineCommit, baseDoc.baselineCommit, 'Before/after mismatch: baselineCommit')
+  // Field-by-field measurement-parameter equivalence + metric-impacting
+  // tool files unchanged + declared equivalence for the rest. The legacy
+  // digest equality requirement is NOT dropped: differing legacy digests
+  // are only accepted through this parameter-level proof, with both real
+  // digests retained in the returned record.
+  const comparability = validateComparability(
+    { protocolSha256: baseDoc.protocolSha256, measurementProtocolSha256: baseDoc.measurementProtocolSha256 || null },
+    { protocolSha256: freezeDoc.protocolSha256, measurementProtocolSha256: freezeDoc.measurementProtocolSha256 || null },
+    { beforeFreeze: baseDoc, afterFreeze: freezeDoc, toolEquivalence: toolEquivalenceDecl() })
+  for (const b of baselineSummaryPrecheck(freezeDoc, baseDoc)) {
+    assert.ok(b.present, 'Baseline summary missing/duplicated for ' + b.case + ' under ' + baselineResults + ' (pass --baseline-results); refusing to start load against an unchecked baseline')
+    assert.equal(b.phase, 'baseline', 'Baseline summary phase mismatch: ' + b.case)
+    assert.ok(b.dataSha256Match && b.baselineCommitMatch, 'Baseline summary data/commit mismatch: ' + b.case)
+    assert.ok(b.measurementDigestMatch !== false, 'Baseline summary measurement digest mismatch: ' + b.case)
+    assert.ok(b.actorMatch !== false && b.roleMatch && b.scenarioValid, 'Baseline summary actor/role/validity mismatch: ' + b.case)
+  }
+  return comparability
+}
 function precheck() {
   const freezeDoc = fs.existsSync(freezePath) ? readJson(freezePath) : null
   const baseDoc = fs.existsSync(baselineFreezePath) ? readJson(baselineFreezePath) : null
   const compat = freezeDoc ? toolCompatibility(freezeDoc) : null
-  const conclusion = mode === 'historical-verify'
+  const measurementEqual = freezeDoc && baseDoc
+    ? measurementProtocolSha256(freezeDoc.config) === measurementProtocolSha256(baseDoc.config) : null
+  const conclusion = measurementEqual === false
+    ? 'BLOCKER: measurement protocol parameters differ between the selected baseline freeze and the freeze to run; --execute refuses before any service login or JMeter request. Align the freeze configs (same timing/cases/data/environment) instead of relaxing the comparison.'
+    : mode === 'historical-verify'
     ? 'Historical freeze/manifest hashes are the reference; current committed scripts are NOT asserted against them. Obtain the archive, pass --archive-root, and the manifest counts above verify the originals byte-for-byte.'
     : compat?.allMatch
       ? 'Freeze file already matches current tool hashes; formal execution may proceed once lab/config prerequisites are met.'
@@ -115,8 +170,8 @@ function precheck() {
     baselineFreezeToolCompatibility: baseDoc ? toolCompatibility(baseDoc) : null,
     digests: freezeDoc ? freezeDigests(freezeDoc) : null,
     baselineDigests: baseDoc ? freezeDigests(baseDoc) : null,
-    measurementProtocolEqual: freezeDoc && baseDoc
-      ? measurementProtocolSha256(freezeDoc.config) === measurementProtocolSha256(baseDoc.config) : null,
+    measurementProtocolEqual: measurementEqual,
+    baselineSummaries: freezeDoc && baseDoc ? baselineSummaryPrecheck(freezeDoc, baseDoc) : null,
     manifest: manifestPrecheck(), conclusion }
 }
 
@@ -208,7 +263,12 @@ function resource(label) {
 let heartbeat
 try {
   save()
-  assert.equal(freeze.dataSha256, base.dataSha256)
+  // Baseline comparability preflight FIRST: measurement parameters,
+  // data/commit, metric-impacting tools and every selected baseline
+  // summary digest are verified before any SQL check, service login or
+  // JMeter request; an incomparable baseline stops the campaign here.
+  const comparabilityPreflight = assertBaselineComparable(freeze, base)
+  log('Baseline comparability preflight passed (measurement parameters equal, baseline summaries checked) before any login/load')
   const compat = toolCompatibility(freeze)
   assert.ok(compat.allMatch, 'Supplied freeze does not match current tool hashes (mismatched: ' + compat.mismatched.join(', ') + '). Historical freeze files describe the original tools; re-freeze current tools first (dry-run --mode refreeze --refreeze-out <new-freeze.json>) and pass that file via --freeze. See tool-compatibility.json.')
   assert.equal(measurementProtocolSha256(freeze.config), freeze.measurementProtocolSha256 || freeze.protocolSha256,
@@ -224,7 +284,7 @@ try {
   assert.equal(settings, base.config.environment.mysqlVersionAndSettings.settings.replace(/\r\n/g, '\n'))
   assert.equal(sql('SELECT VERSION();', false, cfg), base.config.environment.mysqlVersionAndSettings.version)
   assert.equal(os.totalmem(), base.config.environment.sutHostCpuMemory.physicalMemoryBytes)
-  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, measurementProtocolSha256: freeze.measurementProtocolSha256, historicalProtocolSha256: freeze.historicalProtocolSha256, baselineHistoricalProtocolSha256: base.protocolSha256, toolSha256: freeze.toolSha256, baselineToolSha256: toolSha256(base.toolHashes), dataSha256: freeze.dataSha256, measurementParametersEqualToBaseline: measurementProtocolSha256(freeze.config) === measurementProtocolSha256(base.config), toolsIdenticalToHistoricalFreeze: toolCompatibility(base).allMatch, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: true, newDataDirectoryAndPrivateTempPathsOnly: true, frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
+  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, measurementProtocolSha256: freeze.measurementProtocolSha256, historicalProtocolSha256: freeze.historicalProtocolSha256, baselineHistoricalProtocolSha256: base.protocolSha256, toolSha256: freeze.toolSha256, baselineToolSha256: toolSha256(base.toolHashes), dataSha256: freeze.dataSha256, measurementParametersEqualToBaseline: measurementProtocolSha256(freeze.config) === measurementProtocolSha256(base.config), comparabilityPreflight, toolsIdenticalToHistoricalFreeze: toolCompatibility(base).allMatch, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: true, newDataDirectoryAndPrivateTempPathsOnly: true, frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
   verifySignatures(path.join(OUT, 'signatures-initial.json'), { cfg })
   let vol, org
   for (let n = 0; n < 100; n++) {
@@ -268,10 +328,7 @@ try {
     assert.equal(baseDirs.length, 1, 'Expected exactly one baseline directory for ' + caseId + ' under ' + baselineResults)
     const before = readJson(path.join(baselineResults, baseDirs[0], 'summary.json'))
     assert.equal(before.actorId, summary.actorId); assert.equal(before.role, summary.role)
-    const tcPath = path.join(ROOT, 'tool-compatibility.json')
-    const toolEquivalence = fs.existsSync(tcPath)
-      ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
-      : undefined
+    const toolEquivalence = toolEquivalenceDecl()
     const comparison = compareSummaries(before, summary, { beforeFreeze: base, afterFreeze: freeze, toolEquivalence })
     fs.writeFileSync(path.join(dir, 'comparison.json'), JSON.stringify(comparison, null, 2) + '\n')
     status.completed.push({ case: caseId, evidenceDir: dir, summary, comparison, exitCode: exit }); save()
