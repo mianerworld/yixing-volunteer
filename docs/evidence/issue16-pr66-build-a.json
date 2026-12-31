@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "sourceSha256": "84a8cda0a16d90df88c0d027cc1fd5b83fb5038a11bf1426099276425a6a8db5",
+  "commands": [
+    {
+      "name": "deployment-python",
+      "exitCode": 0
+    },
+    {
+      "name": "account",
+      "exitCode": 0
+    },
+    {
+      "name": "business",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-lint",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-test",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-build",
+      "exitCode": 0
+    },
+    {
+      "name": "distribution",
+      "exitCode": 0
+    }
+  ],
+  "jarSha256": "ef116e337355b1de10c302adc42079f387c81bf61ff63510ffc0bf38895e4a8c",
+  "zipSha256": "104520094b5b35f7cf88547138c373abea74772d1291d507972428cd7c023e45",
+  "verification": {
+    "platform": "macOS 14.8.8 arm64",
+    "reviewedHead": "ac7d1d8c66c0e2d2b320ca9aedb1cec9a3492649",
+    "main": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+    "verificationHead": "b6feb1a171dc08cf451a7d947d4f0280f3464fad",
+    "sourceState": "uncommitted revision at verification; mapped by sourceSha256",
+    "junit": {
+      "account": {
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "business": {
+        "tests": 62,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "deployment": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "frontendTests": 118,
+    "pythonTests": 8,
+    "optimizationSubprocessCases": 24,
+    "windowsExecuted": false,
+    "anotherMemberMachineExecuted": false,
+    "pr65Merged": false,
+    "checkstyleViolations": 0,
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "retainedWarning": "Dashboard chunk exceeds 500kB"
+  }
+}

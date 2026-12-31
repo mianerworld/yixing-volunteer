@@ -104,6 +104,26 @@ def mysql(args, sql):
     return result.stdout.strip()
 
 
+IDENTITY_SQL = "SELECT @@GLOBAL.server_uuid, DATABASE();"
+
+
+def check_database_identity(args, values):
+    installer = mysql(args, IDENTITY_SQL).split("\t")
+    settings = properties_file(values)
+    result = subprocess.run([args.java, "-jar", str(ROOT / "yixing.jar"),
+                             "--database-identity", str(settings)], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    if result.returncode:
+        raise RuntimeError("Runtime database identity probe failed; no SQL has been imported")
+    try:
+        runtime = json.loads(result.stdout)
+    except (ValueError, TypeError) as error:
+        raise RuntimeError("Invalid runtime database identity response") from error
+    if (len(installer) != 2 or not installer[0] or installer[1] != args.database
+            or runtime != {"serverUuid": installer[0], "database": installer[1]}):
+        raise RuntimeError("Installer and runtime must connect to the same MySQL instance and database; no import")
+
+
 def initialize(args):
     if not re.fullmatch(r"[A-Za-z0-9_]{1,64}", args.database):
         raise RuntimeError("Use an ASCII database name containing letters, digits and underscores")
@@ -113,6 +133,7 @@ def initialize(args):
     match = re.match(r"jdbc:mysql://[^/]+/([^?]+)(?:\?|$)", values["spring.datasource.url"])
     if not match or match.group(1) != args.database:
         raise RuntimeError("Installer database must match the runtime JDBC URL")
+    check_database_identity(args, values)
     if mysql(args, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE();") != "0":
         raise RuntimeError("Database is not empty; refusing to import or reset any existing data")
     passwords = {}

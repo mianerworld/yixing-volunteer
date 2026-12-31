@@ -16,6 +16,10 @@ public class DeploymentApplication {
             DemoPasswords.initialize(args[1]);
             return;
         }
+        if (args.length == 2 && "--database-identity".equals(args[0])) {
+            DatabaseIdentity.print(args[1]);
+            return;
+        }
         SpringApplication.run(DeploymentApplication.class, args);
     }
 }

@@ -19,13 +19,13 @@ def digest(path):
 
 def source_digest():
     paths = []
-    for directory in ("backend/src", "backend/participation/src", "frontend/src", "frontend/tests", "deployment"):
+    for directory in ("backend/src", "backend/participation/src", "frontend/src", "frontend/tests", "frontend/public", "deployment"):
         for path in (ROOT / directory).rglob("*"):
             relative = path.relative_to(ROOT)
             if path.is_file() and not {"target", "__pycache__"}.intersection(relative.parts):
                 paths.append(path)
     paths += [ROOT / p for p in ("backend/pom.xml", "backend/participation/pom.xml", "frontend/package.json",
-                                "frontend/package-lock.json", "frontend/vite.config.js", "frontend/eslint.config.js",
+                                "frontend/package-lock.json", "frontend/index.html", "frontend/vite.config.js", "frontend/eslint.config.js",
                                 "backend/checkstyle.xml", "backend/participation/checkstyle.xml",
                                 "docs/Issue16-部署说明书.md")]
     paths += list((ROOT / "database").glob("*.sql"))
@@ -36,11 +36,23 @@ def source_digest():
     return value.hexdigest()
 
 
+def tool_command(command):
+    if command[0] not in ("mvn", "npm"):
+        return list(command)
+    # Resolve .cmd/.exe via PATHEXT on Windows; never pass a bare Unix tool name.
+    executable = shutil.which(command[0] + ".cmd" if os.name == "nt" else command[0])
+    if executable is None:
+        raise RuntimeError("Required build tool not found on PATH: " + command[0])
+    return [executable, *command[1:]]
+
+
 def build(output):
     output.mkdir(parents=True, exist_ok=False)
     logs = output / "build-logs"
     logs.mkdir()
     commands = [
+        ("deployment-python", [sys.executable, "-B", "-m", "unittest", "discover", "-s",
+                               "deployment/tests", "-p", "test_*.py", "-v"], ROOT),
         ("account", ["mvn", "-B", "-f", "backend/pom.xml", "clean", "verify"], ROOT),
         ("business", ["mvn", "-B", "-f", "backend/participation/pom.xml", "clean", "verify"], ROOT),
         ("frontend-lint", ["npm", "run", "lint"], ROOT / "frontend"),
@@ -57,7 +69,7 @@ def build(output):
         for name, command, directory in commands:
             print("Running", name, flush=True)
             with (logs / f"{name}.log").open("w") as log:
-                result = subprocess.run(command, cwd=directory, env=environment, stdout=log,
+                result = subprocess.run(tool_command(command), cwd=directory, env=environment, stdout=log,
                                         stderr=subprocess.STDOUT, check=False)
             report["commands"].append({"name": name, "exitCode": result.returncode})
             if result.returncode:
@@ -68,7 +80,9 @@ def build(output):
         with zipfile.ZipFile(jar) as archive:
             names = archive.namelist()
             required = ["BOOT-INF/classes/static/index.html", "BOOT-INF/classes/mapper/ParticipationQuery.xml",
-                        "BOOT-INF/classes/cn/yixing/deployment/DeploymentApplication.class"]
+                        "BOOT-INF/classes/cn/yixing/deployment/DeploymentApplication.class",
+                        *["BOOT-INF/classes/static/" + p.name for p in (ROOT / "frontend/public").iterdir()
+                          if p.is_file()]]
             if not all(name in names for name in required):
                 raise RuntimeError("Distribution is missing required resources")
             forbidden = ("/DemoLogin.class", "/ParticipationProfileController.class", "/SecurityConfig.class",

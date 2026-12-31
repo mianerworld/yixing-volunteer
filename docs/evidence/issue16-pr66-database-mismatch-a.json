@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "actualMySQLInstances": 2,
+  "sameDatabaseName": true,
+  "cleaned": true,
+  "installerTablesBefore": 0,
+  "installerTablesAfter": 0,
+  "runtimeAccountsUnchanged": true,
+  "runtimeUnsetAccounts": 6,
+  "jarSha256": "ef116e337355b1de10c302adc42079f387c81bf61ff63510ffc0bf38895e4a8c",
+  "probe": "actual mysql client + actual packaged JDBC probe",
+  "TLS": "REQUIRED",
+  "runtimeFixture": "six original unset fictitious demo accounts",
+  "verification": "AI local two isolated instances; not another member machine"
+}

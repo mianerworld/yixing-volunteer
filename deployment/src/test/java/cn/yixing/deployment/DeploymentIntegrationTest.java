@@ -96,4 +96,15 @@ class DeploymentIntegrationTest {
         mvc.perform(get("/api/missing").header("Authorization", "Bearer " + tokens.issue(account)))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
+    @Test
+    void anonymousPublicRootAssetsAreReadableButPrivatePathsStayProtected() throws Exception {
+        for (String path : new String[] {"/", "/index.html", "/mark.svg", "/welcome.png", "/trail.svg"}) {
+            mvc.perform(get(path)).andExpect(status().isOk());
+        }
+        for (String path : new String[] {"/api/users/me", "/api/files/proofs/1", "/data/proofs/example.png",
+                "/data/activity-images/example.png", "/config/runtime.json"}) {
+            mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        }
+    }
+
 }

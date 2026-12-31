@@ -21,6 +21,28 @@ import zipfile
 import zlib
 
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def verify_restart(http, proof_path, proof_token, proof, activity_id, admin_token, volunteer_token,
+                   dashboard, timeline, image_path, image):
+    # Each request is evaluated unconditionally, including under PYTHONOPTIMIZE/-O/-OO.
+    actual_proof = http("owner proof after restart", "GET", proof_path, token=proof_token, binary=True)
+    require(actual_proof == proof, "Private proof changed after restart")
+    activity = http("activity after restart", "GET", f"/api/activities/{activity_id}")["data"]
+    require(activity["registeredCount"] == 1, "Registration count changed after restart")
+    actual_dashboard = http("dashboard after restart", "GET", "/api/statistics/dashboard", token=admin_token)["data"]
+    require(actual_dashboard == dashboard, "Dashboard changed after restart")
+    actual_timeline = http("timeline after restart", "GET", "/api/users/me/timeline", token=volunteer_token)["data"]
+    require(actual_timeline == timeline, "Timeline changed after restart")
+    actual_image = http("public activity image after restart", "GET", image_path, binary=True)
+    require(actual_image == image, "Published activity image changed after restart")
+    require(image_path in activity["descriptionHtml"], "Published image reference missing after restart")
+    return ["proof", "activity", "dashboard", "timeline", "publicActivityImage"]
+
+
 def png():
     def chunk(name, data):
         return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
@@ -35,7 +57,7 @@ def execute(args):
     database = "yi16_" + secrets.token_hex(5)
     password = secrets.token_hex(24)
     report = {"passed": False, "cleaned": False, "verification": "AI local isolated MySQL + actual release ZIP",
-              "publicActivityImages": "BLOCKED: PR #64 not merged into baseline", "cases": []}
+              "publicActivityImages": "not yet verified", "cases": []}
     process = None
     database_created = False
     user_created = False
@@ -73,11 +95,11 @@ def execute(args):
             data = response.read()
         report["cases"].append({"name": name, "method": method, "path": path,
                                 "status": status, "expected": expected, "passed": status == expected})
-        assert status == expected, name + " returned " + str(status)
+        require(status == expected, name + " returned " + str(status))
         if binary:
             return data
         decoded = json.loads(data)
-        assert decoded.get("requestId"), name + " missing requestId"
+        require(decoded.get("requestId"), name + " missing requestId")
         return decoded
 
     def stop():
@@ -91,6 +113,17 @@ def execute(args):
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=10)
             process = None
+            # The management parent may exit before the JVM finishes graceful shutdown.
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+                        pass
+                except OSError:
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Previous release listener did not stop")
 
     def start(round_name):
         nonlocal process
@@ -164,19 +197,19 @@ def execute(args):
             try:
                 manage.initialize(initialization)
             except RuntimeError as error:
-                assert "not empty" in str(error)
+                require("not empty" in str(error), 'Deployment verification failed at original line 167')
             else:
                 raise AssertionError("Nonempty database initialization was not refused")
-            assert hashes == sql("SELECT GROUP_CONCAT(password_hash ORDER BY id) FROM `"
-                                 + database + "`.user_account;")
+            require(hashes == sql("SELECT GROUP_CONCAT(password_hash ORDER BY id) FROM `"
+                                 + database + "`.user_account;"), 'Deployment verification failed at original line 170')
             repeated = subprocess.run([args.java, "-jar", str(package / "yixing.jar"),
                                        "--initialize-demo-passwords", str(package / "config/runtime.properties")],
                                       input=json.dumps({role: password for role in
                                                         ("ADMIN", "VOLUNTEER", "ORGANIZATION")}),
                                       text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
-            assert repeated.returncode == 1
-            assert hashes == sql("SELECT GROUP_CONCAT(password_hash ORDER BY id) FROM `"
-                                 + database + "`.user_account;")
+            require(repeated.returncode == 1, 'Deployment verification failed at original line 177')
+            require(hashes == sql("SELECT GROUP_CONCAT(password_hash ORDER BY id) FROM `"
+                                 + database + "`.user_account;"), 'Deployment verification failed at original line 178')
             report["repeatPasswordResetRefused"] = True
             report["emptyDatabaseImported"] = True
             report["repeatInitializationRefused"] = True
@@ -186,12 +219,14 @@ def execute(args):
         sql("UPDATE `" + database + "`.user_account SET contact='PRIVATE-ISSUE16-CONTACT' WHERE id=11;")
         start("start")
         html = http("same-JAR page", "GET", "/", binary=True)
-        assert b'<div id="app"' in html
+        require(b'<div id="app"' in html, 'Deployment verification failed at original line 189')
         import re
         assets = re.findall(rb'(?:src|href)="(/assets/[^\"]+)"', html)
-        assert assets
+        require(assets, 'Deployment verification failed at original line 192')
         for asset in assets:
-            assert http("same-JAR asset", "GET", asset.decode(), binary=True)
+            require(http("same-JAR asset", "GET", asset.decode(), binary=True), 'Deployment verification failed at original line 194')
+        for resource in ("/mark.svg", "/welcome.png", "/trail.svg"):
+            require(http("same-JAR public root resource", "GET", resource, binary=True), "Empty root resource")
         http("private database diagnostic", "GET", "/api/system/database", 401)
         tokens = {}
         for name, role in [("admin_demo", "ADMIN"), ("vol_a", "VOLUNTEER"),
@@ -200,20 +235,28 @@ def execute(args):
                          body={"username": name, "password": password})["data"]
             tokens[name] = login["accessToken"]
             me = http("formal account " + name, "GET", "/api/users/me", token=tokens[name])["data"]
-            assert me["role"] == role
+            require(me["role"] == role, 'Deployment verification failed at original line 203')
         timeline = http("timeline baseline", "GET", "/api/users/me/timeline", token=tokens["vol_a"])["data"]
         before = count_state()
         http("volunteer cannot disable account", "PATCH", "/api/admin/users/21", 403,
              tokens["vol_a"], {"status": "DISABLED"})
         http("other organization cannot confirm", "POST", "/api/registrations/501/confirmation", 403,
              tokens["org_a"], {"attendance": "PRESENT", "minutes": 60, "content": "隔离部署验证"})
-        assert count_state() == before
+        require(count_state() == before, 'Deployment verification failed at original line 210')
         future = datetime.now(timezone(timedelta(hours=8))).replace(microsecond=0) + timedelta(days=8)
+        image_boundary = "Issue16Image" + secrets.token_hex(10)
+        image_form = (f'--{image_boundary}\r\nContent-Disposition: form-data; name="purpose"\r\n\r\nDESCRIPTION\r\n'
+                      f'--{image_boundary}\r\nContent-Disposition: form-data; name="file"; filename="fictional.png"\r\n'
+                      'Content-Type: image/png\r\n\r\n').encode() + png() + f"\r\n--{image_boundary}--\r\n".encode()
+        uploaded = http("upload activity image", "POST", "/api/files/activity-images", 201, tokens["org_a"],
+                        image_form, "multipart/form-data; boundary=" + image_boundary)["data"]
+        image_path = uploaded["readPath"]
+        http("unpublished activity image private", "GET", image_path, 401)
         activity = http("create activity", "POST", "/api/activities", 201, tokens["org_a"], {
             "title": "Issue16隔离部署活动", "category": "社区服务", "location": "虚构集合点",
             "startTime": future.isoformat(), "endTime": (future + timedelta(hours=2)).isoformat(),
             "registrationDeadline": (future - timedelta(days=1)).isoformat(), "capacity": 8,
-            "descriptionHtml": "<p>仅用于隔离部署测试</p>"})["data"]
+            "descriptionHtml": f'<p>仅用于隔离部署测试</p><img src="{image_path}">'})["data"]
         activity_id, version = activity["id"], activity["draftVersionId"]
         application = http("submit activity", "POST", f"/api/activities/{activity_id}/review-applications", 201,
                            tokens["org_a"], {"candidateVersionId": version, "baseVersionId": None,
@@ -221,22 +264,24 @@ def execute(args):
         http("approve activity", "POST", f'/api/admin/activity-review-applications/{application["applicationId"]}/decision',
              token=tokens["admin_demo"], body={"candidateVersionId": version, "baseVersionId": None,
                                               "decision": "APPROVED", "reason": None})
+        published_image = http("published activity image before restart", "GET", image_path, binary=True)
+        require(published_image, "Published image empty")
         detail = http("anonymous published activity", "GET", f"/api/activities/{activity_id}")["data"]
-        assert detail["registeredCount"] == 0
+        require(detail["registeredCount"] == 0, 'Deployment verification failed at original line 225')
         http("register for published activity", "POST", f"/api/activities/{activity_id}/registrations", 201,
              token=tokens["vol_a"])
         detail = http("registration count persisted", "GET", f"/api/activities/{activity_id}")["data"]
-        assert detail["registeredCount"] == 1
+        require(detail["registeredCount"] == 1, 'Deployment verification failed at original line 229')
         dashboard = http("dashboard baseline", "GET", "/api/statistics/dashboard", token=tokens["admin_demo"])["data"]
         http("historical owner confirmation", "POST", "/api/registrations/501/confirmation", 201, tokens["org_b"],
              {"attendance": "PRESENT", "minutes": 60, "content": "历史服务部署核验"})
         after_dashboard = http("dashboard plus 60 minutes", "GET", "/api/statistics/dashboard",
                                token=tokens["admin_demo"])["data"]
-        assert after_dashboard["totalMinutes"] == dashboard["totalMinutes"] + 60
+        require(after_dashboard["totalMinutes"] == dashboard["totalMinutes"] + 60, 'Deployment verification failed at original line 235')
         after_timeline = http("timeline plus 60 minutes", "GET", "/api/users/me/timeline",
                               token=tokens["vol_a"])["data"]
-        assert after_timeline["totalMinutes"] == timeline["totalMinutes"] + 60
-        assert after_timeline["participationCount"] == timeline["participationCount"] + 1
+        require(after_timeline["totalMinutes"] == timeline["totalMinutes"] + 60, 'Deployment verification failed at original line 238')
+        require(after_timeline["participationCount"] == timeline["participationCount"] + 1, 'Deployment verification failed at original line 239')
         boundary = "Issue16" + secrets.token_hex(10)
         multipart = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="fictional.png"\r\n'
                      'Content-Type: image/png\r\n\r\n').encode() + png() + f"\r\n--{boundary}--\r\n".encode()
@@ -252,27 +297,28 @@ def execute(args):
 
         def privacy(value):
             if isinstance(value, dict):
-                assert not forbidden.intersection(value)
+                require(not forbidden.intersection(value), 'Deployment verification failed at original line 255')
                 for item in value.values():
                     privacy(item)
             elif isinstance(value, list):
                 for item in value:
                     privacy(item)
             elif isinstance(value, str):
-                assert "PRIVATE-ISSUE16-CONTACT" not in value and "TEST-A" not in value
+                require("PRIVATE-ISSUE16-CONTACT" not in value and "TEST-A" not in value, 'Deployment verification failed at original line 262')
         privacy(public)
         privacy(public_ranking)
         http("unknown API returns JSON", "GET", "/api/missing", 404, tokens["vol_a"])
         state = count_state()
         stop()
         start("restart")
-        assert count_state() == state
-        assert http("owner proof after restart", "GET", proof_path, token=tokens["org_a"], binary=True) == proof
-        assert http("activity after restart", "GET", f"/api/activities/{activity_id}")["data"]["registeredCount"] == 1
-        assert http("dashboard after restart", "GET", "/api/statistics/dashboard",
-                    token=tokens["admin_demo"])["data"] == after_dashboard
-        assert http("timeline after restart", "GET", "/api/users/me/timeline",
-                    token=tokens["vol_a"])["data"] == after_timeline
+        require(count_state() == state, 'Deployment verification failed at original line 269')
+        completed = verify_restart(http, proof_path, tokens["org_a"], proof, activity_id,
+                                   tokens["admin_demo"], tokens["vol_a"], after_dashboard, after_timeline,
+                                   image_path, published_image)
+        require(completed == ["proof", "activity", "dashboard", "timeline", "publicActivityImage"],
+                "Restart verification incomplete")
+        report["restartChecks"] = completed
+        report["publicActivityImages"] = "published image byte-for-byte equal after restart"
         report["data"] = {"serviceMinutesBefore": dashboard["totalMinutes"],
                           "serviceMinutesAfter": after_dashboard["totalMinutes"],
                           "registeredCount": 1, "proofSha256": hashlib.sha256(proof).hexdigest()}
