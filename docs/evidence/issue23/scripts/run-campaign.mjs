@@ -22,6 +22,11 @@
 //   refreeze (required for --execute): re-freeze the CURRENT tools into a
 //     new freeze file (--refreeze-out in dry-run writes it; --execute
 //     requires --freeze to already match the current tool hashes).
+// Digest split: protocolSha256 in a refrozen freeze is the measurement-only
+// digest (measurement-v1); tool identity is toolSha256/toolHashes and the
+// historical legacy digest is preserved as historicalProtocolSha256, so a
+// refrozen optimized round can be compared with the historical baseline by
+// field-by-field measurement-parameter equivalence (see lib.mjs).
 // Defaults are relative to this evidence directory. Credentials, account
 // names, the lab directory and the dataset freeze file come from
 // config/campaign.local.json (git-ignored; see campaign.local.template.json)
@@ -32,7 +37,7 @@ import os from 'node:os'
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { sql, sha, verifySignatures, loadLocalConfig, requireFields, labDir, localConfigPath, EVIDENCE_ROOT } from './lab/lib.mjs'
-import { readJson, fileSha, canonical, protocol, toolHashes, validateBody, compareSummaries } from './lib.mjs'
+import { readJson, fileSha, toolHashes, validateBody, compareSummaries, refrozenFreeze, measurementProtocolSha256, toolSha256, freezeDigests } from './lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
 const argv = process.argv.slice(2)
@@ -97,15 +102,6 @@ function manifestPrecheck() {
       ? 'recorded author paths mapped by stripping through yixing-issue23-prep/ (or yixing-issue23-optimization/) onto --archive-root'
       : 'no --archive-root: recorded author absolute paths used as-is (only resolvable on the author machine)' }
 }
-function refrozenFreeze(freezeDoc) {
-  const next = JSON.parse(JSON.stringify(freezeDoc))
-  next.toolHashes = toolHashes()
-  next.protocolSha256 = sha(canonical(protocol(next.config)))
-  next.refrozenAt = new Date().toISOString()
-  next.refreezeNote = 'Current committed tools re-frozen for a new execution; historical freeze files are unchanged. Data snapshot hash and protocol parameters are carried over; only tool hashes (and the protocol hash that embeds them) change.'
-  next.historicalProtocolSha256 = freezeDoc.protocolSha256
-  return next
-}
 function precheck() {
   const freezeDoc = fs.existsSync(freezePath) ? readJson(freezePath) : null
   const baseDoc = fs.existsSync(baselineFreezePath) ? readJson(baselineFreezePath) : null
@@ -117,8 +113,10 @@ function precheck() {
       : 'Current tools differ from the supplied freeze (see mismatched). Re-freeze first: dry-run with --mode refreeze --refreeze-out <new-freeze.json>, then --execute --freeze <new-freeze.json>. Formal execution against the historical freeze is refused by design.'
   return { mode, toolCompatibility: compat,
     baselineFreezeToolCompatibility: baseDoc ? toolCompatibility(baseDoc) : null,
-    historicalProtocolSha256: freezeDoc?.protocolSha256 || null,
-    currentProtocolSha256: freezeDoc ? sha(canonical(protocol(freezeDoc.config))) : null,
+    digests: freezeDoc ? freezeDigests(freezeDoc) : null,
+    baselineDigests: baseDoc ? freezeDigests(baseDoc) : null,
+    measurementProtocolEqual: freezeDoc && baseDoc
+      ? measurementProtocolSha256(freezeDoc.config) === measurementProtocolSha256(baseDoc.config) : null,
     manifest: manifestPrecheck(), conclusion }
 }
 
@@ -166,7 +164,7 @@ const stopScript = cfg.STOP_STACK_SCRIPT ? path.resolve(cfg.STOP_STACK_SCRIPT) :
 fs.mkdirSync(OUT, { recursive: true })
 const freeze = readJson(freezePath), base = readJson(baselineFreezePath)
 const protectedFiles = readJson(manifestPath)
-const status = { startedAt: new Date().toISOString(), stage: 'verify', completed: [], case: null, out: OUT }
+const status = { startedAt: new Date().toISOString(), stage: 'verify', completed: [], case: null, out: OUT, freezePath, baselineFreezePath }
 const save = () => fs.writeFileSync(path.join(OUT, 'status.json'), JSON.stringify({ ...status, updatedAt: new Date().toISOString() }, null, 2) + '\n')
 const log = msg => { const line = new Date().toISOString() + ' ' + msg; console.log(line); fs.appendFileSync(path.join(OUT, 'orchestrator.log'), line + '\n') }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -213,8 +211,9 @@ try {
   assert.equal(freeze.dataSha256, base.dataSha256)
   const compat = toolCompatibility(freeze)
   assert.ok(compat.allMatch, 'Supplied freeze does not match current tool hashes (mismatched: ' + compat.mismatched.join(', ') + '). Historical freeze files describe the original tools; re-freeze current tools first (dry-run --mode refreeze --refreeze-out <new-freeze.json>) and pass that file via --freeze. See tool-compatibility.json.')
-  assert.equal(sha(canonical(protocol(freeze.config))), freeze.protocolSha256,
-    'Freeze protocol hash does not match current tools + frozen config; re-freeze instead of editing hashes by hand')
+  assert.equal(measurementProtocolSha256(freeze.config), freeze.measurementProtocolSha256 || freeze.protocolSha256,
+    'Freeze measurement-protocol digest does not match frozen config; re-freeze instead of editing hashes by hand')
+  assert.equal(toolSha256(freeze.toolHashes), freeze.toolSha256, 'Freeze tool digest does not match its per-file hashes')
   protect()
   for (const a of Object.values(freeze.artifacts)) assert.equal(fileSha(a.file), a.sha256)
   const ids = readJson(servicePidsFile), ref = base.config.environment.javaVersionAndFlags
@@ -225,7 +224,7 @@ try {
   assert.equal(settings, base.config.environment.mysqlVersionAndSettings.settings.replace(/\r\n/g, '\n'))
   assert.equal(sql('SELECT VERSION();', false, cfg), base.config.environment.mysqlVersionAndSettings.version)
   assert.equal(os.totalmem(), base.config.environment.sutHostCpuMemory.physicalMemoryBytes)
-  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, dataSha256: freeze.dataSha256, toolsIdentical: true, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: true, newDataDirectoryAndPrivateTempPathsOnly: true, frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
+  fs.writeFileSync(path.join(OUT, 'comparability.json'), JSON.stringify({ checkedAt: new Date().toISOString(), protocolSha256: freeze.protocolSha256, measurementProtocolSha256: freeze.measurementProtocolSha256, historicalProtocolSha256: freeze.historicalProtocolSha256, baselineHistoricalProtocolSha256: base.protocolSha256, toolSha256: freeze.toolSha256, baselineToolSha256: toolSha256(base.toolHashes), dataSha256: freeze.dataSha256, measurementParametersEqualToBaseline: measurementProtocolSha256(freeze.config) === measurementProtocolSha256(base.config), toolsIdenticalToHistoricalFreeze: toolCompatibility(base).allMatch, jvmAndPoolFlagsIdentical: true, onlyBusinessJarOperandDiffers: true, databaseVersionAndSettingsEqual: true, sameHostMemory: true, originalMysqlDataDirectoryUntouched: true, newDataDirectoryAndPrivateTempPathsOnly: true, frozenEnvironmentIsBaselineReference: true, actualDeploymentArgs: ids, sourceCommit: freeze.commit }, null, 2) + '\n')
   verifySignatures(path.join(OUT, 'signatures-initial.json'), { cfg })
   let vol, org
   for (let n = 0; n < 100; n++) {
@@ -269,7 +268,11 @@ try {
     assert.equal(baseDirs.length, 1, 'Expected exactly one baseline directory for ' + caseId + ' under ' + baselineResults)
     const before = readJson(path.join(baselineResults, baseDirs[0], 'summary.json'))
     assert.equal(before.actorId, summary.actorId); assert.equal(before.role, summary.role)
-    const comparison = compareSummaries(before, summary)
+    const tcPath = path.join(ROOT, 'tool-compatibility.json')
+    const toolEquivalence = fs.existsSync(tcPath)
+      ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
+      : undefined
+    const comparison = compareSummaries(before, summary, { beforeFreeze: base, afterFreeze: freeze, toolEquivalence })
     fs.writeFileSync(path.join(dir, 'comparison.json'), JSON.stringify(comparison, null, 2) + '\n')
     status.completed.push({ case: caseId, evidenceDir: dir, summary, comparison, exitCode: exit }); save()
     log(caseId + ' ' + summary.verdict + ' mean=' + summary.meanMs.toFixed(2) + ' P90=' + summary.p90Ms + ' TPS=' + summary.tps.toFixed(2))

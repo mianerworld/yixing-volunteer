@@ -10,6 +10,12 @@
 //   node docs/evidence/issue23/scripts/finalize.mjs --campaign <campaign-dir> \
 //     [--root <evidence-dir>] [--baseline-metrics <file>] [--manifest <file>] \
 //     [--baseline-results <dir>] [--archive-root <dir>] [--out-dir <dir>]
+//     [--baseline-freeze <file>] [--freeze <refrozen-freeze.json>]
+// Comparability: measurement parameters are compared field-by-field from the
+// two freeze configs (defaults freeze-baseline.json / freeze-optimized.json
+// under --root; pass --freeze for a refrozen optimized freeze). Legacy and
+// measurement/tool digests are all retained in the output; a measurement
+// parameter mismatch is refused.
 // Baseline per-sample recomputation: with --baseline-results pointing at
 // the archived baseline case directories (each *-baseline-<case> holding
 // raw.jtl + timing.json + summary.json), every baseline case is recomputed
@@ -27,7 +33,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import { metrics, parseCsv, readJson, fileSha, formatCsv, compareSummaries, ROOT as EVIDENCE_ROOT } from './lib.mjs'
+import { metrics, parseCsv, readJson, fileSha, formatCsv, compareSummaries, freezeDigests, ROOT as EVIDENCE_ROOT } from './lib.mjs'
 
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1) })
 const argv = process.argv.slice(2)
@@ -83,6 +89,14 @@ const status = readJson(path.join(campaignPath, 'status.json'))
 const cleanup = readJson(path.join(campaignPath, 'cleanup.json'))
 assert.equal(status.stage, 'completed'); assert.equal(status.completed.length, 6)
 assert.equal(cleanup.ownedStackStoppedAndPortsClosed, true); assert.equal(cleanup.dataMatchesFrozenSnapshot, true)
+const baselineFreezePath = path.resolve(opt['baseline-freeze'] || path.join(root, 'freeze-baseline.json'))
+const optimizedFreezePath = path.resolve(opt.freeze || status.freezePath || path.join(root, 'freeze-optimized.json'))
+const beforeFreeze = fs.existsSync(baselineFreezePath) ? readJson(baselineFreezePath) : undefined
+const afterFreeze = fs.existsSync(optimizedFreezePath) ? readJson(optimizedFreezePath) : undefined
+const tcPath = path.join(root, 'tool-compatibility.json')
+const toolEquivalence = fs.existsSync(tcPath)
+  ? { equivalent: true, differingFiles: readJson(tcPath).tools.filter(t => !t.match).map(t => t.file), basis: 'declared in tool-compatibility.json (metric-impacting plan/Groovy/results files unchanged)' }
+  : undefined
 
 const baselineMetricsPath = opt['baseline-metrics']
   ? path.resolve(opt['baseline-metrics'])
@@ -142,11 +156,19 @@ for (const done of status.completed) {
   for (const [k, v] of Object.entries(actual)) assert.equal(saved[k], v)
   const before = baseline.find(x => x.case === saved.case); assert.ok(before)
   assert.equal(saved.actorId, before.actorId); assert.equal(saved.role, before.role)
-  const comparison = compareSummaries(before, saved)
+  const comparison = compareSummaries(before, saved, { beforeFreeze, afterFreeze, toolEquivalence })
   comparisons.push({ ...comparison, before, after: saved, meanDecreasePercent: 100 * (before.meanMs - saved.meanMs) / before.meanMs, p90DecreasePercent: 100 * (before.p90Ms - saved.p90Ms) / before.p90Ms, tpsIncreasePercent: 100 * (saved.tps - before.tps) / before.tps, optimizedEvidenceDir: dir })
   for (const s of [before, saved]) rows.push({ case: s.case, phase: s.phase, commit: s.commit, samples: s.samples, meanMs: s.meanMs, p90Ms: s.p90Ms, tps: s.tps, errorPercent: s.errorPercent, assertionFailures: s.assertionFailures, scenarioValid: s.scenarioValid, verdict: s.verdict, evidenceDir: s === before ? before.evidenceDir : dir })
 }
-const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: status.completed[0].summary.commit, protocolSha256: baseline[0].protocolSha256, dataSha256: baseline[0].dataSha256, rawOptimizedMetricsRecomputed: true, rawBaselineMetricsRecomputed, baselineSource: rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary', originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: true, cleanup, comparisons }
+const summary = { checkedAt: new Date().toISOString(), baselineCommit: baseline[0].baselineCommit, optimizedCommit: status.completed[0].summary.commit, protocolSha256: comparisons[0].comparability.measurementProtocolSha256 || baseline[0].protocolSha256,
+  measurementProtocolSha256: comparisons[0].comparability.measurementProtocolSha256,
+  baselineProtocolSha256: baseline[0].protocolSha256,
+  optimizedProtocolSha256: status.completed[0].summary.protocolSha256,
+  baselineHistoricalProtocolSha256: comparisons[0].comparability.baselineHistoricalProtocolSha256,
+  optimizedHistoricalProtocolSha256: comparisons[0].comparability.optimizedHistoricalProtocolSha256,
+  baselineToolSha256: comparisons[0].comparability.baselineToolSha256,
+  optimizedToolSha256: comparisons[0].comparability.optimizedToolSha256,
+  comparability: comparisons[0].comparability, dataSha256: baseline[0].dataSha256, rawOptimizedMetricsRecomputed: true, rawBaselineMetricsRecomputed, baselineSource: rawBaselineMetricsRecomputed ? 'raw-jtl-recomputed' : 'archived-summary', originalProtectedFiles: protections.length, originalFilesUnchanged: true, originalDataDirectoryUntouched: true, cleanup, comparisons }
 const writeNew = (name, content) => {
   const file = path.join(outDir, name)
   assert.ok(!fs.existsSync(file), 'Refusing to overwrite ' + file + '; pass a fresh --out-dir')
@@ -174,7 +196,7 @@ const lines = [
   '',
   '## 同条件及可比性',
   '',
-  '基线源码' + summary.baselineCommit + '，优化源码' + summary.optimizedCommit + '。原快照SHA256 ' + summary.dataSha256 + '；协议SHA256 ' + summary.protocolSha256 + '。环境、数据规模与协议细节见仓库内 freeze-baseline.json / freeze-optimized.json 与成员B记录文档。',
+  '基线源码' + summary.baselineCommit + '，优化源码' + summary.optimizedCommit + '。原快照SHA256 ' + summary.dataSha256 + '；测量协议SHA256（measurement-v1，不含工具哈希）' + summary.measurementProtocolSha256 + '；基线历史协议SHA256 ' + summary.baselineHistoricalProtocolSha256 + '，优化轮协议SHA256 ' + summary.optimizedProtocolSha256 + '；工具SHA256 基线' + summary.baselineToolSha256 + ' / 优化' + summary.optimizedToolSha256 + '。测量参数逐项等价与工具等价性见 comparison-summary.json 的 comparability；环境、数据规模与协议细节见仓库内 freeze-baseline.json / freeze-optimized.json 与成员B记录文档。',
   '',
   '## 文件和复现',
   '',

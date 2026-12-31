@@ -13,7 +13,83 @@ export const TOOL_FILES = ['plans/issue23.jmx','plans/assert-response.groovy','p
 export const toolHashes = () => Object.fromEntries(TOOL_FILES.map(f=>[f,fileSha(path.join(ROOT,f))]))
 export function args(argv){ const out={};for(let i=0;i<argv.length;i++){assert.ok(argv[i].startsWith('--'),'Use named options');const k=argv[i].slice(2);assert.ok(!(k in out),'Duplicate option');out[k]=argv[i+1]&&!argv[i+1].startsWith('--')?argv[++i]:true}return out }
 export function targetPath(endpoint,c){return endpoint==='list'?'/api/activities?page=1&pageSize=20':endpoint==='detail'?'/api/activities/'+c.expected.detail.id:'/api/statistics/dashboard?page=1&pageSize=20'}
-export function protocol(c){return {baseUrl:c.baseUrl,isolatedDatabase:c.isolatedDatabase,environment:c.environment,timing:c.timing,expected:c.expected,datasetValidUntil:c.datasetValidUntil,jmeterVersion:c.jmeterVersion,actors:c.actors,accountModel:'one fixed VOLUNTEER for list/detail, one fixed ORGANIZATION for dashboard',metricWindow:'request-start cohort; complete elapsed; fixed seconds; nearest-rank P90',concurrencySampleMinimum:0.99,planSha256:toolHashes()} }
+// Digest semantics are split so a desensitized/parameterized tool rewrite
+// does not masquerade as a measurement-protocol change:
+// - measurementProtocol(): only parameters that can move the metrics
+//   (cases/targets, timing, expected fixture, dataset counts, runtime
+//   versions/flags/settings). Tool file hashes are NOT included.
+// - toolSha256: digest of the per-file tool hashes, recorded separately.
+// - legacyProtocol(): the historical definition (measurement fields plus
+//   planSha256=toolHashes). Historical freezes/summaries keep their
+//   original protocolSha256 values; they are never rewritten.
+export const MEASUREMENT_PROTOCOL_VERSION='measurement-v1'
+export const IMPACTFUL_TOOL_FILES=['plans/issue23.jmx','plans/assert-response.groovy','plans/mark-window.groovy','config/results.properties']
+function normalizedEnvironment(e={}){
+ const java=e.javaVersionAndFlags||{},mysql=e.mysqlVersionAndSettings||{},host=e.sutHostCpuMemory||{}
+ const args=a=>(a||[]).map((v,i,all)=>all[i-1]==='-jar'?'JAR':String(v).replace(/--server\.port=\d+/,'--server.port=PORT'))
+ return {host:{physicalMemoryBytes:host.physicalMemoryBytes??null,cpu:host.cpu??null,os:host.os??null},
+  java:{version:java.version??null,jmeterGc:java.jmeterGc??null,jmeterHeap:java.jmeterHeap??null,businessArgs:args(java.businessArgs),authArgs:args(java.authArgs)},
+  mysql:{version:mysql.version??null,settings:mysql.settings??null},datasetCounts:e.datasetCounts??null}
+}
+export function measurementProtocol(c){return {version:MEASUREMENT_PROTOCOL_VERSION,cases:Object.fromEntries(Object.entries(CASES).map(([id,v])=>[id,{...v,target:targetPath(v.endpoint,c)}])),timing:c.timing,expected:c.expected,jmeterVersion:c.jmeterVersion,environment:normalizedEnvironment(c.environment),accountModel:'one fixed VOLUNTEER for list/detail, one fixed ORGANIZATION for dashboard',metricWindow:'request-start cohort; complete elapsed; fixed seconds; nearest-rank P90',concurrencySampleMinimum:0.99}}
+export const measurementProtocolSha256=c=>sha(canonical(measurementProtocol(c)))
+export const toolSha256=(hashes=toolHashes())=>sha(canonical(hashes))
+export function legacyProtocol(c,hashes=toolHashes()){return {baseUrl:c.baseUrl,isolatedDatabase:c.isolatedDatabase,environment:c.environment,timing:c.timing,expected:c.expected,datasetValidUntil:c.datasetValidUntil,jmeterVersion:c.jmeterVersion,actors:c.actors,accountModel:'one fixed VOLUNTEER for list/detail, one fixed ORGANIZATION for dashboard',metricWindow:'request-start cohort; complete elapsed; fixed seconds; nearest-rank P90',concurrencySampleMinimum:0.99,planSha256:hashes}}
+export const protocol=measurementProtocol
+export function freezeDigests(freezeDoc){
+ const hashes=freezeDoc.toolHashes||{}
+ return {protocolVersion:freezeDoc.protocolVersion||'legacy',protocolSha256:freezeDoc.protocolSha256,
+  measurementProtocolSha256:freezeDoc.measurementProtocolSha256||(freezeDoc.config?measurementProtocolSha256(freezeDoc.config):null),
+  historicalProtocolSha256:freezeDoc.historicalProtocolSha256||(freezeDoc.protocolVersion?null:freezeDoc.protocolSha256),
+  toolSha256:freezeDoc.toolSha256||toolSha256(hashes),toolHashes:hashes}
+}
+export function refrozenFreeze(freezeDoc){
+ const next=JSON.parse(JSON.stringify(freezeDoc))
+ next.toolHashes=toolHashes();next.toolSha256=toolSha256(next.toolHashes)
+ next.protocolVersion=MEASUREMENT_PROTOCOL_VERSION
+ next.measurementProtocolSha256=measurementProtocolSha256(next.config)
+ next.protocolSha256=next.measurementProtocolSha256
+ next.historicalProtocolSha256=freezeDoc.historicalProtocolSha256||freezeDoc.protocolSha256
+ next.refrozenAt=new Date().toISOString()
+ next.refreezeNote='Current committed tools re-frozen for a new execution; historical freeze files are unchanged. protocolSha256 is now the measurement-only digest (measurement-v1, no tool hashes); tool identity is toolSha256/toolHashes; historicalProtocolSha256 preserves the original legacy digest.'
+ return next
+}
+export function validateComparability(before,after,context={}){
+ const bf=context.beforeFreeze,af=context.afterFreeze
+ const beforeDigests=bf?freezeDigests(bf):null,afterDigests=af?freezeDigests(af):null
+ let measurementEqual=false,basis=null
+ if(bf&&af){
+  // Parameter-by-parameter equivalence from the archived freeze configs;
+  // the historical legacy digest is not decomposed or rewritten.
+  assert.deepEqual(measurementProtocol(af.config),measurementProtocol(bf.config),'Before/after mismatch: measurement protocol parameters')
+  measurementEqual=true;basis='measurement parameters extracted from both freeze configs compared field-by-field'
+ }else if(before.measurementProtocolSha256&&after.measurementProtocolSha256){
+  assert.equal(before.measurementProtocolSha256,after.measurementProtocolSha256,'Before/after mismatch: measurementProtocolSha256')
+  measurementEqual=true;basis='measurementProtocolSha256 recorded on both summaries'
+ }else if(before.protocolSha256&&before.protocolSha256===after.protocolSha256){
+  measurementEqual=true;basis='legacy protocolSha256 identical on both summaries (historical pair)'
+ }else assert.fail('Before/after mismatch: protocolSha256 (legacy digests differ and no freeze configs were supplied to compare measurement parameters; pass --baseline-freeze/--freeze)')
+ let toolEquivalence={equivalent:true,basis:'tool hashes identical',differingFiles:[]}
+ if(bf&&af){
+  const differing=TOOL_FILES.filter(f=>bf.toolHashes?.[f]!==af.toolHashes?.[f])
+  if(differing.length){
+   const impactful=differing.filter(f=>IMPACTFUL_TOOL_FILES.includes(f))
+   assert.deepEqual(impactful,[],'Before/after mismatch: metric-impacting tool files differ: '+impactful.join(', '))
+   const declared=context.toolEquivalence
+   assert.ok(declared?.equivalent===true,'Before/after mismatch: tool files differ ('+differing.join(', ')+') without a declared equivalence record')
+   for(const f of differing)assert.ok((declared.differingFiles||[]).includes(f),'Tool difference not declared equivalent: '+f)
+   toolEquivalence={equivalent:true,basis:declared.basis||'declared in tool-compatibility.json',differingFiles:differing}
+  }
+ }
+ return {measurementProtocolEqual:measurementEqual,measurementBasis:basis,
+  measurementProtocolSha256:afterDigests?.measurementProtocolSha256||after.measurementProtocolSha256||beforeDigests?.measurementProtocolSha256||before.measurementProtocolSha256||null,
+  baselineProtocolSha256:before.protocolSha256,optimizedProtocolSha256:after.protocolSha256,
+  baselineHistoricalProtocolSha256:beforeDigests?.historicalProtocolSha256||before.historicalProtocolSha256||before.protocolSha256,
+  optimizedHistoricalProtocolSha256:afterDigests?.historicalProtocolSha256||after.historicalProtocolSha256||null,
+  baselineToolSha256:beforeDigests?.toolSha256||before.toolSha256||null,
+  optimizedToolSha256:afterDigests?.toolSha256||after.toolSha256||null,
+  toolEquivalence}
+}
 export function validateCampaign(c){
   assert.equal(c.repository,'mianerworld/yixing-volunteer')
   assert.equal(c.status,'READY_TO_FREEZE','Config is still PREPARATION_ONLY')
@@ -67,10 +143,11 @@ export function metrics(rows,window,caseId){
  const p90Pass=p90<=2000,errorPass=errors*100<measured.length
  return {case:caseId,samples:measured.length,errors,assertionFailures:assertions,meanMs:times.reduce((a,b)=>a+b,0)/times.length,p90Ms:p90,tps:measured.length/duration,errorPercent:100*errors/measured.length,measureSeconds:duration,fixtureInvalid,concurrencyShortfallFraction:shortfall,fullWindowCovered:covered,scenarioValid:valid,p90Pass,errorPass,verdict:!valid?'INVALID':p90Pass&&errorPass?'PASS':'FAIL'}
 }
-export function compareSummaries(before,after){
+export function compareSummaries(before,after,context={}){
  assert.equal(before.phase,'baseline');assert.equal(after.phase,'optimized');assert.equal(before.case,after.case)
- for(const k of ['protocolSha256','dataSha256','baselineCommit'])assert.equal(before[k],after[k],'Before/after mismatch: '+k)
+ for(const k of ['dataSha256','baselineCommit'])assert.equal(before[k],after[k],'Before/after mismatch: '+k)
+ const comparability=validateComparability(before,after,context)
  assert.ok(before.scenarioValid&&after.scenarioValid,'Invalid scenarios must be rerun')
- return {case:before.case,baselineVerdict:before.verdict,optimizedVerdict:after.verdict,delta:{meanMs:after.meanMs-before.meanMs,p90Ms:after.p90Ms-before.p90Ms,tps:after.tps-before.tps,errorPercent:after.errorPercent-before.errorPercent},improvedP90:after.p90Ms<before.p90Ms,note:'Negative latency/error deltas and positive TPS deltas are improvements; report regressions too.'}
+ return {case:before.case,baselineVerdict:before.verdict,optimizedVerdict:after.verdict,comparability,delta:{meanMs:after.meanMs-before.meanMs,p90Ms:after.p90Ms-before.p90Ms,tps:after.tps-before.tps,errorPercent:after.errorPercent-before.errorPercent},improvedP90:after.p90Ms<before.p90Ms,note:'Negative latency/error deltas and positive TPS deltas are improvements; report regressions too.'}
 }
 export function formatCsv(rows){if(!rows.length)return '';const keys=Object.keys(rows[0]);const cell=v=>{const x=String(v??'');return /[",\r\n]/.test(x)?'"'+x.replaceAll('"','""')+'"':x};return [keys,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(cell).join(',')).join('\n')+'\n'}

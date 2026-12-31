@@ -36,7 +36,7 @@
 
 - 基线源码 `3de4b977e543aa50e5bedec823bc51c97d05d44d`；优化源码 `f6b9e3394e15f6e2218df3afadc1438fa8bc2b77`，自基线仅增加上述列表 SQL 优化，未混入后来 `main` 的功能改动，因此性能结论只对应这两个精确版本。
 - 同一主机（i9-14900HX，24 核/32 线程，约 32GiB 内存）、Java 21.0.9、MySQL 8.0.46、JMeter 5.6.3；鉴权与业务服务各 512MiB 堆、G1GC，Hikari 连接池 5/10，JMeter 1GiB；连接目标与端口不变。
-- 合成数据：10,000 个已发布活动、50,000 条报名、25,000 条服务记录、1,051 个账号；两轮恢复同一快照（SHA256 `4b6ff190…d1434e`），协议一致（SHA256 `0eaa66ef…c0239`），七个 JMX/Groovy/统计及启动工具文件字节与基线相同，每组以同一志愿者/组织账号新登录。
+- 合成数据：10,000 个已发布活动、50,000 条报名、25,000 条服务记录、1,051 个账号；两轮恢复同一快照（SHA256 `4b6ff190…d1434e`），协议一致（历史协议 SHA256 `0eaa66ef…c0239`，该旧摘要同时嵌入工具哈希；测量参数摘要与工具摘要的拆分见下兼容流程），七个 JMX/Groovy/统计及启动工具文件字节与基线相同，每组以同一志愿者/组织账号新登录。
 - 每组协议：30s 爬坡、60s 预热、120s 测量、15s 尾部、200ms 思考时间、连接/响应超时 3000/10000ms、相同执行顺序、组间冷却不低于 30s。完整 JTL 含预热，指标只按冻结测量窗计算；优化轮 JTL 已由 finalize 逐样本重算并与归档汇总逐字段核对；基线值在 finalize 中沿用归档汇总（基线汇总本身在基线轮已对原始文件核对），传入 `--baseline-results` 时 finalize 逐组重算基线 raw JTL 并断言一致，输出以 `rawBaselineMetricsRecomputed`/`baselineSource` 如实标注，清单哈希核对不代替逐样本重算。
 - 优化轮为保留基线日志、JAR 与数据库目录，使用新的物理 MySQL 数据目录与日志/临时目录，同数据库身份、快照、配置与端口；鉴权 JAR 为原件，业务 JAR 另存，部署参数除业务 JAR 路径外完全相同。基线原始证据文件逐组与最终 SHA256 未变。
 
@@ -68,7 +68,7 @@
 | --- | --- |
 | `plans/issue23.jmx`、`plans/assert-response.groovy`、`plans/mark-window.groovy` | JMeter 计划与业务断言/测量窗标记脚本（两轮字节相同） |
 | `scripts/perf.mjs`、`scripts/lib.mjs`、`scripts/Launch-JMeter.ps1` | 单组启动/聚合入口：校验冻结清单与协议摘要后拉起 JMeter，令牌经环境变量 `YIXING_PERF_VOLUNTEER_TOKEN`/`YIXING_PERF_ORGANIZATION_TOKEN` 注入 |
-| `scripts/run-campaign.mjs`、`scripts/finalize.mjs` | 优化轮六组编排与对照报告生成（从原始 JTL 重算指标）；默认 dry-run/`--check`，路径走参数或相对默认值，登录口令读本地私有配置，未入库 |
+| `scripts/run-campaign.mjs`、`scripts/finalize.mjs`、`scripts/regression-refreeze.mjs` | 优化轮六组编排、对照报告生成（从原始 JTL 重算指标）与重新冻结→汇总回归；默认 dry-run/`--check`，路径走参数或相对默认值，登录口令读本地私有配置，未入库 |
 | `scripts/lab/lib.mjs` | 脱敏后的本地实验 helper：`sql`/`signatures`/`verifySignatures`；导入不读私有文件，调用时才读未入库的 `campaign.local.json`（或 `YIXING_PERF_LOCAL_CONFIG`），无硬编码路径/库名/账号 |
 | `templates/scenarios.csv`、`templates/results.csv` | 六组场景矩阵与 12 行结果模板（`perf.mjs check` 相对证据目录定位校验） |
 | `sql/inventory-readonly.sql` | 隔离库只读盘点 SQL（版本/行数/已发布活动数），不写共享或演示库 |
@@ -90,7 +90,9 @@
 ```bash
 # 1) 自检：场景矩阵/结果模板/全部入口与依赖/本地配置模板占位校验
 node docs/evidence/issue23/scripts/perf.mjs check
-#    期望：{"status":"PREPARATION_ONLY","selfCheck":"PASS","cases":6,"resultRows":12,...}
+#    期望：{"status":"PREPARATION_ONLY","refreezeRegression":"REFREEZE_REGRESSION_PASS","selfCheck":"PASS","cases":6,"resultRows":12,...}
+#    自检内含回归：合成重新冻结→新结果→finalize 成功汇总，且测量参数不一致被拒绝；
+#    也可单独运行 node docs/evidence/issue23/scripts/regression-refreeze.mjs
 
 # 2) 聚合核对：仓库内 results 的 6 组对照与 12 行 CSV 逐项重算差值并核对一致
 node docs/evidence/issue23/scripts/finalize.mjs --check
@@ -108,8 +110,8 @@ node docs/evidence/issue23/equivalence/query-parity.mjs
 node docs/evidence/issue23/scripts/run-campaign.mjs
 #    期望：{"status":"DRY_RUN",...,"precheck":{"mode":"historical-verify",
 #    "toolCompatibility":{...,"mismatched":["scripts/perf.mjs"]},"manifest":{...}}}
-#    历史冻结清单保持原哈希；入库 perf.mjs 因脱敏/参数化改写与历史哈希不同
-#    属预期，当前脚本不再对历史清单断言。重新执行须先重新冻结当前工具：
+#    历史冻结清单保持原哈希；入库 perf.mjs/lib.mjs 因脱敏/参数化与摘要拆分改写
+#    与历史哈希不同属预期，当前脚本不再对历史清单断言。重新执行须先重新冻结当前工具：
 #    node docs/evidence/issue23/scripts/run-campaign.mjs --mode refreeze --refreeze-out <新冻结.json>
 #    再以 --mode refreeze --execute --freeze <新冻结.json> --archive-root <归档副本目录> 正式运行；
 #    用历史冻结文件 --execute 会被明确拒绝并给出上述流程。
@@ -117,7 +119,9 @@ node docs/evidence/issue23/scripts/run-campaign.mjs
 #    yixing-issue23-prep/ 后映射到 --archive-root（该目录应含 claude-run/ 与 results/）。
 ```
 
-真实复测（等价性 `--execute`、六组编排 `--execute`）仍需本地私有材料，缺一不可：① 按冻结清单在独立目录恢复的同一数据快照与隔离 MySQL；② 未入库的本地私有配置——复制 `config/campaign.local.template.json` 为 `config/campaign.local.json`（已被 `.gitignore` 忽略）并填 `MYSQL_EXE`/`DB_*`/`AUTH_BASE_URL`/压测账号与口令/`LAB_DIR`/`DATASET_FREEZE_FILE`，或把私有配置放仓库外并设 `YIXING_PERF_LOCAL_CONFIG`；占位未替换时脚本明确报错拒绝运行；③ 快照冻结时记录的 `dataset-freeze.json`（`tableSignatures`，供逐组签名核对）；④ 冻结的鉴权/业务 JAR、JMeter 与已启动的实验服务；⑤ 基线各组原始结果目录（`--baseline-results` 指定）与原始证据文件（供哈希保护核对）。路径参数：`run-campaign.mjs` 支持 `--root/--engine/--freeze/--baseline-freeze/--baseline-results/--manifest/--out/--local-config/--mode/--archive-root/--refreeze-out`，`finalize.mjs` 支持 `--root/--campaign/--baseline-metrics/--baseline-results/--archive-root/--manifest/--out-dir`（`--baseline-results` 指向归档基线组目录时逐组重算基线 raw JTL+timing 并断言与汇总一致，否则输出标注基线沿用归档汇总），`query-parity.mjs` 支持 `--local-config/--output/--signatures-output/--volunteer-id/--detail-id`；默认值均相对证据目录。
+摘要拆分与两条对照路径：历史 `protocolSha256`（`0eaa66ef…`）把测量参数与工具文件哈希混在一起，历史冻结/汇总原值保留不改。重新冻结写出的新冻结改用测量专用摘要 `protocolSha256`（`protocolVersion: measurement-v1`，只含场景/目标、时序、预期夹具、数据规模与归一化运行环境，不含工具哈希），工具身份单独记 `toolSha256`/`toolHashes`，旧值记 `historicalProtocolSha256`。对照校验不再要求两轮旧摘要字符串相等，而是从两份冻结配置逐项比对测量参数、要求数据快照与基线 commit 一致、影响指标的工具文件（JMeter 计划/Groovy/`results.properties`）未变、其余工具差异已在 `tool-compatibility.json` 声明等价，输出同时保留两份真实摘要；测量参数不一致仍拒绝。两条可走通路径：① 同一套当前工具重跑基线与优化两轮（两份冻结均为 measurement-v1、工具哈希一致）；② 新工具优化轮对照历史基线（先重新冻结，再以 `--freeze <新冻结.json>` 运行编排/finalize，按上述参数等价校验）。回归脚本以合成数据覆盖路径②全程与参数不一致负例，并纳入 `perf.mjs check`。
+
+真实复测（等价性 `--execute`、六组编排 `--execute`）仍需本地私有材料，缺一不可：① 按冻结清单在独立目录恢复的同一数据快照与隔离 MySQL；② 未入库的本地私有配置——复制 `config/campaign.local.template.json` 为 `config/campaign.local.json`（已被 `.gitignore` 忽略）并填 `MYSQL_EXE`/`DB_*`/`AUTH_BASE_URL`/压测账号与口令/`LAB_DIR`/`DATASET_FREEZE_FILE`，或把私有配置放仓库外并设 `YIXING_PERF_LOCAL_CONFIG`；占位未替换时脚本明确报错拒绝运行；③ 快照冻结时记录的 `dataset-freeze.json`（`tableSignatures`，供逐组签名核对）；④ 冻结的鉴权/业务 JAR、JMeter 与已启动的实验服务；⑤ 基线各组原始结果目录（`--baseline-results` 指定）与原始证据文件（供哈希保护核对）。路径参数：`run-campaign.mjs` 支持 `--root/--engine/--freeze/--baseline-freeze/--baseline-results/--manifest/--out/--local-config/--mode/--archive-root/--refreeze-out`，`finalize.mjs` 支持 `--root/--campaign/--baseline-metrics/--baseline-results/--baseline-freeze/--freeze/--archive-root/--manifest/--out-dir`（`--baseline-results` 指向归档基线组目录时逐组重算基线 raw JTL+timing 并断言与汇总一致，否则输出标注基线沿用归档汇总），`query-parity.mjs` 支持 `--local-config/--output/--signatures-output/--volunteer-id/--detail-id`；默认值均相对证据目录。
 
 ### 原始测量证据获取方式
 
