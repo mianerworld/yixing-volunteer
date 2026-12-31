@@ -1,0 +1,19 @@
+{
+  "AUTH_BASE_URL": "REPLACE_ME_LOCAL_ONLY: 本地鉴权服务地址，如 http://127.0.0.1:<端口>",
+  "BUSINESS_GC_LOG": null,
+  "DATASET_FREEZE_FILE": "REPLACE_ME_LOCAL_ONLY: 数据快照冻结时记录的 dataset-freeze.json 路径（含 tableSignatures）",
+  "DB_HOST": "127.0.0.1",
+  "DB_NAME": "REPLACE_ME_LOCAL_ONLY: 隔离性能库名（形如 yixing_perf_<标识>_test）",
+  "DB_PASSWORD": "REPLACE_ME_LOCAL_ONLY: 隔离库业务口令",
+  "DB_PORT": null,
+  "DB_USER": "REPLACE_ME_LOCAL_ONLY: 隔离库业务账号",
+  "LAB_DIR": "REPLACE_ME_LOCAL_ONLY: 本地实验目录（service-pids、日志、停栈脚本所在处）",
+  "MYSQL_EXE": "REPLACE_ME_LOCAL_ONLY: 本机 mysql 客户端可执行文件绝对路径",
+  "ORGANIZATION_USERNAME": "REPLACE_ME_LOCAL_ONLY: 固定组织压测账号名",
+  "ROOT_PASSWORD": "REPLACE_ME_LOCAL_ONLY: 可选，仅 root SQL 时需要",
+  "SERVICE_PIDS_FILE": null,
+  "STOP_STACK_SCRIPT": null,
+  "TRIAL_PASSWORD": "REPLACE_ME_LOCAL_ONLY: 上述两个压测账号的本地口令",
+  "VOLUNTEER_USERNAME": "REPLACE_ME_LOCAL_ONLY: 固定志愿者压测账号名",
+  "_说明": "复制为同目录 campaign.local.json 后只在本机填写真实值；campaign.local.json 已被 .gitignore 忽略，切勿提交。也可以把私有配置放在仓库外，用环境变量 YIXING_PERF_LOCAL_CONFIG 指向它。所有 REPLACE_ME 占位未替换时脚本会明确报错，不会带占位运行。"
+}

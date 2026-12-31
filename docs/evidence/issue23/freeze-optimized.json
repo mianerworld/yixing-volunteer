@@ -1,0 +1,178 @@
+{
+  "status": "FROZEN",
+  "executionEnabled": true,
+  "phase": "optimized",
+  "commit": "f6b9e3394e15f6e2218df3afadc1438fa8bc2b77",
+  "baselineCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+  "pr64MergeCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+  "frozenAt": "2026-12-31T03:47:47.403Z",
+  "config": {
+    "status": "READY_TO_FREEZE",
+    "repository": "mianerworld/yixing-volunteer",
+    "repoPath": "<local-archive>/yixing-issue23-optimized（成员 B 本地归档，路径脱敏）",
+    "baselineCommit": "3de4b977e543aa50e5bedec823bc51c97d05d44d",
+    "optimizedCommit": "f6b9e3394e15f6e2218df3afadc1438fa8bc2b77",
+    "jmeterBin": "<local-archive>/Launch-JMeter.cmd（成员 B 本地归档，路径脱敏）",
+    "jmeterVersion": "5.6.3",
+    "baseUrl": "http://127.0.0.1:24324",
+    "dataSnapshotFile": "<local-archive>/baseline-data.sql（成员 B 本地归档，路径脱敏）",
+    "datasetValidUntil": "2035-06-29T00:00:00.000Z",
+    "environment": {
+      "sutHostCpuMemory": {
+        "topology": "SUT, MySQL and load generator share this host; control unrelated workloads for actual measurements",
+        "os": {
+          "Caption": "Microsoft Windows 11 家庭版 中文版",
+          "Version": "10.0.26300",
+          "BuildNumber": "26300"
+        },
+        "physicalMemoryBytes": 34141495296,
+        "cpu": {
+          "Name": "Intel(R) Core(TM) i9-14900HX",
+          "NumberOfCores": 24,
+          "NumberOfLogicalProcessors": 32
+        }
+      },
+      "loadGeneratorCpuMemory": {
+        "topology": "SUT, MySQL and load generator share this host; control unrelated workloads for actual measurements",
+        "os": {
+          "Caption": "Microsoft Windows 11 家庭版 中文版",
+          "Version": "10.0.26300",
+          "BuildNumber": "26300"
+        },
+        "physicalMemoryBytes": 34141495296,
+        "cpu": {
+          "Name": "Intel(R) Core(TM) i9-14900HX",
+          "NumberOfCores": 24,
+          "NumberOfLogicalProcessors": 32
+        }
+      },
+      "javaVersionAndFlags": {
+        "jmeterGc": "G1GC MaxGCPauseMillis=100 G1ReservePercent=20",
+        "businessArgs": [
+          "-Xms512m",
+          "-Xmx512m",
+          "-XX:+UseG1GC",
+          "-XX:MaxGCPauseMillis=200",
+          "-Duser.timezone=UTC",
+          "-Xlog:gc*:file=business-gc.log:time,uptime,level,tags",
+          "-jar",
+          "D:\\Codex\\yixing-issue23-baseline\\backend\\participation\\target\\participation-0.1.0.jar",
+          "--server.port=24324",
+          "--spring.datasource.hikari.maximum-pool-size=10",
+          "--spring.datasource.hikari.minimum-idle=10"
+        ],
+        "authArgs": [
+          "-Xms512m",
+          "-Xmx512m",
+          "-XX:+UseG1GC",
+          "-XX:MaxGCPauseMillis=200",
+          "-Duser.timezone=UTC",
+          "-Xlog:gc*:file=auth-gc.log:time,uptime,level,tags",
+          "-jar",
+          "D:\\Codex\\yixing-issue23-baseline\\backend\\target\\yixing-volunteer-backend-0.1.0-SNAPSHOT.jar",
+          "--server.port=24323",
+          "--spring.datasource.hikari.maximum-pool-size=5",
+          "--spring.datasource.hikari.minimum-idle=5"
+        ],
+        "version": "21.0.9",
+        "java": "D:\\IDEA\\IntelliJ IDEA Community Edition 2025.2.4\\jbr\\bin\\java.exe",
+        "jmeterHeap": "-Xms1g -Xmx1g -XX:MaxMetaspaceSize=256m"
+      },
+      "mysqlVersionAndSettings": {
+        "version": "8.0.46",
+        "settings": "character_set_server\tutf8mb4\r\ncollation_server\tutf8mb4_0900_ai_ci\r\ninnodb_buffer_pool_size\t134217728\r\nmax_allowed_packet\t67108864\r\nmax_connections\t151\r\nsql_mode\tONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION\r\ntransaction_isolation\tREPEATABLE-READ"
+      },
+      "connectionPoolSettings": {
+        "businessMaximum": 10,
+        "authMinimum": 5,
+        "authMaximum": 5,
+        "businessMinimum": 10
+      },
+      "datasetCounts": {
+        "registrations": 50000,
+        "serviceRecords": 25000,
+        "activities": 10000,
+        "accounts": 1051,
+        "publishedActivities": 10000
+      }
+    },
+    "timing": {
+      "rampSeconds": 30,
+      "warmupSeconds": 60,
+      "measureSeconds": 120,
+      "cooldownSeconds": 30,
+      "thinkMs": 200,
+      "connectTimeoutMs": 3000,
+      "responseTimeoutMs": 10000,
+      "tailSeconds": 15
+    },
+    "expected": {
+      "listTotal": 10000,
+      "listIds": [
+        9999,
+        9979,
+        9959,
+        9939,
+        9919,
+        9899,
+        9879,
+        9859,
+        9839,
+        9819,
+        9799,
+        9779,
+        9759,
+        9739,
+        9719,
+        9699,
+        9679,
+        9659,
+        9639,
+        9619
+      ],
+      "detail": {
+        "id": 1001,
+        "effectiveVersionId": 1001,
+        "remainingCapacity": 95,
+        "registeredCount": 5,
+        "availability": "OPEN"
+      },
+      "dashboard": {
+        "totalMinutes": 30000,
+        "volunteerCount": 100,
+        "participationCount": 500,
+        "activityCount": 20
+      }
+    },
+    "artifacts": {
+      "authJarFile": "D:/Codex/yixing-issue23-baseline/backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar",
+      "businessJarFile": "D:/Codex/yixing-issue23-optimized/backend/participation/target/participation-0.1.0.jar"
+    },
+    "actors": {
+      "volunteerUserId": 52,
+      "organizationUserId": 2
+    },
+    "isolatedDatabase": "yixing_perf_20261231_16ea3e86_test"
+  },
+  "dataSha256": "4b6ff190094ec872e042735de9c4d47ef76b4e3d162e634662be39d564d1434e",
+  "protocolSha256": "0eaa66efd3cb92550fe24a4c404ade06516e49049f7466e2e1555085ba2c0239",
+  "toolHashes": {
+    "plans/issue23.jmx": "f5ea624eeb5a78b85603b95363b6c08eb5e8405252d1f4335db881a043aae71d",
+    "plans/assert-response.groovy": "4c02984026727df0c1b0a9e5ef9c15327f944d3cb177a1d7235faa90de320b7e",
+    "plans/mark-window.groovy": "b2c745ae856d0767241edf4d75b24dde610e2385698f6d6b7f2f78aa250911ba",
+    "config/results.properties": "11cb6efb888167b9d96efc88519c5404ac80138269ea824a5c7146b14fc4e006",
+    "scripts/lib.mjs": "334d943e933cffcf1a029c46e3bdd0077b53096985184ffdbc9355a5363f6984",
+    "scripts/perf.mjs": "952c92314927b113ef0b61f309d8add6fd298eb852199d137a802c2a006b6463",
+    "scripts/Launch-JMeter.ps1": "f29e51748405f4a43340a0820add3e05d2b544825d38ba4a8a8c7c1434c14e68"
+  },
+  "artifacts": {
+    "authJarFile": {
+      "file": "D:/Codex/yixing-issue23-baseline/backend/target/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar",
+      "sha256": "7ca7b50d8846e89c5c6ac00f257b5826eec82321f3f7fec7b498773d30978453"
+    },
+    "businessJarFile": {
+      "file": "D:/Codex/yixing-issue23-optimized/backend/participation/target/participation-0.1.0.jar",
+      "sha256": "f65a3dcac6a742e8965ff9e5670b173ffb69d761fdd52e4b6c1b8765377cf3c7"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Local private material for Issue #23 reruns: never commit.
+config/campaign.local.json
+.runtime/
+campaigns/
+*.local.json

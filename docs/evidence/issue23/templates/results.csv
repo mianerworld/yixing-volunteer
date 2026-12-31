@@ -1,0 +1,13 @@
+phase,case,commit,data_sha256,protocol_sha256,samples,errors,assertion_failures,mean_ms,p90_ms,tps,error_pct,scenario_valid,meets_p90_2s,meets_error_lt_1pct,verdict,evidence_path
+baseline,list-50,,,,,,,,,,,,,,NOT_RUN,
+optimized,list-50,,,,,,,,,,,,,,NOT_RUN,
+baseline,list-100,,,,,,,,,,,,,,NOT_RUN,
+optimized,list-100,,,,,,,,,,,,,,NOT_RUN,
+baseline,detail-50,,,,,,,,,,,,,,NOT_RUN,
+optimized,detail-50,,,,,,,,,,,,,,NOT_RUN,
+baseline,detail-100,,,,,,,,,,,,,,NOT_RUN,
+optimized,detail-100,,,,,,,,,,,,,,NOT_RUN,
+baseline,dashboard-50,,,,,,,,,,,,,,NOT_RUN,
+optimized,dashboard-50,,,,,,,,,,,,,,NOT_RUN,
+baseline,dashboard-100,,,,,,,,,,,,,,NOT_RUN,
+optimized,dashboard-100,,,,,,,,,,,,,,NOT_RUN,

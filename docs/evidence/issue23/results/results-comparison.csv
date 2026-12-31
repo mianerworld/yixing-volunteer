@@ -1,0 +1,13 @@
+case,phase,commit,samples,meanMs,p90Ms,tps,errorPercent,assertionFailures,scenarioValid,verdict,evidenceDir
+list-50,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,10407,368.4699721341405,388,86.725,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-04-53-463Z-baseline-list-50
+list-50,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,17005,145.78359306086446,160,141.70833333333334,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T03-47-56-156Z-optimized-list-50
+list-100,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,9324,1081.589553839554,1464,77.7,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-09-19-317Z-baseline-list-100
+list-100,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,16880,503.9620260663507,520,140.66666666666666,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T03-52-20-686Z-optimized-list-100
+detail-50,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,28377,3.4796842513303026,7,236.475,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-13-45-545Z-baseline-detail-50
+detail-50,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,28888,1.574979230130158,3,240.73333333333332,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T03-56-45-475Z-optimized-detail-50
+detail-100,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,58535,1.8425557358845135,3,487.7916666666667,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-18-11-928Z-baseline-detail-100
+detail-100,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,59122,1.2308108656676027,2,492.68333333333334,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T04-01-09-940Z-optimized-detail-100
+dashboard-50,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,28074,6.804944076369595,9,233.95,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-22-38-497Z-baseline-dashboard-50
+dashboard-50,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,28668,5.408504255616018,7,238.9,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T04-05-34-308Z-optimized-dashboard-50
+dashboard-100,baseline,3de4b977e543aa50e5bedec823bc51c97d05d44d,56532,7.444686195429138,10,471.1,0,0,true,PASS,D:/Codex/yixing-issue23-prep/results/2026-12-31T02-27-02-880Z-baseline-dashboard-100
+dashboard-100,optimized,f6b9e3394e15f6e2218df3afadc1438fa8bc2b77,57818,5.645266180082327,7,481.81666666666666,0,0,true,PASS,D:/Codex/yixing-issue23-optimization/engine/results/2026-12-31T04-09-58-618Z-optimized-dashboard-100
