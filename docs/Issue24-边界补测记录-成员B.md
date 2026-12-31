@@ -79,3 +79,7 @@ OpenAI Codex执行环境建立、测试扩展、故障定位、已知修复复�
 [复验汇总](evidence/issue24-boundaries/post-main-sync/summary.json)、[HTTP及源码/JAR摘要](evidence/issue24-boundaries/post-main-sync/acceptance.json)、[清理](evidence/issue24-boundaries/post-main-sync/cleanup.json)、[重启](evidence/issue24-boundaries/post-main-sync/restart-verification.json)、[JaCoCo XML](evidence/issue24-boundaries/post-main-sync/jacoco.xml)、[完整报告](evidence/issue24-boundaries/post-main-sync/jacoco-report.zip)。此前证据、失败轮及时间范围均原样保留。Muse五个保护文件摘要再次核对未变。
 
 评审分工：成员C OrangeTrees-Code主审，检查35人竞争与提交顺序、完整名单保留、到期独立事务、隔离/清理、原始证据与复现口径。仅本次新增PR请求主审，不重复请求#68已完成的评审。
+
+## 实际发布记录
+
+2026-12-31，本分支代码与脱敏记录已推送，创建[PR #70](https://github.com/mianerworld/yixing-volunteer/pull/70)供评审，目标main。手动邀请成员C OrangeTrees-Code主审；仓库CODEOWNERS自动加入组长D mianerworld文档评审。#24经GitHub回读仍OPEN，未合并PR，未代填人工试用。连接器创建时网络失败，检查无重复PR后使用已登录官方GitHub CLI完成；实际发布内容基于1b02d5c，后续本条仅补记发布状态。
