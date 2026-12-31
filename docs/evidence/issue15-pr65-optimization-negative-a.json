@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-12-31T01:15:04.741837+00:00",
+  "head": "dce60bd68d1e40f377ccce6d1437c6a00c7298ae",
+  "identity": "Actual primary password login; no demo profile or hand-signed tokens",
+  "fixture": "Current 01+02 in random isolated database; seeded accounts receive a test-only password hash",
+  "checks": [
+    {
+      "case": "auth/register",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 201,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: admin_demo",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: vol_a",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: vol_b",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: org_a",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: org_b",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "users/me",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "users/me",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "files/proofs",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/files/proofs",
+      "status": 201,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "AUTHZ-01 volunteer cannot decide verification",
+      "service": "primary",
+      "method": "PATCH",
+      "path": "/api/admin/users/21/verification",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "没有权限访问该内容",
+        "data": null,
+        "requestId": "ea06bbdd-4a31-45c8-933f-ce4f306e0108"
+      }
+    }
+  ],
+  "passed": false,
+  "cleaned": true,
+  "executionMode": "PYTHONOPTIMIZE=1",
+  "sourceSha256": "954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499",
+  "expectedFailure": {
+    "expectedExitCode": 1,
+    "observedExitCode": 1,
+    "injection": "Append controlled marker to second observed snapshot string, without modifying any database rows",
+    "expectedPassed": false,
+    "passedFlagMatchesExpectation": true,
+    "falseDatabasePassFlags": 0
+  }
+}

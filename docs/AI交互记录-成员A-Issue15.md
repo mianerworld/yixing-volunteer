@@ -49,3 +49,28 @@
 | 实际PR | PR#65，https://github.com/mianerworld/yixing-volunteer/pull/65，标题test: 完成安全回归与四模块质量门槛 #15；目标main，head为上述实现提交，open、draft=false，15个变更文件；正文保留真实测试、2项跳过、既有分块提示、四模块口径、AI披露和人工待办 |
 | 实际评审邀请 | D mianerworld和C OrangeTrees-Code由CODEOWNERS自动邀请；通过Chrome菜单增加B jiaxinwei39-a11y，GitHub接口回读确认三人requested_reviewers均存在；邀请不代表批准 |
 | 后续记录与边界 | 同步本说明和质量证据的发布元数据，再提交推送文档更新；不重新执行未变化代码的测试，原报告head仍指验证时main4cbb3f4，源码指纹用以核对当前实现；不合并或关闭#15，不代填人工/组员验收，原用户文件及暂存内容继续保留 |
+
+#### A-064 PR #65 评审核对及优化模式修订
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 用户授权 | 查看#65修改意见，完成对应修改、回复并推送 |
+| 评审来源 | B评审6568466387、D评审6568544584批准原0ee34a6；C评审6568548940请求修改，行内5104728032指出PYTHONOPTIMIZE移除assert及其副作用导致虚假通过；旧批准不当作新提交批准 |
+| 分支与原内容保护 | 保存五份原文件及.gitignore暂存字节；切至feature/issue-15-security-quality并对齐远端；merge首次被原暂存内容阻止后，仅临时stash原改动，成功合并main3de4b97为dce60bd，恢复并逐字节核对；只删除本轮stash |
+| 生成与修改 | 将全部安全脚本assert改为显式require/checked_response/verify_public_data；九表快照和请求显式调用，verify_database_unchanged只在两次快照一致后返回databaseUnchanged=true；本人资料请求和确认后分钟查询移出校验表达式；图片目录变量随main配置改为YIXING_IMAGE_DIR |
+| 新增负例 | test_security_http_test.py：3个unittest、四种真正子解释器模式、40个场景；数据库变化、状态码/错误数据/requestId、诊断/私有字段/标记泄露、分钟增量及本人资料不符都保持失败；两次快照及请求顺序真实记录 |
+| 已执行 | 6项既有解析器+3项新增安全测试，共9项通过；npm ci按合入main的锁文件安装264项，未改锁文件；审计报1 moderate、2 critical，正读取详细报告，不擅自force升级 |
+| 当前待验证 | 最新组合两套clean verify、前端118项/静态/API构建、正常与优化模式各自真实MySQL安全HTTP待实际执行后记录；不复用旧基线固定覆盖率计数 |
+| 工具与责任 | Codex（当前会话GPT-6）、Git/Python/Maven/Node，本机版本沿用并以实际命令核验；查阅Python官方assert/-O说明；公开结果脱敏，学生理解、人工核验、组员复核不代填 |
+
+#### A-065 最新组合实际复测与负例证据
+
+| 项目 | 实际记录 |
+| --- | --- |
+| 全量质量复测 | 五命令退出0：账号59项（57通过、2原条件跳过）、业务62项、前端118项；Checkstyle两套0问题、ESLint0错误0警告、api构建成功；A545/579=94.13%、B400/667=59.97%、C100/153=65.36%、D114/121=94.21%，不复用旧主干固定计数 |
+| 优化模式单元负例 | 9个unittest通过（解析器6+安全3），真实子解释器普通/环境变量1/-O/-OO四模式共40场景；36预期失败、4快照不变正例；失败不写passed或databaseUnchanged通过标志，请求及两次快照顺序被验证 |
+| 正常与优化模式HTTP | 两轮各随机库、两套实际JAR、正式密码登录；各22次请求、7次拒绝的九表快照相等；本人资料正例和+60分钟正例均执行；两轮passed/cleaned均true |
+| 优化模式完整入口负例 | 本机独立harness在第二次真实snapshot返回字符串附受控标记，不修改实际数据库；PYTHONOPTIMIZE=1下进程实测退出1；10次请求后报告passed=false、cleaned=true、0个databaseUnchanged标志；这是预期检出失败，不冒充正例通过 |
+| 真实告警与未处理 | npm审计3个开发依赖包告警（Vitest及mocker/tinypool，2 critical/1 moderate），与原评审版本相同；生产omit=dev计数0；未force跨主版本升级，公开列为未处理项；原看板分块提示保留 |
+| 证据与隐私 | 新quality JSON/HTML、normal/optimized安全JSON、优化故障预期失败JSON及回归/审计JSON；不覆盖初次基线截图和JSON，不导出snapshot内容、令牌、口令或私有证明键 |
+| 清理与责任 | 三轮临时服务、数据库、账号和文件均清理，SQL复核yi15残留0；学生理解/手工核验及新提交组员复核仍待实际执行，不代填批准，不关闭#15 |

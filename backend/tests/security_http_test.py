@@ -41,6 +41,37 @@ def private_keys(value):
     return set()
 
 
+def require(condition, message):
+    """Runtime verification: unlike an assert statement, this also executes with -O/-OO."""
+    if not condition:
+        raise RuntimeError('Security check failed: ' + message)
+
+
+def checked_response(status, raw_response, expected, fixture_password):
+    require(status == expected, 'unexpected HTTP status')
+    parsed = json.loads(raw_response)
+    require(all(word not in raw_response.decode() for word in
+                ['Exception', 'jdbc:mysql', fixture_password]), 'response contains private diagnostics')
+    require(bool(parsed.get('requestId')), 'response requestId missing')
+    if expected >= 400:
+        require(parsed.get('data') is None, 'error response data must be null')
+    return parsed
+
+
+def verify_database_unchanged(snapshot, operation):
+    before = snapshot()
+    operation()
+    after = snapshot()
+    require(after == before, 'database changed after denied operation')
+    return {'databaseUnchanged': True, 'comparedTables': list(TABLES)}
+
+
+def verify_public_data(data, private_values):
+    require(not private_keys(data), 'public response contains private fields')
+    text = json.dumps(data, ensure_ascii=False)
+    require(all(value not in text for value in private_values), 'public response contains private fixture values')
+
+
 def main():
     output = Path(os.environ['ISSUE15_EVIDENCE_DIR']).resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -77,28 +108,23 @@ def main():
             response = urllib.request.urlopen(request, timeout=15)
         except urllib.error.HTTPError as error:
             response = error
-        raw_response = response.read()
-        assert response.status == expected, (path, response.status, expected)
-        parsed = json.loads(raw_response)
-        assert all(word not in raw_response.decode() for word in ['Exception', 'jdbc:mysql', fixture_password])
-        assert parsed.get('requestId')
-        if expected >= 400:
-            assert parsed.get('data') is None
+        with response:
+            status = response.status
+            raw_response = response.read()
+        parsed = checked_response(status, raw_response, expected, fixture_password)
         if record:
             # Deliberately never record headers, passwords, request bodies or login tokens.
             evidence['checks'].append({'case': label or path, 'service': 'primary' if base == api else 'business',
                                        'method': method or ('POST' if body is not None else 'GET'),
-                                       'path': '/api/' + path, 'status': response.status,
+                                       'path': '/api/' + path, 'status': status,
                                        'code': parsed['code'],
                                        'errorResponse': parsed if expected >= 400 else None})
         return parsed.get('data')
 
     def denied(label, base, path, token, body=None, method=None, expected=403):
-        before = snapshot()
-        call(base, path, token, body, method, expected, label=label)
-        assert snapshot() == before, label + ': database changed'
-        evidence['checks'][-1]['databaseUnchanged'] = True
-        evidence['checks'][-1]['comparedTables'] = list(TABLES)
+        comparison = verify_database_unchanged(snapshot,
+                lambda: call(base, path, token, body, method, expected, label=label))
+        evidence['checks'][-1].update(comparison)
 
     def start(name, port, env):
         with (output / (name + '.log')).open('w') as log:
@@ -146,7 +172,7 @@ def main():
                    DB_USER=database, DB_USERNAME=database, DB_PASSWORD=password,
                    JWT_SECRET_BASE64=base64.b64encode(secrets.token_bytes(48)).decode(),
                    PROOF_STORAGE_DIR=str(output / 'proofs'), PROOF_MAX_BYTES='1048576',
-                   ACTIVITY_IMAGE_DIR=str(output / 'activity-images'), JAVA_TOOL_OPTIONS='-Duser.timezone=UTC')
+                   YIXING_IMAGE_DIR=str(output / 'activity-images'), JAVA_TOOL_OPTIONS='-Duser.timezone=UTC')
         primary = start('primary', primary_port, env)
         secondary = start('business', business_port, env)
         wait_service(api + 'system/health', primary, 200)
@@ -197,18 +223,18 @@ def main():
         for label, path in [('PUBLIC-01 activity list', 'activities'), ('PUBLIC-02 activity detail', 'activities/103'),
                             ('PUBLIC-03 all ranking', 'rankings')]:
             data = call(business, path, label=label)
-            assert not private_keys(data), (label, private_keys(data))
-            text = json.dumps(data, ensure_ascii=False)
-            assert all(value not in text for value in [contact, student, proof_key, fixture_password, encoded])
+            verify_public_data(data, [contact, student, proof_key, fixture_password, encoded])
             evidence['checks'][-1]['noPrivateFieldsOrFixtureSentinels'] = True
             # All contents are fictional public fixture data; keeps concrete evidence of the whitelist.
             evidence['checks'][-1]['publicData'] = data
-        assert call(api, 'users/me/profile', volunteer)['contact'] == contact
+        profile = call(api, 'users/me/profile', volunteer)
+        require(profile['contact'] == contact, 'self profile contact mismatch')
         # Positive control proves the same valid endpoint accepts the actual owner.
         before_minutes = sql('SELECT SUM(minutes) FROM `' + database + '`.service_record')
         call(business, 'registrations/501/confirmation', second_owner,
              {'attendance': 'PRESENT', 'minutes': 60, 'content': '虚构安全正例15'}, expected=201)
-        assert int(sql('SELECT SUM(minutes) FROM `' + database + '`.service_record')) == int(before_minutes) + 60
+        after_minutes = sql('SELECT SUM(minutes) FROM `' + database + '`.service_record')
+        require(int(after_minutes) == int(before_minutes) + 60, 'owner confirmation minute delta must be 60')
         call(api, 'admin/users', admin_token)
         evidence['positiveControls'] = {'ownerConfirmationAccepted': True, 'serviceMinuteDelta': 60,
                                         'adminListAccepted': True, 'selfContactPresentButPublicAbsent': True}

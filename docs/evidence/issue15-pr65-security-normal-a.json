@@ -1,0 +1,434 @@
+{
+  "generatedAt": "2026-12-31T01:13:43.985051+00:00",
+  "head": "dce60bd68d1e40f377ccce6d1437c6a00c7298ae",
+  "identity": "Actual primary password login; no demo profile or hand-signed tokens",
+  "fixture": "Current 01+02 in random isolated database; seeded accounts receive a test-only password hash",
+  "checks": [
+    {
+      "case": "auth/register",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 201,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: admin_demo",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: vol_a",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: vol_b",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: org_a",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "Password login: org_b",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "users/me",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "users/me",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "files/proofs",
+      "service": "primary",
+      "method": "POST",
+      "path": "/api/files/proofs",
+      "status": 201,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "AUTHZ-01 volunteer cannot decide verification",
+      "service": "primary",
+      "method": "PATCH",
+      "path": "/api/admin/users/21/verification",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "没有权限访问该内容",
+        "data": null,
+        "requestId": "a34b0ca6-ed58-4784-8903-d0914ec51814"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "AUTHZ-02 volunteer cannot disable organization",
+      "service": "primary",
+      "method": "PATCH",
+      "path": "/api/admin/users/21",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "没有权限访问该内容",
+        "data": null,
+        "requestId": "e26c59f6-67fb-4f54-a068-9963763e77db"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "AUTHZ-03 organization cannot confirm other owner pending record",
+      "service": "business",
+      "method": "POST",
+      "path": "/api/registrations/501/confirmation",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "账号、实名状态或归属不允许此操作",
+        "data": null,
+        "requestId": "94de73f9-94fb-4f22-9225-f61cd2210337"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "AUTHZ-04 organization cannot confirm other owner historical record",
+      "service": "business",
+      "method": "POST",
+      "path": "/api/registrations/498/confirmation",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "账号、实名状态或归属不允许此操作",
+        "data": null,
+        "requestId": "91cf1f0d-54cf-4d69-9aa1-b2fbfdf4edc2"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "PRIVACY-01 other volunteer cannot read personal record",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/users/me/registrations/501",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "errorResponse": {
+        "code": "NOT_FOUND",
+        "message": "找不到活动或报名",
+        "data": null,
+        "requestId": "d3f67063-632a-494f-a507-10c7f9f07b17"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "PRIVACY-02 anonymous cannot read private proof",
+      "service": "primary",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 401,
+      "code": "UNAUTHORIZED",
+      "errorResponse": {
+        "code": "UNAUTHORIZED",
+        "message": "请先登录或重新登录",
+        "data": null,
+        "requestId": "b08cb701-1d3b-486e-b31d-8129beb57c5d"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "PRIVACY-03 other organization cannot read private proof",
+      "service": "primary",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 403,
+      "code": "FORBIDDEN",
+      "errorResponse": {
+        "code": "FORBIDDEN",
+        "message": "没有权限访问该内容",
+        "data": null,
+        "requestId": "1a15859b-fa6c-45f4-b720-fb520010a748"
+      },
+      "databaseUnchanged": true,
+      "comparedTables": [
+        "user_account",
+        "volunteer_profile",
+        "organization_profile",
+        "file_asset",
+        "activity",
+        "activity_version",
+        "activity_review_application",
+        "registration",
+        "service_record"
+      ]
+    },
+    {
+      "case": "PUBLIC-01 activity list",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/activities",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null,
+      "noPrivateFieldsOrFixtureSentinels": true,
+      "publicData": {
+        "items": [
+          {
+            "id": 103,
+            "effectiveVersionId": 1003,
+            "title": "校园公益集市",
+            "category": "社区服务",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 20,
+            "registeredCount": 0,
+            "remainingCapacity": 20,
+            "startTime": "2027-01-07T09:00:00+08:00",
+            "endTime": "2027-01-07T11:00:00+08:00",
+            "registrationDeadline": "2027-01-06T09:00:00+08:00",
+            "availability": "OPEN",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-31T09:13:53.181992+08:00"
+          },
+          {
+            "id": 102,
+            "effectiveVersionId": 1002,
+            "title": "陪伴阅读",
+            "category": "公益阅读",
+            "location": "阅览室",
+            "organizationDisplayName": "读书社",
+            "capacity": 8,
+            "registeredCount": 1,
+            "remainingCapacity": 7,
+            "startTime": "2026-11-11T09:00:00+08:00",
+            "endTime": "2026-11-11T11:00:00+08:00",
+            "registrationDeadline": "2026-11-11T09:00:00+08:00",
+            "availability": "ENDED",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-31T09:13:53.181992+08:00"
+          },
+          {
+            "id": 101,
+            "effectiveVersionId": 1001,
+            "title": "图书整理",
+            "category": "公益阅读",
+            "location": "图书馆",
+            "organizationDisplayName": "青协",
+            "capacity": 10,
+            "registeredCount": 3,
+            "remainingCapacity": 7,
+            "startTime": "2026-11-10T09:00:00+08:00",
+            "endTime": "2026-11-10T11:00:00+08:00",
+            "registrationDeadline": "2026-11-10T09:00:00+08:00",
+            "availability": "ENDED",
+            "myRegistrationStatus": null,
+            "serverTime": "2026-12-31T09:13:53.181992+08:00"
+          }
+        ],
+        "page": 1,
+        "pageSize": 20,
+        "total": 3
+      }
+    },
+    {
+      "case": "PUBLIC-02 activity detail",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/activities/103",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null,
+      "noPrivateFieldsOrFixtureSentinels": true,
+      "publicData": {
+        "id": 103,
+        "effectiveVersionId": 1003,
+        "title": "校园公益集市",
+        "category": "社区服务",
+        "location": "图书馆",
+        "organizationDisplayName": "青协",
+        "capacity": 20,
+        "registeredCount": 0,
+        "remainingCapacity": 20,
+        "startTime": "2027-01-07T09:00:00+08:00",
+        "endTime": "2027-01-07T11:00:00+08:00",
+        "registrationDeadline": "2027-01-06T09:00:00+08:00",
+        "availability": "OPEN",
+        "myRegistrationStatus": null,
+        "serverTime": "2026-12-31T09:13:53.202275+08:00",
+        "descriptionHtml": "<p>协助布展和引导</p>",
+        "summaryHtml": null,
+        "summaryUpdatedAt": null
+      }
+    },
+    {
+      "case": "PUBLIC-03 all ranking",
+      "service": "business",
+      "method": "GET",
+      "path": "/api/rankings",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null,
+      "noPrivateFieldsOrFixtureSentinels": true,
+      "publicData": {
+        "period": "ALL",
+        "month": null,
+        "items": [
+          {
+            "rank": 1,
+            "displayName": "志**",
+            "totalMinutes": 120,
+            "participationCount": 1
+          },
+          {
+            "rank": 2,
+            "displayName": "志**",
+            "totalMinutes": 90,
+            "participationCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "case": "users/me/profile",
+      "service": "primary",
+      "method": "GET",
+      "path": "/api/users/me/profile",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "registrations/501/confirmation",
+      "service": "business",
+      "method": "POST",
+      "path": "/api/registrations/501/confirmation",
+      "status": 201,
+      "code": "OK",
+      "errorResponse": null
+    },
+    {
+      "case": "admin/users",
+      "service": "primary",
+      "method": "GET",
+      "path": "/api/admin/users",
+      "status": 200,
+      "code": "OK",
+      "errorResponse": null
+    }
+  ],
+  "passed": true,
+  "cleaned": true,
+  "positiveControls": {
+    "ownerConfirmationAccepted": true,
+    "serviceMinuteDelta": 60,
+    "adminListAccepted": true,
+    "selfContactPresentButPublicAbsent": true
+  },
+  "executionMode": "normal",
+  "sourceSha256": "954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499"
+}

@@ -1,5 +1,47 @@
 ### Issue #15 安全与质量验证
 
+#### PR #65 最新复审修订（2026-12-31）
+
+**范围与状态**：原评审提交为`0ee34a6`；已将最新main `3de4b977e543aa50e5bedec823bc51c97d05d44d`（#64）合入本分支，合并提交`dce60bd`，并修复C行内意见[5104728032](https://github.com/mianerworld/yixing-volunteer/pull/65#discussion_r5104728032)；修订后的源码指纹为`954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499`；验证时HEAD为合并提交，指纹覆盖未提交修订，发布提交另见AI记录
+
+**修复**：安全脚本全部运行校验由`assert`改为显式函数与失败抛错；请求及前后快照必定执行，只有两次九表快照实际相等后才返回`databaseUnchanged=true`；本人资料请求、确认后分钟查询显式执行；不依赖`__debug__`或关闭优化模式；同步main采用的`YIXING_IMAGE_DIR`
+
+Python优化模式会移除assert语句，这是[官方语言规则](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement)；[-O/-OO及PYTHONOPTIMIZE](https://docs.python.org/3/using/cmdline.html#cmdoption-O)不影响本轮显式检查
+
+| 最新组合核心模块 | 实际已覆盖 / 可执行行 | LINE比例 | 50%门槛 |
+| --- | ---: | ---: | --- |
+| A账号 | 545 / 579 | 94.13% | 通过 |
+| B活动 | 400 / 667 | 59.97% | 通过 |
+| C报名与确认 | 100 / 153 | 65.36% | 通过 |
+| D统计 | 114 / 121 | 94.21% | 通过 |
+
+计数范围沿用四模块定义；B/C分母因main新增活动图文及异常处理而变化，不沿用旧505/152；B和D在Windows复测原提交时账号为544/579（93.96%），这里保留其独立结果及未定位的一行差异，不宣称逐行相同
+
+| 本轮检查 | 实际结果与证据 |
+| --- | --- |
+| 完整质量入口 | 五命令全部退出0；账号59项（57通过、2原条件跳过）、业务62项、前端118项；两套Checkstyle零问题，ESLint零错误零警告，api构建成功；[JSON](evidence/issue15-pr65-quality-a.json)、[实际生成HTML](evidence/issue15-pr65-quality-report.html) |
+| 解析与优化模式回归 | 6项解析器加3项安全单元测试共9项通过；子解释器普通、环境变量=1、-O、-OO共40场景：36个预期失败均保持失败，4个快照不变正例只有在两次snapshot和请求完成后通过；[回归及审计证据](evidence/issue15-pr65-regression-a.json) |
+| 正常模式真实MySQL | 22次HTTP、7次拒绝前后九表比对通过，主办方确认新增60分钟，本人联系方式正例执行；[正常模式JSON](evidence/issue15-pr65-security-normal-a.json) |
+| 优化模式真实MySQL | 显式PYTHONOPTIMIZE=1执行同一入口，22次HTTP与7次九表比对通过，正例+60分钟；[优化模式JSON](evidence/issue15-pr65-security-optimized-a.json) |
+| 优化模式完整负例 | 对第二次实际snapshot的返回字符串附受控标记，未修改数据库行；第一个拒绝场景后检测差异，进程退出1，真实security.json为passed=false、cleaned=true，0个databaseUnchanged通过标志；之前执行10次请求；[预期失败JSON](evidence/issue15-pr65-optimization-negative-a.json) |
+| 清理与边界 | 三轮均完成各自临时进程、库、账号、JAR及证明文件清理，SQL复核yi15库及账号残留均0；没有运行Windows浏览器人工流程，不替代本人理解、人工验收或C复核 |
+
+**未处理项**：原有看板大分块提示仍保留；npm ci的实际审计发现Vitest、@vitest/mocker、tinypool三个开发依赖包告警（2 critical、1 moderate），版本与原评审提交相同；npm建议跨主版本升级Vitest，本次不强制升级工具链，后续独立升级并回归；`npm audit --omit=dev`本轮计数0，不据此声称全部依赖无漏洞或生产系统无风险；明细及公告链接在回归证据JSON
+
+复现以下命令均在仓库根执行；仅运行单元负例，不创建数据库
+
+```sh
+python3 -B -m unittest discover -s backend/tests -p 'test_*.py' -v
+```
+
+`-B`不写缓存，`-m unittest discover`查找并执行测试，`-s`指定目录，`-p`匹配测试文件，`-v`输出用例名；新增三个测试内部实际启动四种子解释器模式，不把静态编译对比当运行结果；真实MySQL命令沿用后文环境写法，优化轮在相同命令前增加`PYTHONOPTIMIZE=1`且证据目录必须不同
+
+**评审状态**：B、D批准针对原0ee34a6，不能代签新提交；C原阻塞待提出者实际复核，未擅自解决线程或关闭#15；本轮AI任务、失败与实际检查见[A-064起](AI交互记录-成员A-Issue15.md)
+
+#### 以下为初次发布的历史基线记录
+
+下列4cbb3f4基线表格、22次HTTP及截图保持原样，用于过程追溯，不代表合入最新main后的计数；最新结果以前节及新证据为准
+
 2026-12-30，成员 A，从最新 main `4cbb3f413bbc057669d82eda147d331c09e13752` 创建 `feature/issue-15-security-quality`；实现提交 `4917469737e3fdcbefb54cbdb7e7b83e48d31f78` 已推送，[PR #65](https://github.com/mianerworld/yixing-volunteer/pull/65) 已创建，等待评审与人工验收
 
 **需求依据**：[Issue #15](https://github.com/mianerworld/yixing-volunteer/issues/15)、[架构模块分工](系统架构设计.md)、课程指导书的 AI 披露、测试真实性及人工责任要求；#63 已由用户手动合并，成员 C 的后续专项复核未因此被写作已通过
