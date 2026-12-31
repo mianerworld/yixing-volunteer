@@ -1,0 +1,62 @@
+{
+  "status": "PREPARATION_ONLY",
+  "repository": "mianerworld/yixing-volunteer",
+  "repoPath": null,
+  "baselineCommit": null,
+  "optimizedCommit": null,
+  "jmeterBin": null,
+  "jmeterVersion": null,
+  "baseUrl": "http://127.0.0.1:8081",
+  "dataSnapshotFile": null,
+  "datasetValidUntil": null,
+  "environment": {
+    "sutHostCpuMemory": null,
+    "loadGeneratorCpuMemory": null,
+    "javaVersionAndFlags": null,
+    "mysqlVersionAndSettings": null,
+    "connectionPoolSettings": null,
+    "datasetCounts": {
+      "accounts": null,
+      "activities": null,
+      "publishedActivities": null,
+      "registrations": null,
+      "serviceRecords": null
+    }
+  },
+  "timing": {
+    "rampSeconds": 30,
+    "warmupSeconds": 60,
+    "measureSeconds": 120,
+    "cooldownSeconds": 30,
+    "thinkMs": 200,
+    "connectTimeoutMs": 3000,
+    "responseTimeoutMs": 10000,
+    "tailSeconds": 15
+  },
+  "expected": {
+    "listTotal": null,
+    "listIds": [],
+    "detail": {
+      "id": null,
+      "effectiveVersionId": null,
+      "remainingCapacity": null,
+      "registeredCount": null,
+      "availability": null
+    },
+    "dashboard": {
+      "totalMinutes": null,
+      "volunteerCount": null,
+      "participationCount": null,
+      "activityCount": null
+    }
+  },
+  "artifacts": {
+    "authJarFile": null,
+    "businessJarFile": null
+  },
+  "actors": {
+    "volunteerUserId": null,
+    "organizationUserId": null
+  },
+  "isolatedDatabase": null
+}

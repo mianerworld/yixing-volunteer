@@ -1,6 +1,6 @@
 # Issue #23 接口性能测试与优化记录（成员 B）
 
-状态：活动列表、详情、看板三个接口在 50、100 并发下共六组基线压测与优化后复测均已完成，每组独立判定（P90 ≤ 2000ms 且错误率 < 1%），不跨组平均，六组优化前后均为 PASS。原始 JTL、冻结清单与失败轮记录由成员 B 本地归档保留，未入库；本文只记录脱敏后的指标与结论。优化代码已整合到当前 `main` 之上待评审，#23 是否关闭以评审合并后的结项确认为准。
+状态：活动列表、详情、看板三个接口在 50、100 并发下共六组基线压测与优化后复测均已完成，每组独立判定（P90 ≤ 2000ms 且错误率 < 1%），不跨组平均，六组优化前后均为 PASS。原始 JTL 与失败轮记录由成员 B 本地归档保留；脱敏后的计划、脚本、冻结清单、12 组结果与等价性证据已随本 PR 入库 `docs/evidence/issue23/`（见文末索引）。优化代码已整合到当前 `main` 之上待评审，#23 是否关闭以评审合并后的结项确认为准。
 
 ## 瓶颈定位与改法
 
@@ -59,6 +59,34 @@
 - 优化：`D:\Codex\yixing-issue23-optimization\`（对照报告 `REPORT.md`、12 行完整对照 `results-comparison.csv`、逐组差值 `comparison-summary.json`、执行计划与等价性分析 `analysis\`、各组原始结果 `engine\results\`、编排状态 `campaigns\2026-12-31T03-47-48-669Z\`）。
 
 复现要点：在独立目录恢复同一快照，核对源码/JAR/环境冻结清单后启动实验服务，再运行编排脚本；脚本只允许冻结目标，拒绝数据/工具/协议漂移，每组使用新目录。
+
+## 仓库内可复核证据索引（脱敏）
+
+以下文件随本 PR 入库于 `docs/evidence/issue23/`，均已做密钥扫描（口令/令牌/JWT/Bearer 模式无命中；令牌在脚本中仅经环境变量或本地私有配置注入，未入库）：
+
+| 文件 | 用途 |
+| --- | --- |
+| `plans/issue23.jmx`、`plans/assert-response.groovy`、`plans/mark-window.groovy` | JMeter 计划与业务断言/测量窗标记脚本（两轮字节相同） |
+| `scripts/perf.mjs`、`scripts/lib.mjs`、`scripts/Launch-JMeter.ps1` | 单组启动/聚合入口：校验冻结清单与协议摘要后拉起 JMeter，令牌经环境变量 `YIXING_PERF_VOLUNTEER_TOKEN`/`YIXING_PERF_ORGANIZATION_TOKEN` 注入 |
+| `scripts/run-campaign.mjs`、`scripts/finalize.mjs` | 优化轮六组编排与对照报告生成（从原始 JTL 重算指标）；登录口令读本地私有配置，未入库 |
+| `config/campaign.template.json`、`config/results.properties` | 协议参数模板（30/60/120/15s、200ms 思考、超时）与 JTL 字段配置；实际 campaign 配置含本地路径与账号 ID，未入库，冻结值见下两份清单 |
+| `freeze-baseline.json`、`freeze-optimized.json` | 两轮完整冻结清单：源码 commit、数据快照 SHA256、协议 SHA256、工具哈希、环境与数据规模（本地绝对路径已脱敏为占位） |
+| `BASELINE.md` | 基线环境与启动说明 |
+| `results/results-comparison.csv` | 12 组测量窗机器可读结果（基线 6 + 优化 6：样本、平均、P90、TPS、错误率、断言失败、判定、证据目录） |
+| `results/comparison-summary.json` | 逐组差值与重算核对结论（原始指标已独立重算、150 个原始证据文件哈希未变） |
+| `results/comparability.json` | 两轮可比性核对（工具/JVM/连接池/DB 设置一致，仅业务 JAR 不同；PID 与本地路径已脱敏） |
+| `results/original-results-manifest.json` | 基线原始证据 150 个文件的路径与 SHA256 清单，可据此核对索取到的原始文件未被改动 |
+| `equivalence/query-parity.mjs`、`equivalence/query-parity.json`、`equivalence/sql-equivalence.json` | 10 组等价性可运行脚本（用例输入在脚本 `cases` 数组）与结果（每组行数与有序全字段 SHA256） |
+
+### 原始测量证据获取方式
+
+大型原始 JTL（每组 raw/measurement，单文件约 1.7–10.7 MB）不入库，由成员 B 本地归档：基线在 `D:\Codex\yixing-issue23-prep\results\` 六个组目录，优化在 `D:\Codex\yixing-issue23-optimization\engine\results\` 六个组目录（目录名见 `results-comparison.csv` 的 `evidenceDir` 列）。组员复核时向成员 B 索取对应组目录压缩包（团队共享渠道传递），收到后用 `original-results-manifest.json`（基线）与 `comparison-summary.json` 记录的哈希核对完整性；数据快照 SQL、账号口令与令牌属私有材料，不随证据共享，复现时用各自隔离环境与新账号按冻结清单重建。
+
+### 等价性 10 组明细与缺口
+
+`query-parity.mjs` 在同一快照上对原/新 SQL 逐组断言有序完整返回值字节一致（`serverTime` 以固定值替代），覆盖：第一页（已登录，offset 0）、第二页（offset 20）、后续页匿名（limit 100、offset 500）、越界页（offset 10000，0 行）、关键词/地点筛选、无匹配字面 `%`、日期+类别多条件组合（offset 20）、历史区间匿名、单行页（limit 1、offset 1）、未知志愿者空 `mine`。每组输入（where/user/limit/offset）见脚本，结果行数与全字段哈希见 `query-parity.json`，10 组均 PASS、差异为零。
+
+如实说明缺口：现有 10 组未单独构造"同开始时间多行、靠 ID 打破平局"的定向用例——排序键 `start_time DESC, id DESC` 在原/新 SQL 中保持一致且大页（100 行）与多页用例已覆盖有序性，但平局场景没有独立断言记录；如评审要求，可补一组同 `start_time` 数据的定向用例再跑。等价性在 SQL 层验证，未做 HTTP 层逐字段对照。
 
 ## AI 使用说明
 

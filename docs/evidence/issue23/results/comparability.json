@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-31T03:47:49.458Z",
+  "protocolSha256": "0eaa66efd3cb92550fe24a4c404ade06516e49049f7466e2e1555085ba2c0239",
+  "dataSha256": "4b6ff190094ec872e042735de9c4d47ef76b4e3d162e634662be39d564d1434e",
+  "toolsIdentical": true,
+  "jvmAndPoolFlagsIdentical": true,
+  "onlyBusinessJarOperandDiffers": true,
+  "databaseVersionAndSettingsEqual": true,
+  "sameHostMemory": true,
+  "originalMysqlDataDirectoryUntouched": true,
+  "newDataDirectoryAndPrivateTempPathsOnly": true,
+  "frozenEnvironmentIsBaselineReference": true,
+  "actualDeploymentArgs": {
+    "java": "<local JDK 21 java.exe>",
+    "authArgs": [
+      "-Xms512m",
+      "-Xmx512m",
+      "-XX:+UseG1GC",
+      "-XX:MaxGCPauseMillis=200",
+      "-Duser.timezone=UTC",
+      "-Xlog:gc*:file=auth-gc.log:time,uptime,level,tags",
+      "-jar",
+      "<local-archive>/yixing-volunteer-backend-0.1.0-SNAPSHOT.jar",
+      "--server.port=24323",
+      "--spring.datasource.hikari.maximum-pool-size=5",
+      "--spring.datasource.hikari.minimum-idle=5"
+    ],
+    "tempAndPrivateDirectoriesRelocated": true,
+    "onlyBusinessJarOperandChanged": true,
+    "businessArgs": [
+      "-Xms512m",
+      "-Xmx512m",
+      "-XX:+UseG1GC",
+      "-XX:MaxGCPauseMillis=200",
+      "-Duser.timezone=UTC",
+      "-Xlog:gc*:file=business-gc.log:time,uptime,level,tags",
+      "-jar",
+      "<local-archive>/participation-0.1.0.jar",
+      "--server.port=24324",
+      "--spring.datasource.hikari.maximum-pool-size=10",
+      "--spring.datasource.hikari.minimum-idle=10"
+    ]
+  },
+  "sourceCommit": "f6b9e3394e15f6e2218df3afadc1438fa8bc2b77"
+}
