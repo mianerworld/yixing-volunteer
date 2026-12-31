@@ -1,0 +1,77 @@
+{
+  "auditCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 1,
+    "high": 0,
+    "critical": 2,
+    "total": 3
+  },
+  "productionAuditCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "unresolved": [
+    {
+      "package": "@vitest/mocker",
+      "severity": "moderate",
+      "direct": false,
+      "fixAvailable": {
+        "name": "vitest",
+        "version": "5.1.2",
+        "isSemVerMajor": true
+      },
+      "advisories": [
+        "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+        "https://github.com/advisories/GHSA-qxg6-89mg-rqv8"
+      ]
+    },
+    {
+      "package": "tinypool",
+      "severity": "critical",
+      "direct": false,
+      "fixAvailable": {
+        "name": "vitest",
+        "version": "5.1.2",
+        "isSemVerMajor": true
+      },
+      "advisories": [
+        "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+        "https://github.com/advisories/GHSA-85c8-ppgw-ccpr"
+      ]
+    },
+    {
+      "package": "vitest",
+      "severity": "critical",
+      "direct": true,
+      "fixAvailable": {
+        "name": "vitest",
+        "version": "5.1.2",
+        "isSemVerMajor": true
+      },
+      "advisories": [
+        "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+      ]
+    }
+  ],
+  "scope": "Vitest and development dependencies; no major toolchain upgrade included in this review fix",
+  "optimizationRegression": {
+    "unittestTests": 3,
+    "allPythonTests": 9,
+    "modes": [
+      "normal",
+      "PYTHONOPTIMIZE=1",
+      "-O",
+      "-OO"
+    ],
+    "childScenarios": 40,
+    "deliberateFailures": 36,
+    "unchangedPositiveCases": 4,
+    "passed": true
+  },
+  "sourceSha256": "954e376afc105767f3434f56fc3e35972328a12faf764ce66f5ba3c7cb02c499"
+}

@@ -131,6 +131,23 @@
                     </limit>
                   </limits>
                 </rule>
+                <rule>
+                  <element>PACKAGE</element>
+                  <includes>
+                    <include>cn/edu/hebut/yixing/auth*</include>
+                    <include>cn/edu/hebut/yixing/security*</include>
+                    <include>cn/edu/hebut/yixing/verification*</include>
+                    <include>cn/edu/hebut/yixing/users*</include>
+                    <include>cn/edu/hebut/yixing/profile*</include>
+                  </includes>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.50</minimum>
+                    </limit>
+                  </limits>
+                </rule>
               </rules>
             </configuration>
           </execution>
