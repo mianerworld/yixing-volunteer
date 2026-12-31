@@ -1,0 +1,327 @@
+{
+  "passed": true,
+  "cleaned": true,
+  "verification": "AI local isolated MySQL + actual release ZIP",
+  "publicActivityImages": "BLOCKED: PR #64 not merged into baseline",
+  "cases": [
+    {
+      "name": "same-JAR page",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "same-JAR asset",
+      "method": "GET",
+      "path": "/assets/index-CS1IMWLJ.js",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "same-JAR asset",
+      "method": "GET",
+      "path": "/assets/index-BcTXN0_P.css",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "private database diagnostic",
+      "method": "GET",
+      "path": "/api/system/database",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "name": "formal login admin_demo",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal account admin_demo",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal login vol_a",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal account vol_a",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal login org_a",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal account org_a",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal login org_b",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "formal account org_b",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "timeline baseline",
+      "method": "GET",
+      "path": "/api/users/me/timeline",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "volunteer cannot disable account",
+      "method": "PATCH",
+      "path": "/api/admin/users/21",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "other organization cannot confirm",
+      "method": "POST",
+      "path": "/api/registrations/501/confirmation",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "create activity",
+      "method": "POST",
+      "path": "/api/activities",
+      "status": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "name": "submit activity",
+      "method": "POST",
+      "path": "/api/activities/104/review-applications",
+      "status": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "name": "approve activity",
+      "method": "POST",
+      "path": "/api/admin/activity-review-applications/5/decision",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "anonymous published activity",
+      "method": "GET",
+      "path": "/api/activities/104",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "register for published activity",
+      "method": "POST",
+      "path": "/api/activities/104/registrations",
+      "status": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "name": "registration count persisted",
+      "method": "GET",
+      "path": "/api/activities/104",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "dashboard baseline",
+      "method": "GET",
+      "path": "/api/statistics/dashboard",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "historical owner confirmation",
+      "method": "POST",
+      "path": "/api/registrations/501/confirmation",
+      "status": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "name": "dashboard plus 60 minutes",
+      "method": "GET",
+      "path": "/api/statistics/dashboard",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "timeline plus 60 minutes",
+      "method": "GET",
+      "path": "/api/users/me/timeline",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "upload private proof image",
+      "method": "POST",
+      "path": "/api/files/proofs",
+      "status": 201,
+      "expected": 201,
+      "passed": true
+    },
+    {
+      "name": "owner proof before restart",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "anonymous proof denied",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "name": "other organization proof denied",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "public activities sanitized",
+      "method": "GET",
+      "path": "/api/activities",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "public ranking sanitized",
+      "method": "GET",
+      "path": "/api/rankings",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "unknown API returns JSON",
+      "method": "GET",
+      "path": "/api/missing",
+      "status": 404,
+      "expected": 404,
+      "passed": true
+    },
+    {
+      "name": "owner proof after restart",
+      "method": "GET",
+      "path": "/api/files/proofs/1",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "activity after restart",
+      "method": "GET",
+      "path": "/api/activities/104",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "dashboard after restart",
+      "method": "GET",
+      "path": "/api/statistics/dashboard",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "name": "timeline after restart",
+      "method": "GET",
+      "path": "/api/users/me/timeline",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    }
+  ],
+  "tamperDetected": true,
+  "release": {
+    "version": "0.1.0",
+    "baseCommit": "4cbb3f413bbc057669d82eda147d331c09e13752",
+    "sourceSha256": "3d327b70881c2480542a5a430bb4051ce2425d1c887189b9b071c14110fa563e",
+    "frontendAuthMode": "api",
+    "java": 21,
+    "mysql": "8.4",
+    "includesUncommittedDevelopment": true,
+    "files": {
+      "README.md": "f88568996a6228c526c85d68fe0c5aced79f535d3cbe00de3e604f14e1153ee5",
+      "database/01_schema.sql": "e814e9f56e6fab1d32a0702645c3f53fd498336488804106ad7f789a40f02b6e",
+      "database/02_demo.sql": "85f32facad539445f0470e9b5cc4a8fcc332481a70a299ad33f8b343bdc1bf79",
+      "database/03_verify.sql": "97d898c1fd46c895dc02664e5e141e79ca027b9c3a3d394da8e1d4a8248dfbf1",
+      "database/04_verification_revision.sql": "c4a4678dc9b78ccdf41f2fe9bcfe2be20fd392173de9f86ff09627cc004f166c",
+      "database/05_user_role_change.sql": "de99291cb7454dddcd713fea664b4b88fcb676dd7b073109aa379f20a4312b72",
+      "manage.py": "71d8df3e83eb287d7c930bd52fbc55c56b71c03678c9e55a9274f0ac1415fbf0",
+      "runtime.example.json": "c36c6b9f71652c97bccb12244f07b7144a1da0c39be8f64935af67c5b21e43c4",
+      "yixing.jar": "76f6015afaa965071f73c2985d859b749d477bec39bfbb9f21ee76138c9e690e"
+    }
+  },
+  "repeatPasswordResetRefused": true,
+  "emptyDatabaseImported": true,
+  "repeatInitializationRefused": true,
+  "data": {
+    "serviceMinutesBefore": 210,
+    "serviceMinutesAfter": 270,
+    "registeredCount": 1,
+    "proofSha256": "9da79254887887dc4e32abba8d7b33027cf34ee30af6c7619ac59eecbd747811"
+  },
+  "httpRequestCount": 36
+}

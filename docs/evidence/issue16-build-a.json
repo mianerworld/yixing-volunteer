@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "baseCommit": "4cbb3f413bbc057669d82eda147d331c09e13752",
+  "sourceSha256": "3d327b70881c2480542a5a430bb4051ce2425d1c887189b9b071c14110fa563e",
+  "jarSha256": "76f6015afaa965071f73c2985d859b749d477bec39bfbb9f21ee76138c9e690e",
+  "zipSha256": "647784a8b3d8ee1b4ffeed9fdf09306b1efc0aedf16ece745ff0c7e4adc3990a",
+  "commands": [
+    {
+      "name": "account",
+      "exitCode": 0
+    },
+    {
+      "name": "business",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-lint",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-test",
+      "exitCode": 0
+    },
+    {
+      "name": "frontend-build",
+      "exitCode": 0
+    },
+    {
+      "name": "distribution",
+      "exitCode": 0
+    }
+  ],
+  "suites": {
+    "account": {
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "checkstyleViolations": 0
+    },
+    "business": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "checkstyleViolations": 0
+    },
+    "distribution": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "checkstyleViolations": 0
+    }
+  },
+  "newSecurityGlueLineCoverage": {
+    "cn/yixing/deployment/BusinessPrincipalFilter": {
+      "covered": 27,
+      "total": 34,
+      "percent": 79.41
+    },
+    "cn/yixing/deployment/StorageDirectories": {
+      "covered": 17,
+      "total": 17,
+      "percent": 100.0
+    },
+    "cn/yixing/deployment/DeploymentSecurity": {
+      "covered": 25,
+      "total": 30,
+      "percent": 83.33
+    }
+  },
+  "frontendTests": 99,
+  "eslintErrors": 0,
+  "eslintWarnings": 0,
+  "knownWarnings": [
+    "Existing DashboardView chunk larger than 500 kB"
+  ],
+  "pending": [
+    "PR #64 public activity images and summaries",
+    "PR #65 final quality changes",
+    "Another member actual second-machine deployment",
+    "Student manual understanding and verification"
+  ],
+  "publication": {
+    "implementationCommit": "2da045fc0a66ff5d5653e240b1a8ae4983a351b6",
+    "branch": "feature/issue-16-deployment",
+    "branchPushed": true,
+    "prNumber": 66,
+    "prUrl": "https://github.com/mianerworld/yixing-volunteer/pull/66",
+    "base": "main",
+    "state": "open",
+    "draft": false,
+    "creationMethod": "Chrome GitHub web UI after connector 403",
+    "requestedReviewers": [
+      "mianerworld",
+      "OrangeTrees-Code",
+      "jiaxinwei39-a11y"
+    ],
+    "approvalsVerified": false,
+    "issueClosed": false,
+    "manualAcceptance": "pending",
+    "artifactMetadata": "Unchanged development-package baseline; source fingerprint matches implementation commit"
+  }
+}

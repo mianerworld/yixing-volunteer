@@ -49,11 +49,6 @@ public class ParticipationController {
                 "role", user.role(), "status", user.status(), "verificationStatus", user.verificationStatus());
     }
 
-    @GetMapping("/users/me")
-    public Api me(@AuthenticationPrincipal Jwt jwt) {
-        return Api.ok(profile(service.require(identity(jwt), null, false)));
-    }
-
     @PostMapping("/activities/{id}/registrations")
     public ResponseEntity<Api> register(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
         return ResponseEntity.status(201).body(Api.ok(service.register(identity(jwt), id)));

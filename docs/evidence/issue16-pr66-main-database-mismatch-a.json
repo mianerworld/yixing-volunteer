@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "actualMySQLInstances": 2,
+  "sameDatabaseName": true,
+  "cleaned": true,
+  "installerTablesBefore": 0,
+  "installerTablesAfter": 0,
+  "runtimeAccountsUnchanged": true,
+  "runtimeUnsetAccounts": 6,
+  "jarSha256": "d7f3def022f2bc8c117a9aea07e641b81b5ad5b77a083c6f655d400e32e26048",
+  "probe": "actual MySQL client plus actual packaged JDBC probe",
+  "TLS": "REQUIRED"
+}
